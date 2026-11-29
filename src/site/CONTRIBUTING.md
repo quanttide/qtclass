@@ -10,10 +10,10 @@ qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。�
 
 | 路径 | 放什么 |
 |------|--------|
-| `data/home/*.md` | 首页介绍，上游 brochure 的静态副本 |
-| `data/learning/schedules/*.md` | 训练营，上游学习管理档案的静态副本 |
-| `data/learning/tasks/*.md` | 任务，同上 |
-| `data/learning/prices/*.md` | 价格，源在支付域 |
+| `data/home/*.md` | 首页介绍，上游宣传册 `qtclass/index.md` 的静态副本 |
+| `data/classroom/*.md` | 班级招生公告，上游宣传册 `qtclass/public/` 的静态副本 |
+| `data/practice/*.md` | 实践模式介绍，取自教学实践准则的公开口径 |
+| `data/learning/**` | 旧训练营与价格副本，暂无消费方，待归属 |
 | `src/models/` | 数据结构、类型与装载，不含页面逻辑 |
 | `src/pages/` | 页面组件，一条路由一个文件；同类多页面建子目录 |
 | `src/components/` | 跨页面复用组件 |
@@ -28,7 +28,7 @@ qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。�
 
 ### 内容文件格式
 
-学习资料（`data/learning/` 下）首部必须带 frontmatter 的 `title` 与 `description`：列表卡片取这两项，缺失时回退到正文章节的标题与首个段落。元数据由装载层解析，渲染正文前会被剥离，不出现在页面上。frontmatter 用 `js-yaml` 解析（见 `src/models/learning.ts` 的 `parseFrontmatter`），值中含「: 」时必须加引号，否则整段解析失败并按无元数据处理。
+内容文件（`data/` 下）首部必须带 frontmatter 的 `title` 与 `description`。元数据由装载层解析，渲染正文前会被剥离，不出现在页面上。frontmatter 用 `js-yaml` 解析（见 `src/utils/frontmatter.ts`），值中含「: 」时必须加引号，否则整段解析失败并按无元数据处理。课堂卡片上的名称、状态、期次、价格与摘要另在 `src/models/classroom.ts` 的 `CLASSROOM_COURSES` 维护，不依赖正文标题。
 
 正文标题用一级，章节用二级、三级。段落之间空一行，列表、引用块、代码块各自独立成段，代码块标注语言。表格用 GFM 语法：必须有分隔行，否则按普通文本渲染。
 
@@ -40,7 +40,7 @@ qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。�
 
 内容一律经 `src/models/` 装载，页面不直接读文件。`import.meta.glob` 使用根锚定路径（`/data/...`），相对路径在 CI 与本地容易不一致。
 
-学习板块（训练营、任务、价格）在 `src/models/learning.ts` 的 `LEARNING_SECTIONS` 单一定义，标题、英文副题与说明同源；新增板块只改这一处，再建对应 `data/learning/<板块>/` 目录。
+课堂卡片元数据在 `src/models/classroom.ts` 的 `CLASSROOM_COURSES` 与 `CUSTOM_OFFERS` 单一定义；班级详情正文按 slug 从 `data/classroom/` 装载，未知 slug 返回未找到。首页与实践页各自经 `import.meta.glob` 读取单篇正文。
 
 ### 路由
 
@@ -48,19 +48,21 @@ qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。�
 
 ### 测试
 
-路由新增或变更时，在 `src/App.test.tsx` 的 routes 表增删对应行；渲染相关的变更补 `src/components/Markdown.test.tsx`；元数据解析与剥离的变更补 `src/utils/frontmatter.test.ts`；学习资料索引与内容约定的变更补 `src/models/learning.test.ts`。测试环境为 jsdom 加 Testing Library，配置见 `vitest.config.ts`。
+路由新增或变更时，在 `src/App.test.tsx` 的 routes 表增删对应行；渲染相关的变更补 `src/components/Markdown.test.tsx`；元数据解析与剥离的变更补 `src/utils/frontmatter.test.ts`；课堂卡片、班级详情与实践页的变更补对应 `src/pages/*.test.tsx`。测试环境为 jsdom 加 Testing Library，配置见 `vitest.config.ts`。
 
 ## 维护规范
 
 ### 内容同步
 
-`data/learning/` 是学习管理档案（`domains/quanttide-learn/data/profile/`）的静态副本，人工同步：
+`data/home/index.md` 与 `data/classroom/*.md` 是宣传册（`quanttide-tech` 数据仓 `data/brochure/qtclass/`）的静态副本，人工同步：
 
-1. 上游新增或修改后，复制对应 `*.md` 到 `data/learning/` 的相同子目录
-2. 逐文件比对确认一致：`diff -rq <上游目录> data/learning`
+1. 上游新增或修改后，复制对应 `*.md` 到 `data/` 的相同位置；课堂副本补 frontmatter 的 `title` 与 `description`
+2. 逐文件比对确认正文一致：`diff <上游文件> <站点文件>`（frontmatter 除外）
 3. 同步结果记入 CHANGELOG
 
-站点与上游不得各改一份：内容改动先改上游，再回流站点。价格类内容的源在支付域（`quanttide-pay/data/profile/qtclass/`），学习域没有对应目录；首页介绍的源在 `quanttide-tech` 数据仓的 `data/brochure/qtclass/`。
+`data/practice/index.md` 取自教学实践准则（`docs/handbook/qtclass/practice/index.md`）的公开口径，只保留可对外的事实，不整篇搬运。
+
+站点与上游不得各改一份：内容改动先改上游，再回流站点。班级卡片文案在 `src/models/classroom.ts`，正文改动仍从宣传册回流。
 
 ### 验证
 

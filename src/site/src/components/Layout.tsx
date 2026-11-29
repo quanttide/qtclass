@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { EXTERNAL_LINKS, ROUTE_PATHS } from '../routes'
+import { ROUTE_PATHS } from '../routes'
 
 // 站点外框：导航 + 页头 + 内容区，路由出口由调用方以 children 传入
+// Lite 不放进导航，改在班级详情正文中引用
 function Layout({ children }: { children: ReactNode }) {
   return (
     <div className="app">
@@ -20,24 +21,24 @@ function Layout({ children }: { children: ReactNode }) {
               首页
             </NavLink>
             <NavLink
-              to={ROUTE_PATHS.prices}
+              to={ROUTE_PATHS.classroom}
               className={({ isActive }) => (isActive ? 'active' : '')}
             >
-              价格
+              课堂
             </NavLink>
-            <a href={EXTERNAL_LINKS.lite} target="_blank" rel="noreferrer">
-              Lite
-            </a>
-            <a href={EXTERNAL_LINKS.studio} target="_blank" rel="noreferrer">
-              Studio
-            </a>
+            <NavLink
+              to={ROUTE_PATHS.practice}
+              className={({ isActive }) => (isActive ? 'active' : '')}
+            >
+              实践
+            </NavLink>
           </div>
         </div>
       </nav>
 
       <header className="hero">
         <h1>量潮课堂</h1>
-        <p>课程特色 · 价格与合作方式</p>
+        <p>从课堂任务到真实工作</p>
       </header>
 
       <div className="content">{children}</div>

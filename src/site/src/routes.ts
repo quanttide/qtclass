@@ -1,11 +1,12 @@
 // 路由路径与链接地址的唯一来源
 export const ROUTE_PATHS = {
   home: '/',
-  prices: '/prices',
+  classroom: '/classroom',
+  classroomCourse: '/classroom/:slug',
+  practice: '/practice',
 } as const
 
-// 站外连接：lite（学员练习端）与 studio（教学设计工作台）
-export const EXTERNAL_LINKS = {
-  lite: 'https://lite.class.quanttide.com',
-  studio: 'https://studio.class.quanttide.com',
-} as const
+// 班级详情页地址
+export function classroomCoursePath(slug: string) {
+  return `/classroom/${slug}`
+}

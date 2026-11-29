@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [0.2.0] - 2026-11-30
+
+### Added
+
+- 首页重写：量潮课堂介绍、成长路径与浙江理工大学校企合作专段，正文取自宣传册 `qtclass/index.md`
+- 课堂 `/classroom`：AI 编程、AI 创意、AI 办公三个班招生卡片；B 企业定制与 G 校企合作在标准课下方
+- 班级详情 `/classroom/:slug`：渲染宣传册招生公告静态副本（`data/classroom/*.md`）
+- 实践 `/practice`：实训基地模式介绍，含免费资格、评审、产出标准与激励
+- `src/models/classroom.ts`：课堂卡片元数据与班级正文装载
+
+### Changed
+
+- 导航改为 首页 / 课堂 / 实践，移除 Lite / Studio 入口；Lite 改在班级详情正文中引用
+- 页头副题改为「从课堂任务到真实工作」
+- AI 编程班正文中的 Lite 改为可点击链接，摆摊游戏网址改为「量潮模拟经营游戏」链接
+- 正文内链接改为可见样式（主题色 + 下划线）
+- 首页与详情正文统一使用文章排版（`.lesson-content` / `.lesson-body`）
+- `index.html` 描述改为招生口径
+
+### Removed
+
+- 价格页 `/prices` 与 `Prices.tsx` 下线，B/G 入口并入课堂页；旧地址重定向到 `/classroom`
+
 ## [0.1.3] - 2026-11-07
 
 ### Added

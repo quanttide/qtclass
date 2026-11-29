@@ -1,0 +1,34 @@
+import { describe, it, expect, afterEach } from 'vitest'
+import { render, screen, cleanup } from '@testing-library/react'
+import '@testing-library/jest-dom/vitest'
+import App from '../App'
+
+// 班级详情：正文来自宣传册静态副本，未知 slug 有回到课堂的出口
+describe('班级详情页', () => {
+  it('渲染公告正文与返回链接', () => {
+    window.history.pushState({}, '', '/classroom/vibe-coding')
+    render(<App />)
+    expect(
+      screen.getByRole('heading', { level: 1, name: '量潮课堂AI编程招生公告' }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByText(/class@quanttide\.com/).length).toBeGreaterThan(0)
+    expect(screen.getByRole('link', { name: /返回课堂/ })).toHaveAttribute('href', '/classroom')
+    expect(screen.getByRole('link', { name: '量潮课堂Lite' })).toHaveAttribute(
+      'href',
+      'https://lite.class.quanttide.com',
+    )
+    expect(screen.getByRole('link', { name: '量潮模拟经营游戏' })).toHaveAttribute(
+      'href',
+      'https://tycoon.game.quanttide.com',
+    )
+  })
+
+  it('未知班级显示内容未找到', () => {
+    window.history.pushState({}, '', '/classroom/not-a-course')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: '内容未找到' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '返回课堂' })).toHaveAttribute('href', '/classroom')
+  })
+})
+
+afterEach(cleanup)

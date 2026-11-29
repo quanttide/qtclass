@@ -34,6 +34,10 @@ p {
   background: #f7f8f3;
 }
 
+.courseSection + .courseSection {
+  border-top: 1px solid rgba(21, 35, 27, 0.08);
+}
+
 .sectionHead {
   width: min(1120px, 100%);
   margin: 0 auto 24px;
@@ -71,6 +75,10 @@ p {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
+}
+
+.customGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .learnCard {
@@ -111,6 +119,14 @@ p {
   padding: 5px 9px;
   font-size: 12px;
   font-weight: 800;
+}
+
+.courseHomeLink {
+  display: inline-block;
+  margin-top: 14px;
+  color: #24563e;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .audience {
@@ -175,6 +191,8 @@ p {
   border: 1px solid rgba(21, 35, 27, 0.14);
   border-radius: 8px;
   padding: 32px;
+  max-width: 860px;
+  margin: 0 auto;
 }
 
 .lesson-header {
@@ -243,6 +261,17 @@ p {
 
 .lesson-body strong {
   font-weight: 700;
+}
+
+.lesson-body a {
+  color: #24563e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lesson-body a:hover {
+  color: #1a3d2b;
 }
 
 .lesson-body blockquote {
