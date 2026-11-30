@@ -11,7 +11,7 @@ qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。�
 | 路径 | 放什么 |
 |------|--------|
 | `data/home/*.md` | 首页介绍，上游宣传册 `qtclass/index.md` 的静态副本 |
-| `data/classroom/*.md` | 班级招生公告，上游宣传册 `qtclass/public/` 的静态副本 |
+| `data/classroom/*.md` | 班级招生公告，上游宣传册 `qtclass/classroom/` 的静态副本 |
 | `data/practice/*.md` | 实践模式介绍，取自教学实践准则的公开口径 |
 | `data/learning/**` | 旧训练营与价格副本，暂无消费方，待归属 |
 | `src/models/` | 数据结构、类型与装载，不含页面逻辑 |

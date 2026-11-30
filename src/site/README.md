@@ -43,7 +43,7 @@ npm run preview
 ```
 data/                    # 内容数据（置于 src 之外）
 ├── home/index.md        # 首页介绍
-├── classroom/*.md       # 班级招生公告静态副本（源：宣传册 qtclass/public/）
+├── classroom/*.md       # 班级招生公告静态副本（源：宣传册 qtclass/classroom/）
 ├── practice/index.md    # 实践模式介绍
 └── learning/            # 旧训练营与价格副本，暂无消费方，待归属
 src/
