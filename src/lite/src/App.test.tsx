@@ -9,6 +9,8 @@ describe('页面渲染冒烟', () => {
   const routes = [
     { path: '/practice', text: '测评量潮数据 Lite' },
     { path: '/practice', text: '测评量潮咨询 Lite' },
+    { path: '/practice', text: '小说发行工作室' },
+    { path: '/tasks/novel-distribution', text: '小说发行工作室' },
     { path: '/tasks/trial-qtclass-lite', text: '任务背景' },
     { path: '/', text: 'AI编程' },
     { path: '/courses/vibe-coding', text: '课程介绍' },
@@ -23,10 +25,10 @@ describe('页面渲染冒烟', () => {
     })
   }
 
-  it('反馈页逐任务展示评语位（四任务四卡）', () => {
+  it('反馈页逐任务展示评语位（五任务五卡）', () => {
     window.history.pushState({}, '', '/feedback')
     render(<App />)
-    expect(screen.getAllByText(/尚无评语/).length).toBe(4)
+    expect(screen.getAllByText(/尚无评语/).length).toBe(5)
   })
 
   it('未知任务回实践', () => {
@@ -74,7 +76,7 @@ describe('实践页与课堂页 UI 统一', () => {
     window.history.pushState({}, '', '/practice')
     render(<App />)
     expect(document.querySelectorAll('.learnGrid').length).toBe(1)
-    expect(document.querySelectorAll('.learnCard').length).toBe(4)
+    expect(document.querySelectorAll('.learnCard').length).toBe(5)
     expect(screen.getByRole('heading', { name: '任务' })).toBeInTheDocument()
     expect(screen.getByText('Practice')).toBeInTheDocument()
   })

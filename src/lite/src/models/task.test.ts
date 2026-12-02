@@ -4,12 +4,13 @@ import { CURRENT_TASKS, TASK_STATUSES, statusLabel } from './task'
 const DETAIL_SECTIONS = ['任务背景', '任务内容', '任务输入', '交付物', '验收', '其他']
 
 describe('任务载荷', () => {
-  it('四本已通过的试用任务在架，slug 对齐档案', () => {
+  it('五本任务在架，slug 对齐档案', () => {
     expect(CURRENT_TASKS.map((task) => task.slug)).toEqual([
       'trial-qtdata-lite',
       'trial-qtclass-lite',
       'trial-qtcloud-lite',
       'trial-qtconsult-lite',
+      'novel-distribution',
     ])
   })
 
@@ -17,16 +18,24 @@ describe('任务载荷', () => {
     for (const task of CURRENT_TASKS) {
       const { detail } = task
       expect(detail.business, task.slug).toBeTruthy()
-      expect(detail.category, task.slug).toBe('测评')
+      expect(detail.category, task.slug).toBeTruthy()
       expect(detail.status, task.slug).toBe('待认领')
       expect(detail.background, task.slug).toBeTruthy()
-      expect(detail.content.length, task.slug).toBe(3)
-      expect(detail.inputs.length, task.slug).toBe(3)
-      expect(detail.deliverable, task.slug).toContain('试用记录')
-      expect(detail.acceptance.length, task.slug).toBe(3)
-      expect(detail.notes.length, task.slug).toBe(2)
+      expect(detail.content.length, task.slug).toBeGreaterThan(0)
+      expect(detail.inputs.length, task.slug).toBeGreaterThan(0)
+      expect(detail.deliverable, task.slug).toBeTruthy()
+      expect(detail.acceptance.length, task.slug).toBeGreaterThan(0)
+      expect(detail.notes.length, task.slug).toBeGreaterThan(0)
       expect('tags' in task, task.slug).toBe(false)
     }
+  })
+
+  it('小说发行保留双渠道真实交付与读者测试', () => {
+    const task = CURRENT_TASKS.find((item) => item.slug === 'novel-distribution')!
+    expect(task.detail.category).toBe('发行')
+    expect(task.detail.acceptance.join(' ')).toContain('晋江')
+    expect(task.detail.acceptance.join(' ')).toContain('小红书')
+    expect(task.detail.acceptance.join(' ')).toContain('至少三人')
   })
 
   it('详情里没有代金券与 Issue', () => {
