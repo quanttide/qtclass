@@ -1,13 +1,13 @@
 import type { Lesson } from '../../src/models/lesson'
 
-// AI创意第 1 课。文字与步骤源自 data/profile/vibe-creating/hello-world.html（内容不改写，只换载体）
+// AI创意第 2 课（原第 1 课，漫画产线上线后降位）。文字与步骤源自 data/profile/vibe-creating/lesson2-key-panel/index.html（内容不改写，只换载体）
 const lesson: Lesson = {
   name: 'creative-hello-world',
   course: 'AI创意',
-  title: '用 AI 生成你的第一张图',
+  title: '关键格 · 用 AI 生成你的第一张图',
   description: '四步把一段小说变成一张图：让 AI 教你读懂、替你写提示词、生成图片、再教你怎么写。',
   status: 'published',
-  kicker: 'AI创意 · 第 1 课',
+  kicker: 'AI创意 · 第 2 课',
   lede: '四步做完，你就学会一套「让 AI 教自己」的方法——提示词不用记，开口问就行。每步都告诉你「做完会看到什么」',
   steps: [
     {

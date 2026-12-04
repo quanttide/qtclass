@@ -80,10 +80,18 @@ describe('课时详情', () => {
   it('AI创意课时第 3 步给出可复制的生成指令', () => {
     window.history.pushState({}, '', '/lessons/creative-hello-world')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: '用 AI 生成你的第一张图' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '关键格 · 用 AI 生成你的第一张图' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: '复制这句话，发给元宝' })).toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: '复制这句话' }).length).toBeGreaterThan(0)
     expect(screen.getAllByText(/用刚才那段提示词，直接生成一张图片/).length).toBeGreaterThan(0)
+  })
+
+  it('AI创意课时1 完整制作漫画，四步可复制', () => {
+    window.history.pushState({}, '', '/lessons/creative-comic')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: '完整制作你的第一部漫画' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '出漫画分镜脚本：4 页 10 格' })).toBeInTheDocument()
+    expect(screen.getAllByText(/漫画分镜脚本，大概 4 页 10 格/).length).toBeGreaterThan(0)
   })
 
   it('领域课程已移到 qtcloud-course 的课程清单，学员端不出现', () => {
