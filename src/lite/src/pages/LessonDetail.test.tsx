@@ -25,12 +25,25 @@ describe('课时详情', () => {
     expect(
       screen.getAllByText('tycoon.game.quanttide.com 照着这个做一遍并且上线').length,
     ).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: '复制这句话' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '复制这句话' }).length).toBeGreaterThan(0)
     // 对照图取自 public/lessons/
     expect(screen.getByRole('img', { name: '串串摊游戏首页对照图' })).toHaveAttribute(
       'src',
       '/lessons/hello-world/game-preview.png',
     )
+  })
+
+  it('每个已发布课时都带一步整理设计（收敛）', async () => {
+    const { lessons } = await import('../models/lesson')
+    const published = lessons.filter((item) => item.status === 'published')
+    expect(published.length).toBeGreaterThan(0)
+    for (const item of published) {
+      const titles = item.steps.map((step) => step.title)
+      expect(
+        titles.some((title) => /整理设计|整理简报|排册|重排分镜|收焦点/.test(title)),
+        `${item.name} 缺整理设计步骤：${titles.join(' / ')}`,
+      ).toBe(true)
+    }
   })
 
   it('未知课时回课堂', () => {
@@ -74,7 +87,7 @@ describe('课时详情', () => {
     expect(
       screen.getAllByText(/tycoon\.game\.quanttide\.com 能不能打开/).length,
     ).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: '复制这句话' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '复制这句话' }).length).toBeGreaterThan(0)
   })
 
   it('AI创意课时第 3 步给出可复制的生成指令', () => {
@@ -151,6 +164,6 @@ describe('课时详情', () => {
     expect(
       screen.getAllByText(/把我做的咖啡店游戏，改成一个真实的门店经营看板/).length,
     ).toBeGreaterThan(0)
-    expect(screen.getByRole('button', { name: '复制这句话' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '复制这句话' }).length).toBeGreaterThan(0)
   })
 })
