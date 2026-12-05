@@ -86,11 +86,12 @@ describe('课时详情', () => {
     expect(screen.getAllByText(/用刚才那段提示词，直接生成一张图片/).length).toBeGreaterThan(0)
   })
 
-  it('AI创意课时1 完整制作漫画，四步可复制', () => {
+  it('AI创意课时1 完整制作漫画，五步可复制', () => {
     window.history.pushState({}, '', '/lessons/creative-comic')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '完整制作你的第一部漫画' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: '出漫画分镜脚本：4 页 10 格' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '文字瘦身：图不能靠文字讲故事' })).toBeInTheDocument()
     expect(screen.getAllByText(/漫画分镜脚本，大概 4 页 10 格/).length).toBeGreaterThan(0)
   })
 
