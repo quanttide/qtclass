@@ -1,12 +1,14 @@
 import type { Lesson } from '../../src/models/lesson'
 
-// AI办公第 1 课。文字与步骤源自 data/profile/vibe-working/hello-world.html（内容不改写，只换载体）
+// AI办公旧单课（总裁查岗 · 一句话摸清家底）。已被五课新版取代，status 转 draft 不再对外；
+// 其中「替谁问」「当场判它一局」两条判据并入 work-1 / work-4。
+// 原第 1 课。文字与步骤源自 data/profile/vibe-working/hello-world.html（内容不改写，只换载体）
 const lesson: Lesson = {
   name: 'work-hello-world',
   course: 'AI办公',
   title: '总裁查岗：一句话摸清家底',
   description: '当一回总裁：发一句话让 AI 去公开渠道查运营状况，交一份带来源、能下判断的简报。',
-  status: 'published',
+  status: 'draft',
   kicker: 'AI办公 · 第 1 课',
   lede: '你刚当上总裁。这盘生意还活着吗？有没有人玩？不用开会、不用问人——发一句话让 AI 去公开渠道替你查，交一份运营简报。',
   steps: [
