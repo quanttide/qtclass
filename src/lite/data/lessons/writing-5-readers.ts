@@ -1,14 +1,14 @@
 import type { Lesson } from '../../src/models/lesson'
 
-// AI写作第 4 课。源自 data/profile/vibe-writing/phase1-intro/lesson4-readers（内容不改写，只换载体）
+// AI写作第 5 课。源自 data/profile/vibe-writing/phase1-intro/lesson4-readers（内容不改写，只换载体）
 const lesson: Lesson = {
-  name: 'writing-4-readers',
+  name: 'writing-5-readers',
   course: 'AI写作',
   title: '拿出去，给人读',
   description: '三位读者、三个问题、取交集改一轮，最后公开发一次拿到链接',
   status: 'published',
-  kicker: 'AI写作 · 第 4 课',
-  lede: '前三课的读者一直是你自己，和那个永远说「这段很动人」的 AI。这一课把稿子递到真人手里。',
+  kicker: 'AI写作 · 第 5 课',
+  lede: '前四课之后稿子已经过跨模型盲评收敛。这一课把稿子递到真人手里。',
   steps: [
     {
       num: 1,
