@@ -33,9 +33,11 @@ describe('课时详情', () => {
     )
   })
 
-  it('每个已发布课时都带一步整理设计（收敛）', async () => {
+  it('通识三门每个已发布课时都带一步整理设计（收敛）', async () => {
     const { lessons } = await import('../models/lesson')
-    const published = lessons.filter((item) => item.status === 'published')
+    const published = lessons.filter(
+      (item) => item.status === 'published' && ['AI创意', 'AI办公', 'AI编程'].includes(item.course),
+    )
     expect(published.length).toBeGreaterThan(0)
     for (const item of published) {
       const titles = item.steps.map((step) => step.title)
@@ -46,20 +48,40 @@ describe('课时详情', () => {
     }
   })
 
+  it('生产实习课时：第一周四份测评与第二大脑实操', () => {
+    window.history.pushState({}, '', '/lessons/production-internship-first-tasks')
+    render(<App />)
+    expect(screen.getByText('生产实习 · 第 1 课')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '领任务：四个测评是必做，不是四选一' })).toBeInTheDocument()
+    expect(screen.getAllByText(/lite\.consult\.cloud\.quanttide\.com/).length).toBeGreaterThan(0)
+    expect(screen.getByText('交：飞书在线表单，一两句话')).toBeInTheDocument()
+
+    cleanup()
+    window.history.pushState({}, '', '/lessons/production-internship-second-brain')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: '使用量潮第二大脑' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '逐级提交' })).toBeInTheDocument()
+  })
+
   it('未知课时回课堂', () => {
     window.history.pushState({}, '', '/lessons/no-such')
     render(<App />)
     expect(screen.getByText('课时未找到')).toBeInTheDocument()
   })
 
-  it('三张通识卡都进课程主页，按分级展示并标已上线', () => {
+  it('通识三门加生产实习都进课程主页，按分级展示并标已上线', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
-    // 分级标题 + 三张卡整体可点进课程主页；课时列表在课程主页，不在卡片上
+    // 分级标题 + 四张卡整体可点进课程主页；课时列表在课程主页，不在卡片上
     expect(screen.getByRole('heading', { level: 2, name: '通识课程 · 大一' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /课程主页/ })).toHaveLength(3)
-    expect(screen.getAllByText('已上线')).toHaveLength(3)
-    // 班级块：有班的两门卡上带状态与报名条件，限额只有 AI编程有事实
+    expect(screen.getAllByRole('link', { name: /课程主页/ })).toHaveLength(4)
+    expect(screen.getAllByText('已上线')).toHaveLength(4)
+    expect(screen.getByRole('heading', { level: 2, name: '职业课程 · 大四' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '生产实习 课程主页' })).toHaveAttribute(
+      'href',
+      '/courses/production-internship',
+    )
+    // 班级块：三门通识卡带状态与报名条件（生产实习进行中，无报名条件），限额只有 AI编程有事实
     expect(screen.getAllByText(/报名条件/)).toHaveLength(2)
     expect(screen.getByText(/免费 3~5 名/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'AI创意 课程主页' })).toHaveAttribute(
@@ -112,7 +134,7 @@ describe('课时详情', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
 
-    for (const moved of ['知识工作', '大数据导论', '数据工程', '生产实习']) {
+    for (const moved of ['知识工作', '大数据导论', '数据工程']) {
       expect(screen.queryByText(moved)).toBeNull()
     }
   })
@@ -121,7 +143,7 @@ describe('课时详情', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     const cards = screen.getAllByRole('heading', { level: 3 }).map((node) => node.textContent)
-    expect(cards).toEqual(['AI创意', 'AI办公', 'AI编程'])
+    expect(cards).toEqual(['AI创意', 'AI办公', 'AI编程', '生产实习'])
   })
 
   it('首课只有下一课入口，末课只有上一课入口', () => {

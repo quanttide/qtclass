@@ -64,6 +64,22 @@ describe('课程主页', () => {
     )
   })
 
+  it('进行中班级渲染学习管理分组：组织与晋升、结课与证明、交作业', () => {
+    window.history.pushState({}, '', '/courses/production-internship')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: '生产实习' })).toBeInTheDocument()
+    expect(screen.getByText('进行中')).toBeInTheDocument()
+    expect(screen.getByText('11 月 30 日')).toBeInTheDocument()
+    expect(screen.getByText('组织与晋升')).toBeInTheDocument()
+    expect(screen.getByText(/有意向加入实训基地的同学 → 班委 → 实训基地/)).toBeInTheDocument()
+    expect(screen.getByText('结课与证明')).toBeInTheDocument()
+    expect(screen.getByText('交作业')).toBeInTheDocument()
+    expect(screen.getByText(/一两句话也行/)).toBeInTheDocument()
+    // 课时入口按名字排序：第一周任务在前，第二大脑在后
+    const lessons = screen.getAllByRole('link', { name: /第一周|量潮第二大脑/ }).map((n) => n.textContent)
+    expect(lessons[0]).toContain('第一周')
+  })
+
   it('未知课程回课堂', () => {
     window.history.pushState({}, '', '/courses/no-such')
     render(<App />)

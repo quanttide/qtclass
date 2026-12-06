@@ -1,13 +1,13 @@
 // 课堂页：课程清单卡（AI编程的文案与课时源自教程仓 intro 讲义；AI创意文案随漫画产线课时更新，AI办公源自 data/profile 的 hello-world 课件；训练营不在本页）
 // 卡片整体导航到课程主页（介绍、课时、班级都在那里）；卡片只带一行班级状态
-// 这里只放已上线的通识课；全量清单（含领域课程与上线状态）在 qtcloud-course 的 src/lite
+// 这里放正在开的课：通识三门 + 生产实习；全量清单（含未开的领域课程）在 qtcloud-course 的 src/lite
 import { Link } from 'react-router-dom'
 import { courses } from '../models/course'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { coursePath } from '../routes'
 
-/** 分级：通识先行（大一），领域在后（大三）；领域课程在 qtcloud-course 的课程清单里 */
-const stageOf: Record<string, string> = { 通识: '大一', 领域: '大三' }
+/** 分级：通识先行（大一），职业在后（大四）；未开的领域课程（大三）在 qtcloud-course 的课程清单里 */
+const stageOf: Record<string, string> = { 通识: '大一', 职业: '大四', 领域: '大三' }
 
 /** 页面上出现过的分级，按 courses 里的先后 */
 const tracks = [...new Set(courses.filter((course) => course.online).map((course) => course.track))]

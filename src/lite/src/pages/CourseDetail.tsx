@@ -101,6 +101,16 @@ function CourseDetail() {
                   </a>
                 )}
                 {cohort.note && <p className="cohortMeta">{cohort.note}</p>}
+                {cohort.sections?.map((section) => (
+                  <div key={section.label} className="cohortSection">
+                    <p className="cohortSectionLabel">{section.label}</p>
+                    <ul className="cohortSectionList">
+                      {section.items.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
               </div>
             ))}
           </section>

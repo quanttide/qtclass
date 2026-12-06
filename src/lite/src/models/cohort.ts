@@ -23,6 +23,8 @@ export interface Cohort {
   signup?: { label: string; href: string }
   // 补充说明，如淘汰标准的公告指针
   note?: string
+  // 学习管理信息分组：组织与晋升、结课与证明、交作业一类，按标签成组渲染
+  sections?: { label: string; items: string[] }[]
 }
 
 export const cohorts: Cohort[] = records
