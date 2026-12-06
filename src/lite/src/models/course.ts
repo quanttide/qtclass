@@ -47,6 +47,17 @@ export const courses: Course[] = [
     online: true,
   },
   {
+    name: 'AI写作',
+    slug: 'vibe-writing',
+    track: '通识',
+    level: '入门',
+    audience: '想把脑子里的故事写成短篇、又不确定自己写得好不好的成员',
+    summary:
+      '四个故事，同一套方法：先把一个底层营生和一个高位身份缝成一句话，再按雪花写作法扩成一段；然后换个壳长出第二个故事，在别人给的约束卡里生出第三个，最后交给三位真人读者——取三人的交集改一轮，公开发出去。',
+    modules: ['缝元素', '换壳', '约束卡', '给真人读'],
+    online: true,
+  },
+  {
     name: '生产实习',
     slug: 'production-internship',
     track: '职业',

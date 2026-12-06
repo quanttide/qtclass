@@ -69,13 +69,13 @@ describe('课时详情', () => {
     expect(screen.getByText('课时未找到')).toBeInTheDocument()
   })
 
-  it('通识三门加生产实习都进课程主页，按分级展示并标已上线', () => {
+  it('通识四门加生产实习都进课程主页，按分级展示并标已上线', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
-    // 分级标题 + 四张卡整体可点进课程主页；课时列表在课程主页，不在卡片上
+    // 分级标题 + 五张卡整体可点进课程主页；课时列表在课程主页，不在卡片上
     expect(screen.getByRole('heading', { level: 2, name: '通识课程 · 大一' })).toBeInTheDocument()
-    expect(screen.getAllByRole('link', { name: /课程主页/ })).toHaveLength(4)
-    expect(screen.getAllByText('已上线')).toHaveLength(4)
+    expect(screen.getAllByRole('link', { name: /课程主页/ })).toHaveLength(5)
+    expect(screen.getAllByText('已上线')).toHaveLength(5)
     expect(screen.getByRole('heading', { level: 2, name: '职业课程 · 大四' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '生产实习 课程主页' })).toHaveAttribute(
       'href',
@@ -95,6 +95,10 @@ describe('课时详情', () => {
     expect(screen.getByRole('link', { name: 'AI编程 课程主页' })).toHaveAttribute(
       'href',
       '/courses/vibe-coding',
+    )
+    expect(screen.getByRole('link', { name: 'AI写作 课程主页' })).toHaveAttribute(
+      'href',
+      '/courses/vibe-writing',
     )
   })
 
@@ -139,11 +143,11 @@ describe('课时详情', () => {
     }
   })
 
-  it('课堂页上架课程顺序：AI创意 → AI办公 → AI编程', () => {
+  it('课堂页上架课程顺序：AI创意 → AI办公 → AI编程 → AI写作', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     const cards = screen.getAllByRole('heading', { level: 3 }).map((node) => node.textContent)
-    expect(cards).toEqual(['AI创意', 'AI办公', 'AI编程', '生产实习'])
+    expect(cards).toEqual(['AI创意', 'AI办公', 'AI编程', 'AI写作', '生产实习'])
   })
 
   it('首课只有下一课入口，末课只有上一课入口', () => {
