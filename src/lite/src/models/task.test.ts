@@ -4,13 +4,14 @@ import { CURRENT_TASKS, TASK_STATUSES, statusLabel } from './task'
 const DETAIL_SECTIONS = ['任务背景', '任务内容', '任务输入', '交付物', '验收', '其他']
 
 describe('任务载荷', () => {
-  it('五本任务在架，slug 对齐档案', () => {
+  it('六本任务在架，slug 对齐档案（四本试用 + 两本提案）', () => {
     expect(CURRENT_TASKS.map((task) => task.slug)).toEqual([
       'trial-qtdata-lite',
       'trial-qtclass-lite',
       'trial-qtcloud-lite',
       'trial-qtconsult-lite',
-      'novel-distribution',
+      'proposal-qtclass-site',
+      'proposal-qtclass-lite',
     ])
   })
 
@@ -18,7 +19,6 @@ describe('任务载荷', () => {
     for (const task of CURRENT_TASKS) {
       const { detail } = task
       expect(detail.business, task.slug).toBeTruthy()
-      expect(detail.category, task.slug).toBeTruthy()
       expect(detail.status, task.slug).toBe('待认领')
       expect(detail.background, task.slug).toBeTruthy()
       expect(detail.content.length, task.slug).toBeGreaterThan(0)
@@ -27,22 +27,29 @@ describe('任务载荷', () => {
       expect(detail.acceptance.length, task.slug).toBeGreaterThan(0)
       expect(detail.notes.length, task.slug).toBeGreaterThan(0)
       expect('tags' in task, task.slug).toBe(false)
+      expect('category' in detail, task.slug).toBe(false)
     }
   })
 
-  it('小说发行保留双渠道真实交付与读者测试', () => {
-    const task = CURRENT_TASKS.find((item) => item.slug === 'novel-distribution')!
-    expect(task.detail.category).toBe('发行')
-    expect(task.detail.acceptance.join(' ')).toContain('晋江')
-    expect(task.detail.acceptance.join(' ')).toContain('小红书')
-    expect(task.detail.acceptance.join(' ')).toContain('至少三人')
+  it('两本提案任务只做到 Issue 被受理，不收代码改动', () => {
+    for (const slug of ['proposal-qtclass-site', 'proposal-qtclass-lite']) {
+      const task = CURRENT_TASKS.find((item) => item.slug === slug)!
+      expect(task.detail.deliverable).toContain('Issue 链接')
+      expect(task.detail.deliverable).toContain('受理')
+      expect(task.detail.acceptance.join(' ')).toContain('未被关闭')
+      expect(task.detail.notes.join(' ')).toContain('只提一件事')
+    }
+    const site = CURRENT_TASKS.find((item) => item.slug === 'proposal-qtclass-site')!
+    expect(site.detail.background).toContain('class.quanttide.com')
+    const lite = CURRENT_TASKS.find((item) => item.slug === 'proposal-qtclass-lite')!
+    expect(lite.detail.background).toContain('lite.class.quanttide.com')
   })
 
-  it('详情里没有代金券与 Issue', () => {
+  it('详情里没有代金券、Issue 认领与四维打分', () => {
     for (const task of CURRENT_TASKS) {
       const flat = JSON.stringify(task)
       expect(flat, task.slug).not.toContain('代金券')
-      expect(flat, task.slug).not.toContain('Issue')
+      expect(flat, task.slug).not.toContain('Issue 认领')
       expect(flat, task.slug).not.toContain('四维打分')
     }
   })

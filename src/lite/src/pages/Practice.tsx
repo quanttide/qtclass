@@ -2,8 +2,8 @@ import { Link } from 'react-router-dom'
 import { CURRENT_TASKS, statusLabel } from '../models/task'
 import { taskItemPath } from '../routes'
 
-// 实践页 = 货架：任务清单。卡片与课堂页同构（sectionHead + learnGrid + learnCard），
-// 无筛选、无两把尺标签——分类与方法归库存侧 qtcloud-crowd lite
+// 实践页 = 货架：只列具体任务。卡片与课堂页同构（sectionHead + learnGrid + learnCard），
+// 无筛选、无类别、无两把尺标签——分类与方法归库存侧 qtcloud-crowd lite
 function Practice() {
   const tasks = [...CURRENT_TASKS].sort((a, b) => a.slug.localeCompare(b.slug))
 

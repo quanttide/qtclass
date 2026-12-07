@@ -36,7 +36,7 @@ function TaskDetail() {
         </div>
 
         <p className="detailMetaRow">
-          业务：{detail.business} · 类别：{detail.category} · 状态：{detail.status}
+          业务：{detail.business} · 状态：{detail.status}
         </p>
         <p className="taskDesc">{task.description}</p>
 
