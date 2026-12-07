@@ -4,12 +4,13 @@ import { CURRENT_TASKS, TASK_STATUSES, statusLabel } from './task'
 const DETAIL_SECTIONS = ['任务背景', '任务内容', '任务输入', '交付物', '验收', '其他']
 
 describe('任务载荷', () => {
-  it('六本任务在架，slug 对齐档案（四本试用 + 两本提案）', () => {
+  it('七本任务在架，slug 对齐档案（四本试用 + 两本提案 + 一本贡献）', () => {
     expect(CURRENT_TASKS.map((task) => task.slug)).toEqual([
       'trial-qtdata-lite',
       'trial-qtclass-lite',
       'trial-qtcloud-lite',
       'trial-qtconsult-lite',
+      'contribution-qtclass-lite',
       'proposal-qtclass-site',
       'proposal-qtclass-lite',
     ])

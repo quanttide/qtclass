@@ -11,6 +11,7 @@ describe('页面渲染冒烟', () => {
     { path: '/practice', text: '测评量潮咨询 Lite' },
     { path: '/practice', text: '给量潮课堂 Lite 提一个 Issue' },
     { path: '/tasks/proposal-qtclass-lite', text: '给量潮课堂 Lite 提一个 Issue' },
+    { path: '/tasks/contribution-qtclass-lite', text: '给量潮课堂 Lite 提一个 PR' },
     { path: '/tasks/trial-qtclass-lite', text: '任务背景' },
     { path: '/', text: 'AI编程' },
     { path: '/courses/vibe-coding', text: '课程介绍' },
@@ -28,7 +29,7 @@ describe('页面渲染冒烟', () => {
   it('反馈页逐任务展示评语位（六任务六卡）', () => {
     window.history.pushState({}, '', '/feedback')
     render(<App />)
-    expect(screen.getAllByText(/尚无评语/).length).toBe(6)
+    expect(screen.getAllByText(/尚无评语/).length).toBe(7)
   })
 
   it('未知任务回实践', () => {
@@ -76,7 +77,7 @@ describe('实践页与课堂页 UI 统一', () => {
     window.history.pushState({}, '', '/practice')
     render(<App />)
     expect(document.querySelectorAll('.learnGrid').length).toBe(1)
-    expect(document.querySelectorAll('.learnCard').length).toBe(6)
+    expect(document.querySelectorAll('.learnCard').length).toBe(7)
     expect(screen.getByRole('heading', { name: '任务' })).toBeInTheDocument()
     expect(screen.getByText('Practice')).toBeInTheDocument()
   })
@@ -87,7 +88,7 @@ describe('实践页与课堂页 UI 统一', () => {
     for (const word of [/类别/, /模糊/, /半精确/, /封闭/, /半开放/, /网站测评/, /作品发行/]) {
       expect(screen.queryByText(word)).toBeNull()
     }
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(6)
+    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(7)
   })
 
   it('课堂页同为 learnGrid 卡片', () => {

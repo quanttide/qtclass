@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.4.13] - 2026-12-06
+
+### Added
+
+- **实践页上架「给量潮课堂 Lite 提一个 PR」**：贡献类的第一本具体任务——在 qtclass 仓一条已受理的 Issue（#1 数据模型、#2 lite UI 细节）上开 PR、过评审、合进主分支，拿到带本人署名的 commit；交付物是「被关闭的 Issue + 已合并的 PR + 带署名的 commit」三件，与 `data/profile/quanttide-tech/tasks/contribution-qtclass-lite.md` 同源
+- 任务清单由六本变七本：四本试用 + 一本贡献 + 两本提案
+
 ## [0.4.12] - 2026-12-06
 
 ### Added
