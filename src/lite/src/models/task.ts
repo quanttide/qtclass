@@ -79,7 +79,7 @@ const trial = (
   },
 })
 
-// 静态任务数据：四本试用 + 两本提案 + 一本贡献，正文与档案 data/profile/quanttide-tech/tasks/ 同源
+// 静态任务数据：四本试用 + 两本贡献 + 两本提案，正文与档案 data/profile/quanttide-tech/tasks/ 同源
 export const CURRENT_TASKS: Task[] = [
   trial(
     'trial-qtdata-lite',
@@ -117,6 +117,44 @@ export const CURRENT_TASKS: Task[] = [
     '咨询方案清单与仓内 README',
     '首页 → 方案详情 → 返回',
   ),
+  {
+    slug: 'contribution-qtclass-site',
+    title: '给量潮课堂 Site 提一个 PR',
+    description: '在 qtclass 仓一条已受理的 Site Issue 上开 PR、过评审、合进主分支，拿到带你署名的 commit。',
+    status: 'todo',
+    detail: {
+      business: '量潮课堂',
+      status: '待认领',
+      background:
+        'Site（class.quanttide.com）是招生门面，代码在 quanttide/qtclass 的 src/site。仓里现在还没有一条 Site 的 Issue——这条线从「用」到「提」都还没走通，改代码这一步自然也没人走过。本单接在提案后面：起点是一条已被受理的 Site Issue，终点是一个带本人署名、已合进主分支的 commit。Site 与 Lite 是两套页面两套测试，别拿 Lite 的经验直接套。',
+      content: [
+        '承接一条已受理的 Site Issue：先按提案那一本在 Site 上走一遍、提一条 Issue 并拿到受理（维护者回复认可，或加上 enhancement、good first issue 一类标签）；在 Issue 里回帖写清你要改的范围与完成判据，写得含糊就继续问，不先动手。',
+        '开 PR：从 main 切分支，只改 src/site 下与 Issue 相关的文件，PR 标题带 Issue 号，描述写清改了什么、动了哪些路径、怎么自测；一次只做一件事。',
+        '过评审：评审意见在同一个 PR 内改完再合，不另开新 PR；本地在 src/site 里先跑过 npx tsc --noEmit、npx eslint .、npm test，与 CI 一致。',
+        '合入并留痕：PR 合并后在 Issue 里回帖合并后的 commit 号，并把 Issue 关闭。',
+      ],
+      inputs: [
+        '站点：class.quanttide.com（公开可访问，无需账号）',
+        '仓库：github.com/quanttide/qtclass，代码在 src/site，验收脚本在 src/site/package.json',
+        '对照材料：src/site/ROADMAP.md、src/site/TODO.md、src/site/CHANGELOG.md',
+        '自理：GitHub 账号，提交署名与任务认领的账号一致',
+      ],
+      deliverable: '一条被关闭的 Site Issue、一个已合并的 PR、一个带你署名的 commit 号。三者缺一不算完成。',
+      acceptance: [
+        '起点是一条已被受理的 Site Issue，不是自说自话开的票',
+        'PR 标题带 Issue 号，描述写清改动范围、动了哪些路径与自测方式',
+        '改动只落在 src/site 下 Issue 范围内，没有顺手改 Lite 或课时数据',
+        '改动带来或更新了对应测试，npm test 在 src/site 里跑过',
+        '评审意见在同一个 PR 内改完，PR 经评审合并（不是自己合自己）',
+        '合并后的 Issue 里有 commit 号回帖、且已关闭；commit 署名是本人账号',
+      ],
+      notes: [
+        'Issue 没受理就动手是抢跑；只提 PR 不指 Issue 是无据；合了但 commit 上没有你的名字是没成。',
+        '不代别人提交，也不要在一个 PR 里塞多件事。',
+        'Site 是对外门面，改文案与改结构都算改动：涉及招生口径、价格、报名方式的措辞，先回 Issue 里确认，不在 PR 里自行定稿。',
+      ],
+    },
+  },
   {
     slug: 'contribution-qtclass-lite',
     title: '给量潮课堂 Lite 提一个 PR',

@@ -4,12 +4,13 @@ import { CURRENT_TASKS, TASK_STATUSES, statusLabel } from './task'
 const DETAIL_SECTIONS = ['任务背景', '任务内容', '任务输入', '交付物', '验收', '其他']
 
 describe('任务载荷', () => {
-  it('七本任务在架，slug 对齐档案（四本试用 + 两本提案 + 一本贡献）', () => {
+  it('八本任务在架，slug 对齐档案（四本试用 + 两本贡献 + 两本提案）', () => {
     expect(CURRENT_TASKS.map((task) => task.slug)).toEqual([
       'trial-qtdata-lite',
       'trial-qtclass-lite',
       'trial-qtcloud-lite',
       'trial-qtconsult-lite',
+      'contribution-qtclass-site',
       'contribution-qtclass-lite',
       'proposal-qtclass-site',
       'proposal-qtclass-lite',
@@ -30,6 +31,19 @@ describe('任务载荷', () => {
       expect('tags' in task, task.slug).toBe(false)
       expect('category' in detail, task.slug).toBe(false)
     }
+  })
+
+  it('两本贡献任务卡在 PR 合并与署名三件', () => {
+    for (const slug of ['contribution-qtclass-site', 'contribution-qtclass-lite']) {
+      const task = CURRENT_TASKS.find((item) => item.slug === slug)!
+      expect(task.detail.deliverable).toContain('已合并的 PR')
+      expect(task.detail.acceptance.join(' ')).toContain('不是自己合自己')
+      expect(task.detail.notes.join(' ')).toContain('抢跑')
+    }
+    const site = CURRENT_TASKS.find((item) => item.slug === 'contribution-qtclass-site')!
+    expect(site.detail.inputs.join(' ')).toContain('src/site')
+    const lite = CURRENT_TASKS.find((item) => item.slug === 'contribution-qtclass-lite')!
+    expect(lite.detail.inputs.join(' ')).toContain('src/lite')
   })
 
   it('两本提案任务只做到 Issue 被受理，不收代码改动', () => {

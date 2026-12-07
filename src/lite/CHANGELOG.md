@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [0.4.14] - 2026-12-06
+
+### Added
+
+- **实践页上架「给量潮课堂 Site 提一个 PR」**：贡献类第二本——先按提案那一本在 class.quanttide.com 提一条已受理的 Site Issue，再在 `src/site` 改、过评审、合进主分支，拿到带本人署名的 commit；与 `data/profile/quanttide-tech/tasks/contribution-qtclass-site.md` 同源
+- 任务清单由七本变八本：四本试用 + 两本贡献 + 两本提案
+
 ## [0.4.13] - 2026-12-06
 
 ### Added
