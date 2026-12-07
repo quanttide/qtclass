@@ -33,7 +33,7 @@ describe('课时详情', () => {
     )
   })
 
-  it('通识三门每个已发布课时都带一步整理设计（收敛）', async () => {
+  it('通识三门每个已发布课时都以一步收敛收口：整理设计、排册、重排分镜，或把作品交出去', async () => {
     const { lessons } = await import('../models/lesson')
     const published = lessons.filter(
       (item) => item.status === 'published' && ['AI创意', 'AI办公', 'AI编程'].includes(item.course),
@@ -42,8 +42,9 @@ describe('课时详情', () => {
     for (const item of published) {
       const titles = item.steps.map((step) => step.title)
       expect(
-        titles.some((title) => /整理设计|整理简报|排册|重排分镜|收焦点/.test(title)),
-        `${item.name} 缺整理设计步骤：${titles.join(' / ')}`,
+        // 收口动作的写法随课不同：前三门是「整理设计」，AI创意课时 3 是「改一轮重发」，2.1 是「拼成四格」
+        titles.some((title) => /整理设计|整理简报|排册|重排分镜|收焦点|改一轮|拼成四格/.test(title)),
+        `${item.name} 缺收敛步骤：${titles.join(' / ')}`,
       ).toBe(true)
     }
   })
