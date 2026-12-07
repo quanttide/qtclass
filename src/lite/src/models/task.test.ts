@@ -4,12 +4,14 @@ import { CURRENT_TASKS, TASK_STATUSES, statusLabel } from './task'
 const DETAIL_SECTIONS = ['任务背景', '任务内容', '任务输入', '交付物', '验收', '其他']
 
 describe('任务载荷', () => {
-  it('八本任务在架，slug 对齐档案（四本试用 + 两本贡献 + 两本提案）', () => {
+  it('十本任务在架，slug 对齐档案（四本试用 + 两本提案 + 两本贡献 + 两本反馈）', () => {
     expect(CURRENT_TASKS.map((task) => task.slug)).toEqual([
       'trial-qtdata-lite',
       'trial-qtclass-lite',
       'trial-qtcloud-lite',
       'trial-qtconsult-lite',
+      'feedback-qtclass-site',
+      'feedback-qtclass-lite',
       'contribution-qtclass-site',
       'contribution-qtclass-lite',
       'proposal-qtclass-site',
@@ -31,6 +33,20 @@ describe('任务载荷', () => {
       expect('tags' in task, task.slug).toBe(false)
       expect('category' in detail, task.slug).toBe(false)
     }
+  })
+
+  it('两本反馈任务要原话、要人数、不收评语', () => {
+    for (const slug of ['feedback-qtclass-site', 'feedback-qtclass-lite']) {
+      const task = CURRENT_TASKS.find((item) => item.slug === slug)!
+      expect(task.detail.deliverable).toContain('原话摘录')
+      expect(task.detail.deliverable).toContain('卡点')
+      expect(task.detail.acceptance.join(' ')).toContain('原话')
+      expect(task.detail.notes.join(' ')).toContain('不引导')
+    }
+    const site = CURRENT_TASKS.find((item) => item.slug === 'feedback-qtclass-site')!
+    expect(site.detail.content.join(' ')).toContain('至少 5 人')
+    const lite = CURRENT_TASKS.find((item) => item.slug === 'feedback-qtclass-lite')!
+    expect(lite.detail.content.join(' ')).toContain('3 名在读学员')
   })
 
   it('两本贡献任务卡在 PR 合并与署名三件', () => {

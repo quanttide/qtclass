@@ -48,19 +48,19 @@ describe('课时详情', () => {
     }
   })
 
-  it('生产实习课时：第一周四份测评与第二大脑实操', () => {
+  it('生产实习课时：第一周四份测评、第四周外部反馈', () => {
     window.history.pushState({}, '', '/lessons/production-internship-first-tasks')
     render(<App />)
-    expect(screen.getByText('生产实习 · 第 1 课')).toBeInTheDocument()
+    expect(screen.getByText('生产实习 · 第 1 周')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 2, name: '领任务：四个测评是必做，不是四选一' })).toBeInTheDocument()
     expect(screen.getAllByText(/lite\.consult\.cloud\.quanttide\.com/).length).toBeGreaterThan(0)
     expect(screen.getByText('交：飞书在线表单，一两句话')).toBeInTheDocument()
 
     cleanup()
-    window.history.pushState({}, '', '/lessons/production-internship-second-brain')
+    window.history.pushState({}, '', '/lessons/production-internship-week4-feedback')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: '使用量潮第二大脑' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: '逐级提交' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: '第四周：找陌生人替我们走一遍' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '记原话，不记评语' })).toBeInTheDocument()
   })
 
   it('未知课时回课堂', () => {

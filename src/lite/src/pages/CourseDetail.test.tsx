@@ -75,9 +75,12 @@ describe('课程主页', () => {
     expect(screen.getByText('结课与证明')).toBeInTheDocument()
     expect(screen.getByText('交作业')).toBeInTheDocument()
     expect(screen.getByText(/一两句话也行/)).toBeInTheDocument()
-    // 课时入口按名字排序：第一周任务在前，第二大脑在后
-    const lessons = screen.getAllByRole('link', { name: /第一周|量潮第二大脑/ }).map((n) => n.textContent)
-    expect(lessons[0]).toContain('第一周')
+    // 四周各一课，按周序排列；第二大脑课时已移除
+    const lessons = screen.getAllByRole('link', { name: /第[一二三四]周/ }).map((n) => n.textContent)
+    expect(lessons.map((name) => name?.slice(0, 3))).toEqual(['第一周', '第二周', '第三周', '第四周'])
+    expect(screen.queryByText(/第二大脑/)).toBeNull()
+    expect(screen.getByText('课程安排（四周一个 Phase）')).toBeInTheDocument()
+    expect(screen.getByText(/第 3 周 贡献/)).toBeInTheDocument()
   })
 
   it('未知课程回课堂', () => {
