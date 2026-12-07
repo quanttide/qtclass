@@ -2,7 +2,7 @@ import type { Lesson } from '../../src/models/lesson'
 
 // AI创意课时 2.1（阶段 2 实战）。内容与步骤源自课件 vibe-creating/phase2-realworld/lesson1-show-not-tell（不改写，只换载体）
 const lesson: Lesson = {
-  name: 'creative-show-not-tell',
+  name: 'creative-stage2-1-show-not-tell',
   course: 'AI创意',
   title: '展示而非告知 · 从头讲一个故事',
   description: '前两课把别人的小说变成画面。这一课自己从头讲一个故事，并且只靠画面讲。',

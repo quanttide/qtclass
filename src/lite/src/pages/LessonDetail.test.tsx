@@ -42,11 +42,35 @@ describe('课时详情', () => {
     for (const item of published) {
       const titles = item.steps.map((step) => step.title)
       expect(
-        // 收口动作的写法随课不同：前三门是「整理设计」，AI创意课时 3 是「改一轮重发」，2.1 是「拼成四格」
-        titles.some((title) => /整理设计|整理简报|排册|重排分镜|收焦点|改一轮|拼成四格/.test(title)),
+        // 收口动作按课的实际措辞认：前三门是「整理设计」，AI创意 3 是「改一轮重发」，
+        // 2.1 是「拼成四格」、2.2 是「补上自己的经历」、2.3 是「校正改一轮重发」
+        titles.some((title) =>
+          /整理设计|整理简报|排册|重排分镜|收焦点|改一轮|拼成四格|补上自己的经历/.test(title),
+        ),
         `${item.name} 缺收敛步骤：${titles.join(' / ')}`,
       ).toBe(true)
     }
+  })
+
+  it('AI创意六课时按课程云顺序：第 1、2、3 课之后接阶段 2 的 2.1／2.2／2.3', async () => {
+    const { publishedLessonsOf } = await import('../models/lesson')
+    const items = publishedLessonsOf('AI创意')
+    expect(items.map((item) => item.name)).toEqual([
+      'creative-comic',
+      'creative-hello-world',
+      'creative-readers',
+      'creative-stage2-1-show-not-tell',
+      'creative-stage2-2-emotion-variants',
+      'creative-stage2-3-external-check',
+    ])
+    expect(items.map((item) => item.kicker)).toEqual([
+      'AI创意 · 第 1 课',
+      'AI创意 · 第 2 课',
+      'AI创意 · 第 3 课',
+      'AI创意 · 第 2.1 课',
+      'AI创意 · 第 2.2 课',
+      'AI创意 · 第 2.3 课',
+    ])
   })
 
   it('生产实习课时：第一周四份测评、第四周外部反馈', () => {
