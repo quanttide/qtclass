@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '上周的 Issue 被受理了，这一周在它上面开 PR、过评审、合进主分支，拿到带你署名的 commit。',
   status: 'published',
   kicker: '生产实习 · 第 3 周',
+  phase: '四周 · 一个 Phase',
   lede: '提案只到 Issue 被受理为止：账号里留下一条被认了的问题，没有改动。这一段接着走——改代码、过评审、合进去，让 commit 上是你的名字。',
   steps: [
     {

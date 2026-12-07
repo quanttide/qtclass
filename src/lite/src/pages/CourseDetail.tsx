@@ -1,6 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import { getCourse } from '../models/course'
-import { publishedLessonsOf } from '../models/lesson'
+import { publishedLessonsOf, type Lesson } from '../models/lesson'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { examplesOf } from '../models/example'
 import { lessonPath, ROUTE_PATHS } from '../routes'
@@ -23,7 +23,13 @@ function CourseDetail() {
     )
   }
 
-  const lessons = publishedLessonsOf(course.name)
+  // 课时按阶段分组：连续同一阶段归一组，不分阶段的课时单独成行不带头
+  const lessonGroups: { phase?: string; items: Lesson[] }[] = []
+  for (const lesson of publishedLessonsOf(course.name)) {
+    const last = lessonGroups[lessonGroups.length - 1]
+    if (last && last.phase === lesson.phase) last.items.push(lesson)
+    else lessonGroups.push({ phase: lesson.phase, items: [lesson] })
+  }
   const cohorts = cohortsOf(course.name)
   const examples = examplesOf(course.name)
 
@@ -48,14 +54,19 @@ function CourseDetail() {
           </div>
         </section>
 
-        {lessons.length > 0 && (
+        {lessonGroups.length > 0 && (
           <section className="lessonList" aria-label="课时">
             <p className="lessonListTitle">课时</p>
-            {lessons.map((lesson) => (
-              <Link key={lesson.name} to={lessonPath(lesson.name)} className="lessonLink">
-                <span>{lesson.title}</span>
-                <span aria-hidden="true">›</span>
-              </Link>
+            {lessonGroups.map((group) => (
+              <div key={group.phase ?? 'none'} className="lessonGroup">
+                {group.phase && <p className="lessonPhase">{group.phase}</p>}
+                {group.items.map((lesson) => (
+                  <Link key={lesson.name} to={lessonPath(lesson.name)} className="lessonLink">
+                    <span>{lesson.title}</span>
+                    <span aria-hidden="true">›</span>
+                  </Link>
+                ))}
+              </div>
             ))}
           </section>
         )}

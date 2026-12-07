@@ -36,6 +36,8 @@ export interface Lesson {
   status: LessonStatus
   // 页眉小标签，如「AI编程 · 第 1 课」
   kicker?: string
+  // 所属阶段，如「阶段 1 · 把小说变成漫画」；课程按它分组列课时，不分阶段的课不填
+  phase?: string
   // 页眉下的一句引导
   lede?: string
   steps: LessonStep[]

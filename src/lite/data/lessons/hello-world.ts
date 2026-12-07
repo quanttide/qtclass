@@ -9,6 +9,7 @@ const lesson: Lesson = {
   description: '照着六步做出并上线你的第一个游戏，全程不用写代码。',
   status: 'published',
   kicker: 'AI编程 · 第 1 课',
+  phase: '第一章',
   lede: '不用懂代码，照着做就行。你要交的只有一个东西：一个自己的网址，点开能玩。',
   steps: [
     {

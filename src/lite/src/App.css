@@ -583,6 +583,18 @@
   color: var(--ink-soft);
 }
 
+.lessonGroup + .lessonGroup {
+  margin-top: 0.7rem;
+}
+
+/* 阶段头：课时列表的分段标签，比列表标题轻、比课时名重 */
+.lessonPhase {
+  margin: 0 0 0.3rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+}
+
 .lessonLink {
   display: flex;
   justify-content: space-between;

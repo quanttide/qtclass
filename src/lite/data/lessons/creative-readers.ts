@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '前两课的读者是你自己和 AI。这一课把四页递到真人手里，只问三个问题。',
   status: 'published',
   kicker: 'AI创意 · 第 3 课',
+  phase: '阶段 1 · 把小说变成漫画',
   lede: '标准来自外面，不来自你自己，也不来自 AI——只有多个人卡在同一页、同一格，那一处才算真的有问题。',
   steps: [
     {

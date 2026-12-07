@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '上一章的门问「哪里看不懂」，这一章的门问「你自己怎么讲」——同一套骨架，方向反过来。',
   status: 'published',
   kicker: 'AI创意 · 第 2.3 课',
+  phase: '阶段 2 · 自己从头讲',
   lede: '一章结束不看你自己满意不满意，看门外的人能讲出几种。',
   steps: [
     {

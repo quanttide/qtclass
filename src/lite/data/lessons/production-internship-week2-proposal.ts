@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '第一周你只是用，这一周你要把用出来的问题变成一条能被受理的 Issue——课堂 Site 与 Lite 各一条。',
   status: 'published',
   kicker: '生产实习 · 第 2 周',
+  phase: '四周 · 一个 Phase',
   lede: '仓库的账不是从「我有个想法」开始，是从一条被受理的提案开始。这一周一改都不改，只把问题说到维护者认下来为止。',
   steps: [
     {

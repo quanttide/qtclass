@@ -104,6 +104,7 @@ function LessonDetail() {
   return (
     <main>
       <header className="lessonHero">
+        {lesson.phase && <p className="lessonPhase">{lesson.phase}</p>}
         {lesson.kicker && <span className="lessonKicker">{lesson.kicker}</span>}
         <h1>{lesson.title}</h1>
         {lesson.lede && <p>{lesson.lede}</p>}

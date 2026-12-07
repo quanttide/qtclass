@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '六步把一段小说变成一部漫画草稿。工具用元宝，每步都告诉你「做完会看到什么」',
   status: 'published',
   kicker: 'AI创意 · 第 1 课',
+  phase: '阶段 1 · 把小说变成漫画',
   steps: [
     {
       num: 1,
