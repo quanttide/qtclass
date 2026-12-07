@@ -8,7 +8,7 @@ const lesson: Lesson = {
   description: '上一课把 AI 的解释划掉。这一课让它先给你十种画法，再收成一篇。',
   status: 'published',
   kicker: 'AI创意 · 第 2.2 课',
-  phase: '阶段 2 · 自己从头讲',
+  phase: 'Phase 2 · 自己从头讲',
   lede: '一条原则，N 种不同，指认 + 展开——故事感来自你自己那件事。',
   steps: [
     {

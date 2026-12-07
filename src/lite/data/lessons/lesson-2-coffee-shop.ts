@@ -9,7 +9,7 @@ const lesson: Lesson = {
   description: '把串串摊改成咖啡店——玩法数值一个没动，只换了皮。',
   status: 'published',
   kicker: 'AI编程 · 第 2 课',
-  phase: '第一章',
+  phase: 'Phase 1',
   lede: '上一课的串串摊，只需改一句话就变成咖啡店——玩法、数值一个字都没动。',
   steps: [
     {

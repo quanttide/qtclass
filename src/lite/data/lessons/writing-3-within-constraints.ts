@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '领一张约束卡，在别人给的要求里再换一个故事，禁忌条逼你换解法',
   status: 'published',
   kicker: 'AI写作 · 第 3 课',
+  phase: 'Phase 1',
   lede: '与 AI编程「这回，你说了不算」同一级台阶：真实写作里，先有的从来不是灵感，是要求。',
   steps: [
     {

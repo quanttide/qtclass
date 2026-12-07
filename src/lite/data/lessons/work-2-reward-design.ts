@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: "换个壳：第 1 课看广告放在哪，这一课看广告换了什么。列出这一局能给的奖励，逐个自问愿不愿意为它看三十秒、下一局还想不想开；回到三个同类记它们的奖励与频次上限；定出主奖励与上限并说清为什么是这个数；最后写清牺牲了什么。",
   status: 'published',
   kicker: "AI办公 · 第 2 课",
+  phase: 'Phase 1',
   steps: [
     {
       num: 1,

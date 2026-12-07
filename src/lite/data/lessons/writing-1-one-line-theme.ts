@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '把一个底层营生和一个高位身份缝成一个故事，压进 25 字，再按雪花写作法扩成一段',
   status: 'published',
   kicker: 'AI写作 · 第 1 课',
+  phase: 'Phase 1',
   lede: '这一课不写正文，只把「写什么」定死在句子上。',
   steps: [
     {

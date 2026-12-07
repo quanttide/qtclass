@@ -9,7 +9,7 @@ const lesson: Lesson = {
   description: '离开 AI，做海报发到自己的账号、找真人、听真话。跨 3-7 天，慢慢来。',
   status: 'published',
   kicker: 'AI编程 · 第 4 课 · 本章收官',
-  phase: '第一章',
+  phase: 'Phase 1',
   lede: '前三课，你一直在跟 AI 打交道。这一课，你要第一次离开 AI，去找真实的人。',
   steps: [
     {

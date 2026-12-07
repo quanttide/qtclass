@@ -7,13 +7,13 @@ import App from '../App'
 describe('课程主页', () => {
   afterEach(cleanup)
 
-  it('课时按阶段分组：AI创意两段、AI编程两章、生产实习四周一个 Phase', () => {
+  it('课时按 Phase 分组：两段的出两段，单段的也标 Phase 1', () => {
     window.history.pushState({}, '', '/courses/vibe-creating')
     render(<App />)
     const phases = document.querySelectorAll('.lessonPhase')
     expect(Array.from(phases).map((node) => node.textContent)).toEqual([
-      '阶段 1 · 把小说变成漫画',
-      '阶段 2 · 自己从头讲',
+      'Phase 1 · 把小说变成漫画',
+      'Phase 2 · 自己从头讲',
     ])
     // 阶段头不抢课时名：两段各三课，课时链接仍是六个
     expect(document.querySelectorAll('.lessonLink').length).toBe(6)
@@ -22,23 +22,36 @@ describe('课程主页', () => {
     window.history.pushState({}, '', '/courses/vibe-coding')
     render(<App />)
     expect(Array.from(document.querySelectorAll('.lessonPhase')).map((n) => n.textContent)).toEqual([
-      '第一章',
-      '第二章',
+      'Phase 1',
+      'Phase 2',
     ])
 
     cleanup()
     window.history.pushState({}, '', '/courses/production-internship')
     render(<App />)
     expect(Array.from(document.querySelectorAll('.lessonPhase')).map((n) => n.textContent)).toEqual([
-      '四周 · 一个 Phase',
+      'Phase 1 · 四周',
     ])
     expect(document.querySelectorAll('.lessonLink').length).toBe(4)
+  })
+
+  it('单阶段课程也标 Phase 1：AI办公、AI写作都没漏', () => {
+    // AI办公有六节课时文件，其中「总裁查岗」还是 draft，列表只出已发布的五课
+    for (const [slug, count] of [['/courses/vibe-working', 5], ['/courses/vibe-writing', 5]] as const) {
+      window.history.pushState({}, '', slug)
+      render(<App />)
+      expect(Array.from(document.querySelectorAll('.lessonPhase')).map((n) => n.textContent)).toEqual([
+        'Phase 1',
+      ])
+      expect(document.querySelectorAll('.lessonLink').length).toBe(count)
+      cleanup()
+    }
   })
 
   it('课时页页眉显示所属阶段', () => {
     window.history.pushState({}, '', '/lessons/creative-stage2-2-emotion-variants')
     render(<App />)
-    expect(screen.getByText('阶段 2 · 自己从头讲')).toBeInTheDocument()
+    expect(screen.getByText('Phase 2 · 自己从头讲')).toBeInTheDocument()
     expect(screen.getByText('AI创意 · 第 2.2 课')).toBeInTheDocument()
   })
 

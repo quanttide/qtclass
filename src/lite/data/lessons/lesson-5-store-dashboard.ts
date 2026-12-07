@@ -9,7 +9,7 @@ const lesson: Lesson = {
   description: '把你开的咖啡店，从「能玩的游戏」改成「能给店主看的经营看板」——营业额、客流、库存、趋势全是真实门店每天盯的数。',
   status: 'published',
   kicker: 'AI编程 · 第二章 · 第 1 课',
-  phase: '第二章',
+  phase: 'Phase 2',
   lede: '你开的那家咖啡店，其实每天都在赚钱、来客、卖货。把这些游戏数字换成真实门店的指标，就是一个看板。',
   steps: [
     {

@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '骨架不动，换掉营生、身份落差与那套规则，长出第二个故事',
   status: 'published',
   kicker: 'AI写作 · 第 2 课',
+  phase: 'Phase 1',
   lede: '与 AI编程「换个壳，又是新游戏」同一级台阶：会改，比会做更能说明你抓住了骨架。',
   steps: [
     {

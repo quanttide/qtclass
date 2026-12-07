@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: "收口课：把改动建议讲给一个真懂行的人——玩过这类游戏的人、在职产品或运营、做过投放的人。三分钟讲完改什么、预期区间、牺牲什么，只问三件事：信不信这个数、哪一步假设最弱、会不会做这个改动。记原话不辩论，按最弱那一环重算三档。",
   status: 'published',
   kicker: "AI办公 · 第 5 课",
+  phase: 'Phase 1',
   steps: [
     {
       num: 1,

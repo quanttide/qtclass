@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '模型 A 写、模型 B 零上下文盲评、评论发回 A 照改，两轮无新问题即收敛',
   status: 'published',
   kicker: 'AI写作 · 第 4 课',
+  phase: 'Phase 1',
   lede: 'AI 写小说最容易自说自话：同一段对话里写多了，它会把你的设定当成事实，顺着你夸。换模型、零上下文，两条缺一不可。',
   steps: [
     {

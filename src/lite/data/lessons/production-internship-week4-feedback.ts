@@ -8,7 +8,7 @@ const lesson: Lesson = {
   description: '测评是我们自己走一遍找问题，这一周找真实的陌生用户替我们走：课堂 Site 五个人，课堂 Lite 三名学员加两名未报名者。',
   status: 'published',
   kicker: '生产实习 · 第 4 周',
-  phase: '四周 · 一个 Phase',
+  phase: 'Phase 1 · 四周',
   lede: '要的不是评价，是他用完之后的原话——他在哪一步停住、以为这是干什么的、本来想拿它干什么。',
   steps: [
     {

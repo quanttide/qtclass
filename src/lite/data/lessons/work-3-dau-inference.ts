@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: "这门课最硬的一课：不能碰后台数据，却要算出回报率，所以用 TapTap 上公开的评分、评价条数、下载量与评价时间分布，配同类游戏自己算出的评价率，反推我们的日活量级并给出三档。每一环假设写在纸上，待核清单写明哪个数要问谁。",
   status: 'published',
   kicker: "AI办公 · 第 3 课",
+  phase: 'Phase 1',
   steps: [
     {
       num: 1,

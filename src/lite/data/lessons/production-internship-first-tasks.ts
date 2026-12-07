@@ -8,7 +8,7 @@ const lesson: Lesson = {
   description: '四份测评是必做任务：数据、课堂、云、咨询的 Lite 各走一遍主路径，三类问题分开记，最后在飞书表单里交一两句话。',
   status: 'published',
   kicker: '生产实习 · 第 1 周',
-  phase: '四周 · 一个 Phase',
+  phase: 'Phase 1 · 四周',
   lede: '这一周不考技能，只摸底：把四条业务线刚上线的 Lite 各用一遍，把你遇到的阻碍留下来——那些阻碍本身就是下一步要改的东西。',
   steps: [
     {

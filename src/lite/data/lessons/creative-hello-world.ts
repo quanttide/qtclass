@@ -8,7 +8,7 @@ const lesson: Lesson = {
   description: '五步把一段小说变成一张图：让 AI 教你读懂、替你写提示词、生成图片、再教你怎么写、最后收焦点。',
   status: 'published',
   kicker: 'AI创意 · 第 2 课',
-  phase: '阶段 1 · 把小说变成漫画',
+  phase: 'Phase 1 · 把小说变成漫画',
   lede: '五步做完，你就学会一套「让 AI 教自己」的方法——提示词不用记，开口问就行。每步都告诉你「做完会看到什么」',
   steps: [
     {

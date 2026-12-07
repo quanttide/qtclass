@@ -9,7 +9,7 @@ const lesson: Lesson = {
   description: '只给一个模糊想法，让 AI 先出设计方案再实现，玩法规则全变了。',
   status: 'published',
   kicker: 'AI编程 · 第 3 课',
-  phase: '第一章',
+  phase: 'Phase 1',
   lede: '前两课都是「别人给好的」。这一课，你自己提想法，让 AI 帮你设计成玩法。',
   steps: [
     {

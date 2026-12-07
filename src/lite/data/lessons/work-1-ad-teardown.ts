@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: "总裁视角的第一课：游戏已上架 TapTap、靠激励视频挣钱。这一课不碰内部数据，只做公开取证——挑三个同类小游戏，各玩一局，把广告的位置、时机、奖励、能否跳过逐项记下并截图，做成对照卡，最后挑一条最适合我们这一局的做法并说明理由。",
   status: 'published',
   kicker: "AI办公 · 第 1 课",
+  phase: 'Phase 1',
   steps: [
     {
       num: 1,

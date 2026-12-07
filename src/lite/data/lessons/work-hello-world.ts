@@ -10,6 +10,7 @@ const lesson: Lesson = {
   description: '当一回总裁：发一句话让 AI 去公开渠道查运营状况，交一份带来源、能下判断的简报。',
   status: 'draft',
   kicker: 'AI办公 · 第 1 课',
+  phase: 'Phase 1',
   lede: '你刚当上总裁。这盘生意还活着吗？有没有人玩？不用开会、不用问人——发一句话让 AI 去公开渠道替你查，交一份运营简报。',
   steps: [
     {

@@ -8,7 +8,7 @@ const lesson: Lesson = {
   description: '前两课把别人的小说变成画面。这一课自己从头讲一个故事，并且只靠画面讲。',
   status: 'published',
   kicker: 'AI创意 · 第 2.1 课',
-  phase: '阶段 2 · 自己从头讲',
+  phase: 'Phase 2 · 自己从头讲',
   lede: '解释是作者的不自信，不是读者的需要——这一课把解释留给观众。',
   steps: [
     {

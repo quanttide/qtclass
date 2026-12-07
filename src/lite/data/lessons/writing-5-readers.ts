@@ -8,6 +8,7 @@ const lesson: Lesson = {
   description: '三位读者、三个问题、取交集改一轮，最后公开发一次拿到链接',
   status: 'published',
   kicker: 'AI写作 · 第 5 课',
+  phase: 'Phase 1',
   lede: '前四课之后稿子已经过跨模型盲评收敛。这一课把稿子递到真人手里。',
   steps: [
     {
