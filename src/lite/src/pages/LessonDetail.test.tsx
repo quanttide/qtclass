@@ -106,8 +106,9 @@ describe('课时详情', () => {
       'href',
       '/courses/production-internship',
     )
-    // 班级块：三门通识卡带状态与报名条件（生产实习进行中，无报名条件），限额只有 AI编程有事实
-    expect(screen.getAllByText(/报名条件/)).toHaveLength(2)
+    // 卡片只留课名、一句简介与一行班级状态：目标用户、模块标签、报名条件都已撤
+    expect(screen.queryByText(/报名条件/)).toBeNull()
+    expect(document.querySelectorAll('.moduleList').length).toBe(0)
     expect(screen.getByText(/免费 3~5 名/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'AI创意 课程主页' })).toHaveAttribute(
       'href',

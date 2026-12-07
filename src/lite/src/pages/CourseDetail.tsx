@@ -5,7 +5,7 @@ import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { examplesOf } from '../models/example'
 import { lessonPath, ROUTE_PATHS } from '../routes'
 
-// 课程主页：课程介绍 + 课时列表 + 班级信息。压入页，隐藏页签
+// 课程主页：简介 + 课时列表 + 班级信息。压入页，隐藏页签
 function CourseDetail() {
   const { slug } = useParams()
   const course = slug ? getCourse(slug) : undefined
@@ -44,16 +44,6 @@ function CourseDetail() {
       </header>
 
       <article className="taskBody">
-        <section aria-label="课程介绍">
-          <p className="lessonListTitle">课程介绍</p>
-          <p className="audience">{course.audience}</p>
-          <div className="moduleList">
-            {course.modules.map((module) => (
-              <span key={module}>{module}</span>
-            ))}
-          </div>
-        </section>
-
         {lessonGroups.length > 0 && (
           <section className="lessonList" aria-label="课时">
             <p className="lessonListTitle">课时</p>
@@ -98,12 +88,6 @@ function CourseDetail() {
                   <p className="cohortField">
                     <span className="cohortFieldLabel">报名窗口</span>
                     {cohort.window}
-                  </p>
-                )}
-                {cohort.apply && (
-                  <p className="cohortField">
-                    <span className="cohortFieldLabel">报名条件</span>
-                    {cohort.apply}
                   </p>
                 )}
                 {cohort.signup && (

@@ -55,11 +55,10 @@ describe('课程主页', () => {
     expect(screen.getByText('AI创意 · 第 2.2 课')).toBeInTheDocument()
   })
 
-  it('招生中班级渲染介绍、课时与五件套', () => {
+  it('招生中班级渲染课时与班级五件套', () => {
     window.history.pushState({}, '', '/courses/vibe-coding')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: 'AI编程' })).toBeInTheDocument()
-    expect(screen.getByText('课程介绍')).toBeInTheDocument()
     expect(screen.getByText('课时')).toBeInTheDocument()
     expect(screen.getByText('班级')).toBeInTheDocument()
     // 课时入口从课堂卡片移来这里
@@ -73,7 +72,10 @@ describe('课程主页', () => {
     expect(screen.getByText(/免费 3~5 名/)).toBeInTheDocument()
     expect(screen.queryByText('开班')).toBeNull()
     expect(screen.getByText(/11 月 23 日起开放/)).toBeInTheDocument()
-    expect(screen.getByText(/按第 1 课交成品/)).toBeInTheDocument()
+    // 报名条件不再上卡：目标用户、模块标签、报名条件都从卡片撤掉
+    expect(screen.queryByText(/报名条件/)).toBeNull()
+    expect(screen.queryByText(/按第 1 课交成品/)).toBeNull()
+    expect(screen.queryByText('课程介绍')).toBeNull()
     expect(screen.getByRole('link', { name: /发邮件报名/ })).toHaveAttribute(
       'href',
       'mailto:class@quanttide.cn',

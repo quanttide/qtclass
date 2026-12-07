@@ -17,7 +17,7 @@ describe('页面渲染冒烟', () => {
     { path: '/tasks/feedback-qtclass-lite', text: '收集课堂 Lite 的外部反馈' },
     { path: '/tasks/trial-qtclass-lite', text: '任务背景' },
     { path: '/', text: 'AI编程' },
-    { path: '/courses/vibe-coding', text: '课程介绍' },
+    { path: '/courses/vibe-coding', text: 'Phase 1' },
     { path: '/mine', text: /待接入/ },
   ]
 

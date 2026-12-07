@@ -1,5 +1,5 @@
 // 课堂页：课程清单卡（AI编程的文案与课时源自教程仓 intro 讲义；AI创意文案随漫画产线课时更新，AI办公源自 data/profile 的 hello-world 课件；训练营不在本页）
-// 卡片整体导航到课程主页（介绍、课时、班级都在那里）；卡片只带一行班级状态
+// 卡片整体导航到课程主页（课时、班级都在那里）；卡片上只留课名、一句简介与一行班级状态
 // 这里放正在开的课：通识三门 + 生产实习；全量清单（含未开的领域课程）在 qtcloud-course 的 src/lite
 import { Link } from 'react-router-dom'
 import { courses } from '../models/course'
@@ -22,13 +22,7 @@ function renderCard(course: (typeof courses)[number]) {
         <span className="courseStatus">已上线</span>
         <span>{course.level}</span>
       </div>
-      <p className="audience">{course.audience}</p>
       <p className="summary">{course.summary}</p>
-      <div className="moduleList">
-        {course.modules.map((module) => (
-          <span key={module}>{module}</span>
-        ))}
-      </div>
       {cohort && (
         <div className="cardCohort">
           <div className="cardCohortTop">
@@ -38,9 +32,6 @@ function renderCard(course: (typeof courses)[number]) {
             <span className="cardCohortName">{cohort.name}</span>
             {cohort.quota && <span className="cardCohortQuota">限额 {cohort.quota}</span>}
           </div>
-          {cohort.apply && (
-            <p className="cardCohortApply">报名条件：{cohort.apply}</p>
-          )}
         </div>
       )}
       <span className="courseHomeLink" aria-hidden="true">
