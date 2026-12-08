@@ -18,7 +18,7 @@ describe('页面渲染冒烟', () => {
     { path: '/tasks/trial-qtclass-lite', text: '任务背景' },
     { path: '/', text: 'AI编程' },
     { path: '/courses/vibe-coding', text: 'Phase 1' },
-    { path: '/mine', text: /待接入/ },
+    { path: '/mine', text: '登录后展示账号信息' },
   ]
 
   for (const { path, text } of routes) {

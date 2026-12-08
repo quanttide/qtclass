@@ -4,6 +4,7 @@ import TabBar from './components/TabBar'
 import Practice from './pages/Practice'
 import Classroom from './pages/Classroom'
 import Mine from './pages/Mine'
+import Profile from './pages/Profile'
 import TaskDetail from './pages/TaskDetail'
 import LessonDetail from './pages/LessonDetail'
 import CourseDetail from './pages/CourseDetail'
@@ -18,6 +19,7 @@ export function AppRoutes() {
       <Route path={ROUTE_PATHS.practice} element={<Practice />} />
       <Route path={ROUTE_PATHS.classroom} element={<Classroom />} />
       <Route path={ROUTE_PATHS.mine} element={<Mine />} />
+      <Route path={ROUTE_PATHS.profile} element={<Profile />} />
       <Route path={ROUTE_PATHS.taskItem} element={<TaskDetail />} />
       <Route path={ROUTE_PATHS.lessonItem} element={<LessonDetail />} />
       <Route path={ROUTE_PATHS.courseItem} element={<CourseDetail />} />

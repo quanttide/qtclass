@@ -1,0 +1,160 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
+import '@testing-library/jest-dom/vitest'
+import Mine from './Mine'
+import Profile from './Profile'
+
+// 登录态走 localStorage（qtclass_account_jwt），账号信息走 fetch（oauth/token + userinfo）
+beforeEach(() => {
+  localStorage.clear()
+  vi.restoreAllMocks()
+})
+
+function stubFetch(tokenResponse: unknown, userResponse: unknown) {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input)
+    if (url.includes('/oauth/token')) {
+      return new Response(JSON.stringify(tokenResponse), { status: 200 })
+    }
+    if (url.includes('/userinfo')) {
+      return new Response(JSON.stringify(userResponse), { status: 200 })
+    }
+    throw new Error(`unexpected fetch: ${url}`)
+  })
+}
+
+describe('我的页（未登录）', () => {
+  it('展示登录卡，不请求账号信息', () => {
+    const fetchMock = vi.fn()
+    vi.stubGlobal('fetch', fetchMock)
+    render(
+      <MemoryRouter>
+        <Mine />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('登录')).toBeInTheDocument()
+    expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('点登录卡弹出登录窗；点遮罩关闭', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    render(
+      <MemoryRouter>
+        <Mine />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByText('登录'))
+    expect(screen.getByRole('form', { name: '登录量潮账号' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '关闭' }))
+    expect(screen.queryByRole('form', { name: '登录量潮账号' })).not.toBeInTheDocument()
+  })
+
+  it('登录成功后展示账号卡（昵称+用户名），并写入 token', async () => {
+    vi.stubGlobal(
+      'fetch',
+      stubFetch({ access_token: 'jwt-1' }, {
+        sub: 'sub-1',
+        username: 'zhangsan',
+        email: 'z@example.com',
+        phone: '13800000000',
+        nickname: '张三',
+      }),
+    )
+    render(
+      <MemoryRouter>
+        <Mine />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByText('登录'))
+    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), {
+      target: { value: 'zhangsan' },
+    })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret' } })
+    fireEvent.click(screen.getByRole('button', { name: '登录' }))
+    await waitFor(() => expect(screen.getByText('张三')).toBeInTheDocument())
+    expect(screen.getByText('用户名：zhangsan')).toBeInTheDocument()
+    expect(localStorage.getItem('qtclass_account_jwt')).toBe('jwt-1')
+    expect(screen.queryByRole('form', { name: '登录量潮账号' })).not.toBeInTheDocument()
+  })
+
+  it('登录失败展示服务端错误', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(JSON.stringify({ error_description: '账号或密码错误' }), { status: 400 }),
+      ),
+    )
+    render(
+      <MemoryRouter>
+        <Mine />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByText('登录'))
+    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), {
+      target: { value: 'zhangsan' },
+    })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'bad' } })
+    fireEvent.click(screen.getByRole('button', { name: '登录' }))
+    await waitFor(() => expect(screen.getByText('账号或密码错误')).toBeInTheDocument())
+    expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument()
+  })
+
+  it('已有 token 但已失效（401）：退回未登录态', async () => {
+    localStorage.setItem('qtclass_account_jwt', 'expired')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('unauthorized', { status: 401 })),
+    )
+    render(
+      <MemoryRouter>
+        <Mine />
+      </MemoryRouter>,
+    )
+    await waitFor(() => expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument())
+    expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
+  })
+})
+
+describe('个人信息页', () => {
+  it('展示昵称/用户名/手机号/邮箱；手机号邮箱未绑定给占位', async () => {
+    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({ sub: 's', username: 'zhangsan', email: '', phone: '', nickname: '张三' }),
+          { status: 200 },
+        ),
+      ),
+    )
+    render(
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>,
+    )
+    await waitFor(() => expect(screen.getByText('张三')).toBeInTheDocument())
+    expect(screen.getByText('用户名')).toBeInTheDocument()
+    expect(screen.getByText('zhangsan')).toBeInTheDocument()
+    expect(screen.getAllByText('未绑定').length).toBe(2)
+  })
+
+  it('加载失败给错误提示；点退出登录清 token', async () => {
+    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('boom', { status: 500 })),
+    )
+    render(
+      <MemoryRouter>
+        <Profile />
+      </MemoryRouter>,
+    )
+    await waitFor(() =>
+      expect(screen.getByText('加载账号信息失败，请稍后重试')).toBeInTheDocument(),
+    )
+    fireEvent.click(screen.getByRole('button', { name: '退出登录' }))
+    expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
+  })
+})

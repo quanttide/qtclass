@@ -318,7 +318,7 @@
   color: var(--ink-soft);
 }
 
-/* 我的：个人页骨架 */
+/* 我的：个人页——反馈卡 */
 .mineCard {
   margin-top: 0.9rem;
   background: var(--card);
@@ -328,10 +328,194 @@
 }
 
 .mineHint {
-  margin: 0 0 0.6rem;
+  margin: 0.9rem 0 0.6rem;
   color: var(--ink-soft);
   font-size: 0.94rem;
   line-height: 1.6;
+}
+
+/* 我的：微信式账号卡（未登录=登录卡，已登录=账号卡） */
+.mineLoginCard,
+.mineUserCard {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin-top: 0.9rem;
+  padding: 1.2rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.mineAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 1.5rem;
+  color: var(--ink-soft);
+}
+
+.mineAvatarSmall {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 1rem;
+}
+
+.mineUserText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.mineUserText strong {
+  font-size: 1.1rem;
+}
+
+.mineUserText small {
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.mineChevron {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+/* 登录窗：居中弹窗 + 遮罩，点遮罩关闭 */
+.loginOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.loginModal {
+  position: relative;
+  width: min(92vw, 360px);
+  background: var(--card);
+  border-radius: 14px;
+  padding: 1.4rem;
+}
+
+.loginTitle {
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+}
+
+.loginClose {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.5rem;
+  background: none;
+  border: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.field {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.8rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  font: inherit;
+  color: inherit;
+}
+
+.primaryButton {
+  display: block;
+  width: 100%;
+  padding: 0.7rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primaryButton:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.liteError {
+  margin: 0 0 0.8rem;
+  color: var(--red);
+  font-size: 0.88rem;
+}
+
+/* 个人信息页：微信式分组行 */
+.profileList {
+  margin: 0.9rem 0 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.profileRow {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.profileRow:last-child {
+  border-bottom: none;
+}
+
+.profileRow dt {
+  color: var(--ink);
+}
+
+.profileRow dd {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  margin-left: auto;
+  color: var(--ink-soft);
+}
+
+.profileHint {
+  margin: 0.9rem 0.2rem 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+
+.logoutButton {
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  background: var(--card);
+  color: var(--red);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  cursor: pointer;
 }
 
 /* 反馈 */
