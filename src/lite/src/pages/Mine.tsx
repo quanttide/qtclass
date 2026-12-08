@@ -2,16 +2,12 @@
 // 登录态来自 AuthProvider（与顶栏身份条共用），本页只管展示与弹窗。
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { AuthError, WAKING_HINT, useAuth } from 'react-quanttide-auth'
 import { ROUTE_PATHS } from '../routes'
-import { authService, AuthError } from '../services/auth'
-import { useAuth } from '../auth/authContext'
-
-// 登录窗重试：网关 5xx 多为共享 RDS 冷启动，自动重试，不把「服务正在唤醒」当成登录失败
-const ATTEMPTS = 3
-const RETRY_DELAY_MS = 3000
+import { registerAccount } from '../services/auth'
 
 function Mine() {
-  const { token, info, login } = useAuth()
+  const { token, info } = useAuth()
   const [loginOpen, setLoginOpen] = useState(false)
 
   const loggedIn = token !== null
@@ -50,13 +46,7 @@ function Mine() {
       </div>
 
       {loginOpen && (
-        <LoginDialog
-          onClose={() => setLoginOpen(false)}
-          onLoggedIn={(t) => {
-            setLoginOpen(false)
-            login(t)
-          }}
-        />
+        <LoginDialog onClose={() => setLoginOpen(false)} />
       )}
     </main>
   )
@@ -65,43 +55,48 @@ function Mine() {
 // 登录窗：量潮账号密码登录与注册（与身份云 Lite 同一账号系统）
 type AuthMode = 'login' | 'register'
 
-function LoginDialog(props: { onClose: () => void; onLoggedIn: (token: string) => void }) {
+function LoginDialog(props: { onClose: () => void }) {
+  const { login } = useAuth()
   const [mode, setMode] = useState<AuthMode>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
+  const [hint, setHint] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const isLogin = mode === 'login'
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    await run(ATTEMPTS)
+    setLoading(true)
+    setHint(null)
+    setError(null)
+    try {
+      const account = username.trim()
+      if (isLogin) {
+        // 唤醒重试与提示口径在包内：onRetry 给成品文案
+        await login(account, password, { onRetry: ({ hint }) => setHint(hint) })
+      } else {
+        await registerAccount(account, password)
+        // 注册已写入 token，交给 Provider 拉账号信息进登录态
+        await login(account, password)
+      }
+      props.onClose()
+    } catch (err) {
+      setHint(null)
+      if (err instanceof AuthError && err.waking) {
+        setError(WAKING_HINT)
+      } else {
+        setError(err instanceof AuthError ? err.message : isLogin ? '登录失败，请检查网络' : '注册失败，请检查网络')
+      }
+      setLoading(false)
+    }
   }
 
   function switchMode(next: AuthMode) {
     setMode(next)
     setError(null)
-  }
-
-  async function run(retriesLeft: number) {
-    setLoading(true)
-    setError(null)
-    try {
-      const account = username.trim()
-      const t = isLogin
-        ? await authService.login(account, password)
-        : await authService.register(account, password)
-      props.onLoggedIn(t)
-    } catch (err) {
-      if (err instanceof AuthError && err.waking && retriesLeft > 1) {
-        setError('认证服务正在唤醒（首次访问约 1 分钟），正在重试…')
-        setTimeout(() => void run(retriesLeft - 1), RETRY_DELAY_MS)
-        return
-      }
-      setError(err instanceof AuthError ? err.message : isLogin ? '登录失败，请检查网络' : '注册失败，请检查网络')
-      setLoading(false)
-    }
+    setHint(null)
   }
 
   return (
@@ -153,6 +148,7 @@ function LoginDialog(props: { onClose: () => void; onLoggedIn: (token: string) =
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+        {hint && <p className="liteNote">{hint}</p>}
         {error && <p className="liteError">{error}</p>}
         <button className="primaryButton" type="submit" disabled={loading}>
           {loading ? (isLogin ? '登录中…' : '注册中…') : isLogin ? '登录' : '注册并登录'}

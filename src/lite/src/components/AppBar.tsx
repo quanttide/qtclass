@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ROUTE_PATHS, isTabPath } from '../routes'
-import { useAuth } from '../auth/authContext'
+import { useAuth } from 'react-quanttide-auth'
 
 // 顶部 AppBar（微信式）：页签根页居中标题；压入页（详情/反馈）左侧返回——
 // 有历史可退则弹栈，深链直达则回实践。右侧身份条：未登录给「登录」，已登录给头像字，

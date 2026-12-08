@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Changed
+
+- 登录态改用 `react-quanttide-auth@0.1.0-alpha.1`：删掉自写的 `auth/AuthProvider.tsx` 与 `auth/authContext.ts`，App 外壳、顶栏身份条、我的页、个人信息页统一用包里的 `AuthProvider`/`useAuth`
+- 核心包升 `quanttide-auth@0.1.0-alpha.5`：token 存储键从 `qtclass_account_jwt` 统一为包的默认键 `quanttide-auth-jwt`（升级后用户掉一次登录态）
+- 登录窗删掉自写的重试循环（3 次 × 3 秒），改用包的 `onRetry` 进度 + `WAKING_HINT` 终态文案
+- 注册暂留站点内（`services/auth.ts` 的 `registerAccount`）：包内尚无 `AuthClient.register`，下一步收进包；注册成功后以新口令走一次 `login` 进登录态
+
 ## [0.5.4] - 2026-12-08
 
 ### Added

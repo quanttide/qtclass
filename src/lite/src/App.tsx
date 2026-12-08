@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import AppBar from './components/AppBar'
 import TabBar from './components/TabBar'
-import AuthProvider from './auth/AuthProvider'
+import { AuthProvider } from 'react-quanttide-auth'
 import ContentGate from './components/ContentGate'
 import Practice from './pages/Practice'
 import Classroom from './pages/Classroom'

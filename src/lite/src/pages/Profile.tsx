@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTE_PATHS } from '../routes'
-import { useAuth } from '../auth/authContext'
+import { useAuth } from 'react-quanttide-auth'
 
 function Profile() {
   const navigate = useNavigate()

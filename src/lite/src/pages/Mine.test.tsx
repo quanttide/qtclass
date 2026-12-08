@@ -5,9 +5,9 @@ import '@testing-library/jest-dom/vitest'
 import Mine from './Mine'
 import Profile from './Profile'
 import AppBar from '../components/AppBar'
-import AuthProvider from '../auth/AuthProvider'
+import { AuthProvider } from 'react-quanttide-auth'
 
-// 登录态走 localStorage（qtclass_account_jwt）+ AuthProvider；账号信息走 fetch（userinfo）
+// 登录态走 localStorage（quanttide-auth-jwt，quanttide-auth 的默认键）+ react-quanttide-auth 的 AuthProvider；账号信息走 fetch（userinfo）
 beforeEach(() => {
   localStorage.clear()
   vi.restoreAllMocks()
@@ -43,6 +43,9 @@ describe('注册入口', () => {
         if (url.includes('/oauth/register')) {
           return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
         }
+        if (url.includes('/oauth/token')) {
+          return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
+        }
         if (url.includes('/userinfo')) {
           return new Response(
             JSON.stringify({
@@ -68,7 +71,7 @@ describe('注册入口', () => {
     fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
 
     await waitFor(() => expect(screen.getByText('lisi')).toBeInTheDocument())
-    expect(localStorage.getItem('qtclass_account_jwt')).toBe('jwt-new')
+    expect(localStorage.getItem('quanttide-auth-jwt')).toBe('jwt-new')
   })
 
   it('用户名被占用：给中文提示，不退出弹窗', async () => {
@@ -133,7 +136,7 @@ describe('我的页（未登录）', () => {
     fireEvent.click(screen.getByRole('button', { name: '登录' }))
     await waitFor(() => expect(screen.getByText('张三')).toBeInTheDocument())
     expect(screen.getByText('用户名：zhangsan')).toBeInTheDocument()
-    expect(localStorage.getItem('qtclass_account_jwt')).toBe('jwt-1')
+    expect(localStorage.getItem('quanttide-auth-jwt')).toBe('jwt-1')
     expect(screen.queryByRole('form', { name: '登录量潮账号' })).not.toBeInTheDocument()
   })
 
@@ -156,20 +159,20 @@ describe('我的页（未登录）', () => {
   })
 
   it('已有 token 但已失效（401）：退回未登录态', async () => {
-    localStorage.setItem('qtclass_account_jwt', 'expired')
+    localStorage.setItem('quanttide-auth-jwt', 'expired')
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('unauthorized', { status: 401 })),
     )
     wrap(<Mine />)
     await waitFor(() => expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument())
-    expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
+    expect(localStorage.getItem('quanttide-auth-jwt')).toBeNull()
   })
 })
 
 describe('个人信息页', () => {
   it('展示昵称/用户名/手机号/邮箱；手机号邮箱未绑定给占位', async () => {
-    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    localStorage.setItem('quanttide-auth-jwt', 'jwt-1')
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
@@ -187,7 +190,7 @@ describe('个人信息页', () => {
   })
 
   it('加载失败给错误提示；点退出登录清 token', async () => {
-    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    localStorage.setItem('quanttide-auth-jwt', 'jwt-1')
     vi.stubGlobal(
       'fetch',
       vi.fn(async () => new Response('boom', { status: 500 })),
@@ -197,7 +200,7 @@ describe('个人信息页', () => {
       expect(screen.getByText('加载账号信息失败，请稍后重试')).toBeInTheDocument(),
     )
     fireEvent.click(screen.getByRole('button', { name: '退出登录' }))
-    expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
+    expect(localStorage.getItem('quanttide-auth-jwt')).toBeNull()
   })
 })
 
@@ -210,7 +213,7 @@ describe('身份条（顶栏右侧）', () => {
   })
 
   it('已登录给头像字（昵称首字），同样去「我的」页', async () => {
-    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    localStorage.setItem('quanttide-auth-jwt', 'jwt-1')
     vi.stubGlobal(
       'fetch',
       vi.fn(async () =>
