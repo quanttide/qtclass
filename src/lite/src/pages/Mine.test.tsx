@@ -34,6 +34,66 @@ function stubFetch(tokenResponse: unknown, userResponse: unknown) {
   })
 }
 
+describe('注册入口', () => {
+  it('弹窗可在登录/注册间切换，注册成功直接进登录态', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('/oauth/register')) {
+          return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
+        }
+        if (url.includes('/userinfo')) {
+          return new Response(
+            JSON.stringify({
+              sub: 'sub-2',
+              username: 'lisi',
+              email: '',
+              phone: '',
+              nickname: 'lisi',
+            }),
+            { status: 200 },
+          )
+        }
+        throw new Error(`unexpected fetch: ${url}`)
+      }),
+    )
+    wrap(<Mine />)
+    fireEvent.click(screen.getByText('登录'))
+    fireEvent.click(screen.getByRole('tab', { name: '注册' }))
+    expect(screen.getByRole('form', { name: '注册量潮账号' })).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), { target: { value: 'lisi' } })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } })
+    fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
+
+    await waitFor(() => expect(screen.getByText('lisi')).toBeInTheDocument())
+    expect(localStorage.getItem('qtclass_account_jwt')).toBe('jwt-new')
+  })
+
+  it('用户名被占用：给中文提示，不退出弹窗', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(
+            JSON.stringify({ error: 'invalid_request', error_description: 'username already registered' }),
+            { status: 409 },
+          ),
+      ),
+    )
+    wrap(<Mine />)
+    fireEvent.click(screen.getByText('登录'))
+    fireEvent.click(screen.getByRole('tab', { name: '注册' }))
+    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), { target: { value: 'zhangsan' } })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } })
+    fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
+
+    await waitFor(() => expect(screen.getByText('这个用户名已被占用，换一个')).toBeInTheDocument())
+    expect(screen.getByRole('form', { name: '注册量潮账号' })).toBeInTheDocument()
+  })
+})
+
 describe('我的页（未登录）', () => {
   it('展示登录卡，不请求账号信息', () => {
     const fetchMock = vi.fn()

@@ -444,6 +444,30 @@
   font-size: 1.1rem;
 }
 
+/* 登录 / 注册切换：两态同一弹窗，不新开一页 */
+.authTabs {
+  display: flex;
+  gap: 1.2rem;
+  margin: 0 0 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.authTab {
+  padding: 0 0 0.5rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 0.95rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.authTab.active {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+  font-weight: 600;
+}
+
 .loginClose {
   position: absolute;
   top: 0.3rem;

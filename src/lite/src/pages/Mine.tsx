@@ -62,31 +62,44 @@ function Mine() {
   )
 }
 
-// 登录窗：量潮账号密码登录（与身份云 Lite 同一账号系统）
+// 登录窗：量潮账号密码登录与注册（与身份云 Lite 同一账号系统）
+type AuthMode = 'login' | 'register'
+
 function LoginDialog(props: { onClose: () => void; onLoggedIn: (token: string) => void }) {
+  const [mode, setMode] = useState<AuthMode>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const isLogin = mode === 'login'
+
   const submit = async (event: FormEvent) => {
     event.preventDefault()
-    await login(ATTEMPTS)
+    await run(ATTEMPTS)
   }
 
-  async function login(retriesLeft: number) {
+  function switchMode(next: AuthMode) {
+    setMode(next)
+    setError(null)
+  }
+
+  async function run(retriesLeft: number) {
     setLoading(true)
     setError(null)
     try {
-      const t = await authService.login(username.trim(), password)
+      const account = username.trim()
+      const t = isLogin
+        ? await authService.login(account, password)
+        : await authService.register(account, password)
       props.onLoggedIn(t)
     } catch (err) {
       if (err instanceof AuthError && err.waking && retriesLeft > 1) {
         setError('认证服务正在唤醒（首次访问约 1 分钟），正在重试…')
-        setTimeout(() => void login(retriesLeft - 1), RETRY_DELAY_MS)
+        setTimeout(() => void run(retriesLeft - 1), RETRY_DELAY_MS)
         return
       }
-      setError(err instanceof AuthError ? err.message : '登录失败，请检查网络')
+      setError(err instanceof AuthError ? err.message : isLogin ? '登录失败，请检查网络' : '注册失败，请检查网络')
       setLoading(false)
     }
   }
@@ -97,12 +110,32 @@ function LoginDialog(props: { onClose: () => void; onLoggedIn: (token: string) =
         className="loginModal"
         onClick={(e) => e.stopPropagation()}
         onSubmit={submit}
-        aria-label="登录量潮账号"
+        aria-label={isLogin ? '登录量潮账号' : '注册量潮账号'}
       >
         <button type="button" className="loginClose" aria-label="关闭" onClick={props.onClose}>
           ×
         </button>
-        <h2 className="loginTitle">登录量潮账号</h2>
+        <h2 className="loginTitle">{isLogin ? '登录量潮账号' : '注册量潮账号'}</h2>
+        <div className="authTabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isLogin}
+            className={`authTab${isLogin ? ' active' : ''}`}
+            onClick={() => switchMode('login')}
+          >
+            登录
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isLogin}
+            className={`authTab${isLogin ? '' : ' active'}`}
+            onClick={() => switchMode('register')}
+          >
+            注册
+          </button>
+        </div>
         <input
           className="field"
           aria-label="账号（手机号/邮箱/用户名）"
@@ -114,15 +147,15 @@ function LoginDialog(props: { onClose: () => void; onLoggedIn: (token: string) =
         <input
           className="field"
           aria-label="密码"
-          placeholder="密码"
+          placeholder={isLogin ? '密码' : '密码（至少 6 位）'}
           type="password"
-          autoComplete="current-password"
+          autoComplete={isLogin ? 'current-password' : 'new-password'}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
         {error && <p className="liteError">{error}</p>}
         <button className="primaryButton" type="submit" disabled={loading}>
-          {loading ? '登录中…' : '登录'}
+          {loading ? (isLogin ? '登录中…' : '注册中…') : isLogin ? '登录' : '注册并登录'}
         </button>
       </form>
     </div>
