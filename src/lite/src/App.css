@@ -1107,3 +1107,24 @@
   font-size: 14px;
   color: #333;
 }
+
+/* 班级报名：招生中的班给按钮，报过名给静态态 */
+.cohortEnrollButton {
+  margin-top: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line, #d9d9d9);
+  border-radius: 0.5rem;
+  background: #fff;
+  font-size: 0.92rem;
+  color: var(--ink, #222);
+}
+
+.cohortEnrollButton:disabled {
+  opacity: 0.6;
+}
+
+.cohortEnrolled {
+  margin: 0.6rem 0 0;
+  font-size: 0.92rem;
+  color: var(--ink-soft, #8a8a8a);
+}

@@ -6,7 +6,7 @@ import type { Example } from '../models/example'
 import type { Lesson } from '../models/lesson'
 import type { Task } from '../models/task'
 
-const API_BASE_URL: string =
+export const API_BASE_URL: string =
   import.meta.env.VITE_QTCLASS_API_BASE_URL ?? 'http://localhost:8080'
 
 /** 本端能渲染的内容契约版本；服务端版本不认识时不猜字段，页面给提示 */

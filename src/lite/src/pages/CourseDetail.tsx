@@ -1,13 +1,63 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from 'react-quanttide-auth'
+import LoginDialog from '../components/LoginDialog'
 import { getCourse } from '../models/course'
 import { publishedLessonsOf, type Lesson } from '../models/lesson'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { examplesOf } from '../models/example'
+import { EnrollmentError, enrollCohort, listEnrollments } from '../services/enrollments'
 import { lessonPath, ROUTE_PATHS } from '../routes'
 
-// 课程主页：简介 + 课时列表 + 班级信息。压入页，隐藏页签
+// 课程主页：简介 + 课时列表 + 班级信息（招生中的班可报名）。压入页，隐藏页签
 function CourseDetail() {
   const { slug } = useParams()
+  const { token } = useAuth()
+  const [loginOpen, setLoginOpen] = useState(false)
+  // 名单与它属于哪个登录态一起存：换号 / 退出时旧名单自动作废，不用在 effect 里清状态
+  const [roster, setRoster] = useState<{ token: string | null; ids: string[] }>({ token: null, ids: [] })
+  const [enrolling, setEnrolling] = useState<string | null>(null)
+  const [enrollError, setEnrollError] = useState<string | null>(null)
+  const enrolled = roster.token === token ? roster.ids : []
+
+  // 已报名名单随登录态刷新：登录、退出、换号都重新问一次服务端，不在本地记「已报名」
+  useEffect(() => {
+    if (!token) return
+    let alive = true
+    void listEnrollments(token).then(
+      (rows) => {
+        if (alive) setRoster({ token, ids: rows.map((row) => row.cohortId) })
+      },
+      () => {
+        // 名单拉不到不挡页面：按钮照常可点，按下时服务端会再校验一次
+        if (alive) setRoster({ token, ids: [] })
+      },
+    )
+    return () => {
+      alive = false
+    }
+  }, [token])
+
+  const enroll = async (cohortId: string) => {
+    if (!token) {
+      setLoginOpen(true)
+      return
+    }
+    setEnrolling(cohortId)
+    setEnrollError(null)
+    try {
+      await enrollCohort(token, cohortId)
+      setRoster((prev) => {
+        const ids = prev.token === token ? prev.ids : []
+        return { token, ids: ids.includes(cohortId) ? ids : [...ids, cohortId] }
+      })
+    } catch (err) {
+      setEnrollError(err instanceof EnrollmentError ? err.message : '报名没成功，请稍后再试')
+    } finally {
+      setEnrolling(null)
+    }
+  }
+
   const course = slug ? getCourse(slug) : undefined
 
   if (!course) {
@@ -64,6 +114,7 @@ function CourseDetail() {
         {cohorts.length > 0 && (
           <section className="cohortList" aria-label="班级">
             <p className="lessonListTitle">班级</p>
+            {enrollError && <p className="liteError">{enrollError}</p>}
             {cohorts.map((cohort) => (
               <div key={cohort.id} className="cohortRow">
                 <div className="cohortTop">
@@ -95,6 +146,19 @@ function CourseDetail() {
                     {cohort.signup.label} ›
                   </a>
                 )}
+                {cohort.status === 'recruiting' &&
+                  (enrolled.includes(cohort.id) ? (
+                    <p className="cohortEnrolled">已报名</p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="cohortEnrollButton"
+                      disabled={enrolling === cohort.id}
+                      onClick={() => void enroll(cohort.id)}
+                    >
+                      {enrolling === cohort.id ? '报名中…' : token ? '报名这个班' : '登录后报名'}
+                    </button>
+                  ))}
                 {cohort.note && <p className="cohortMeta">{cohort.note}</p>}
                 {cohort.sections?.map((section) => (
                   <div key={section.label} className="cohortSection">
@@ -132,6 +196,8 @@ function CourseDetail() {
           </section>
         )}
       </article>
+
+      {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} />}
     </main>
   )
 }
