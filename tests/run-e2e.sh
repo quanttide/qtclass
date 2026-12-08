@@ -23,6 +23,7 @@ SCENARIOS=(
   "03-enroll.sh|报名：401/假 token/201/幂等/列表/404/409|01,02"
   "04-persist.sh|重启后记录仍在|01,03"
   "05-lite-click.sh|浏览器点报名按钮|01,02"
+  "06-admin-enrollments.sh|后台报名视图：普通账号 403 / 管理员 200 / 过滤|01,03"
 )
 
 KEEP=false

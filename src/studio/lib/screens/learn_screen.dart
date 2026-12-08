@@ -2,16 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../models/cohort_state.dart';
+import '../models/enrollment.dart';
 import '../models/learner.dart';
 import '../models/learning_record.dart';
 import '../models/review.dart';
+import '../services/enrollment_api.dart';
 import '../services/management_store.dart';
+import 'login_screen.dart';
 
 /// 学习 — 管理班级、学习进度和评审学习作品（v0.2.0 管理界面）。
 ///
 /// 只有管理者这一个操作面；学员交互全部在 lite，本页不设学员入口。
+/// 报名数据来自 provider（`GET /admin/enrollments`），本页只展示，不在本地存。
 class LearnScreen extends StatelessWidget {
-  const LearnScreen({super.key});
+  const LearnScreen({super.key, this.enrollmentApi});
+
+  /// 报名数据源；测试注入，缺省走网关。
+  final EnrollmentApi? enrollmentApi;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +38,12 @@ class LearnScreen extends StatelessWidget {
             ),
             Expanded(
               child: TabBarView(
-                children: [_CohortTab(), _RosterTab(), _RecordsTab(), _ReviewsTab()],
+                children: [
+                  _CohortTab(api: enrollmentApi),
+                  _RosterTab(),
+                  _RecordsTab(),
+                  _ReviewsTab(),
+                ],
               ),
             ),
           ],
@@ -39,6 +51,13 @@ class LearnScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+String _fmtTime(DateTime? time) {
+  if (time == null) return '—';
+  final d = time.toLocal();
+  String two(int v) => v.toString().padLeft(2, '0');
+  return '${d.year}-${two(d.month)}-${two(d.day)} ${two(d.hour)}:${two(d.minute)}';
 }
 
 String _fmtDate(int ms) {
@@ -380,7 +399,69 @@ CohortPhase? _nextPhase(CohortPhase p) {
   return (i >= 0 && i < order.length - 1) ? order[i + 1] : null;
 }
 
-class _CohortTab extends StatelessWidget {
+class _CohortTab extends StatefulWidget {
+  const _CohortTab({this.api});
+
+  final EnrollmentApi? api;
+
+  @override
+  State<_CohortTab> createState() => _CohortTabState();
+}
+
+class _CohortTabState extends State<_CohortTab> {
+  late final EnrollmentApi _api = widget.api ?? EnrollmentApi();
+  EnrollmentBoard? _board;
+  String? _error;
+  bool _needsAdmin = false;
+  bool _needsLogin = false;
+  bool _loading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final board = await _api.fetch();
+      if (!mounted) return;
+      setState(() {
+        _board = board;
+        _needsAdmin = false;
+        _needsLogin = false;
+      });
+    } on EnrollmentApiException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _needsAdmin = e.needsAdmin;
+        _needsLogin = e.needsLogin;
+        _board = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _error = '报名数据加载失败，请稍后重试';
+        _board = null;
+      });
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _login() async {
+    final ok = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginScreen()),
+    );
+    if (ok == true) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final store = context.watch<ManagementStore>();
@@ -388,6 +469,7 @@ class _CohortTab extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
+        _enrollmentBar(context, store),
         for (final c in store.cohorts)
           Card(
             margin: const EdgeInsets.only(bottom: 12),
@@ -404,6 +486,14 @@ class _CohortTab extends StatelessWidget {
                           style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ),
+                      if (_board != null)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: Text(
+                            '报名 ${_board!.counts[c.id] ?? 0} 人',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ),
                       Chip(label: Text(c.phase.label)),
                     ],
                   ),
@@ -434,6 +524,18 @@ class _CohortTab extends StatelessWidget {
                         onPressed: () => _showEditCohortDialog(context, c),
                         child: const Text('编辑字段'),
                       ),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: _board == null
+                            ? null
+                            : () => _showRosterDialog(
+                                  context,
+                                  '${c.course} · ${c.name}',
+                                  _board!.ofCohort(c.id),
+                                ),
+                        icon: const Icon(Icons.people_outline, size: 18),
+                        label: const Text('看名单'),
+                      ),
                     ],
                   ),
                 ],
@@ -441,6 +543,99 @@ class _CohortTab extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  /// 报名状态条：一行话说清数据来自哪、一共几个人；出错时给登录与重试。
+  ///
+  /// 各班报名数挂在班级卡上，不另列一份班级清单。
+  Widget _enrollmentBar(BuildContext context, ManagementStore store) {
+    final theme = Theme.of(context);
+    final board = _board;
+    final total = board == null
+        ? 0
+        : board.counts.values.fold<int>(0, (sum, n) => sum + n);
+    final unknown = <String>[
+      for (final id in (board?.counts.keys.toList() ?? <String>[])..sort())
+        if (!store.cohorts.any((c) => c.id == id)) id,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _error ?? _barText(board, total),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: _error == null ? null : theme.colorScheme.error,
+                  ),
+                ),
+              ),
+              // 加载态只换文案，不放转圈动画：这一页是静态的，转圈会让界面
+              // 一直在动，测试里 pumpAndSettle 也永远 settle 不下来。
+              IconButton(
+                tooltip: '刷新报名',
+                visualDensity: VisualDensity.compact,
+                onPressed: _loading ? null : _load,
+                icon: const Icon(Icons.refresh, size: 18),
+              ),
+            ],
+          ),
+          if (_error != null)
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton(onPressed: _load, child: const Text('重试')),
+                if (_needsLogin || _needsAdmin)
+                  FilledButton.tonal(onPressed: _login, child: const Text('管理员登录')),
+              ],
+            ),
+          if (unknown.isNotEmpty)
+            Text(
+              '另有报名班级不在班级表：${unknown.join('、')}',
+              style: theme.textTheme.bodySmall,
+            ),
+        ],
+      ),
+    );
+  }
+
+  /// 状态条文案：加载中 / 失败在调用处拼、零人 / 共几人。
+  String _barText(EnrollmentBoard? board, int total) {
+    if (board == null) return _loading ? '报名数据加载中…' : '报名数据未加载';
+    if (total == 0) return '还没有人报名';
+    return '报名 $total 人 · 学员端提交，本页只读';
+  }
+
+  Future<void> _showRosterDialog(BuildContext context, String label, List<Enrollment> rows) {
+    return showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text('报名名单 · $label'),
+        content: SizedBox(
+          width: 420,
+          child: rows.isEmpty
+              ? const Text('还没有人报名')
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final r in rows)
+                      ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(r.username.isEmpty ? r.subject : r.username),
+                        subtitle: Text('${r.subject} · ${_fmtTime(r.createdAt)}'),
+                      ),
+                  ],
+                ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('关闭')),
+        ],
+      ),
     );
   }
 

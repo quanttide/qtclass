@@ -49,6 +49,10 @@ void main() {
   });
 
   testWidgets('班级：招生中 → 进行中 只进不退', (tester) async {
+    // 班级页顶部多了报名卡，测试窗口调高，三张班级卡才都在首屏
+    tester.view.physicalSize = const Size(1280, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(_wrap());
     expect(find.text('招生中'), findsNWidgets(3));
 
