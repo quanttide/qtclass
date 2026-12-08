@@ -11,6 +11,7 @@ import (
 type Config struct {
 	Addr       string // 监听地址，默认 ":8080"
 	APIBaseURL string // API 网关基址（QTCLASS_API_BASE_URL），派生唯一上游：身份云 = <base>/qtcloud-auth
+	StorePath  string // 报名记录文件路径（QTCLASS_STORE_PATH）；FC 容器内是 /tmp，容器回收会丢
 }
 
 // Load 从环境变量加载配置，缺失时使用默认值。
@@ -18,6 +19,7 @@ func Load() *Config {
 	return &Config{
 		Addr:       getEnv("LISTEN_ADDR", ":8080"),
 		APIBaseURL: getEnv("QTCLASS_API_BASE_URL", "https://api.quanttide.com"),
+		StorePath:  getEnv("QTCLASS_STORE_PATH", "enrollments.json"),
 	}
 }
 

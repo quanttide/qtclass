@@ -8,11 +8,15 @@ import (
 	"github.com/quanttide/qtclass-provider/internal/content"
 	"github.com/quanttide/qtclass-provider/internal/handler"
 	"github.com/quanttide/qtclass-provider/internal/middleware"
+	"github.com/quanttide/qtclass-provider/internal/store"
 )
 
 func main() {
 	cfg := config.Load()
-	mux := buildRouter(cfg)
+	mux, err := buildRouter(cfg)
+	if err != nil {
+		log.Fatalf("router: %v", err)
+	}
 	log.Printf("qtclass-provider starting on %s (auth=%s)", cfg.Addr, cfg.AuthBase())
 	if err := http.ListenAndServe(cfg.Addr, middleware.WithCORS(mux)); err != nil {
 		log.Fatalf("server error: %v", err)
@@ -20,10 +24,18 @@ func main() {
 }
 
 // buildRouter 组装路由。内容数据仓内自持（go:embed 原样下发），
-// 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云，无独立存储。
-func buildRouter(cfg *config.Config) *http.ServeMux {
+// 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云。
+// 唯一的写入面是报名记录，落 QTCLASS_STORE_PATH 指定的本地文件。
+func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
+	st, err := store.Open(cfg.StorePath)
+	if err != nil {
+		return nil, err
+	}
+
 	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON(), content.ContentJSON())
-	meHandler := handler.NewMeHandler(&handler.AuthClient{BaseURL: cfg.AuthBase()})
+	auth := &handler.AuthClient{BaseURL: cfg.AuthBase()}
+	meHandler := handler.NewMeHandler(auth)
+	enrollHandler := handler.NewEnrollmentHandler(auth, st, content.CohortStatus)
 
 	mux := http.NewServeMux()
 
@@ -35,11 +47,15 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 	// 身份（唯一上游：qtcloud-auth）
 	mux.HandleFunc("GET /me", meHandler.ServeHTTP)
 
+	// 报名（登录后写一条记录；身份以身份云为准）
+	mux.HandleFunc("POST /enroll", enrollHandler.Enroll)
+	mux.HandleFunc("GET /enrollments", enrollHandler.List)
+
 	// Health
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte("ok\n"))
 	})
 
-	return mux
+	return mux, nil
 }

@@ -1,8 +1,8 @@
 # ============================================================
 # provider（qtclass 学员端集成层）—— 阿里云 FC 3.0 容器部署
-# 无独立存储：读请求实时聚合课程云；完成回写透传学习云。
-# 上游基址经环境变量注入（QTCLASS_API_BASE_URL，派生 /qtcloud-course 与 /qtcloud-learn），
-# 默认指向 API 网关统一接入路径；变更时在 terraform.tfvars 覆盖）。
+# 内容数据仓内自持（镜像内 go:embed），身份校验上游只有 qtcloud-auth（QTCLASS_API_BASE_URL 派生）。
+# 唯一写入面是报名记录：落函数实例本地盘（QTCLASS_STORE_PATH），容器回收即失——
+# 正式招生前须换持久介质，见 ROADMAP「自带存储」。
 # ============================================================
 
 # FC 默认角色：允许 FC 服务挂载弹性网卡访问 VPC（应用级）
@@ -44,6 +44,7 @@ resource "alicloud_fcv3_function" "this" {
 
   environment_variables = {
     QTCLASS_API_BASE_URL = var.api_base_url
+    QTCLASS_STORE_PATH   = "/tmp/qtclass-store/enrollments.json"
   }
 
   tags = {

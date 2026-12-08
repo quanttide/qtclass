@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -33,9 +34,17 @@ func startMockUpstream(t *testing.T) *httptest.Server {
 func newTestServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	up := startMockUpstream(t)
-	cfg := &config.Config{Addr: ":0", APIBaseURL: up.URL}
-	mux := middleware.WithCORS(buildRouter(cfg))
-	srv := httptest.NewServer(mux)
+	cfg := &config.Config{
+		Addr:       ":0",
+		APIBaseURL: up.URL,
+		// 每个用例一份独立存储，互不影响
+		StorePath: filepath.Join(t.TempDir(), "enrollments.json"),
+	}
+	mux, err := buildRouter(cfg)
+	if err != nil {
+		t.Fatalf("buildRouter: %v", err)
+	}
+	srv := httptest.NewServer(middleware.WithCORS(mux))
 	t.Cleanup(srv.Close)
 	return srv
 }

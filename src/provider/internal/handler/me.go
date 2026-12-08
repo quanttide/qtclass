@@ -8,8 +8,10 @@ import (
 )
 
 // AuthClient 转发身份校验到 qtcloud-auth（本服务唯一上游依赖）。
+// Client 可替换（测试注入），缺省用 http.DefaultClient。
 type AuthClient struct {
 	BaseURL string
+	Client  *http.Client
 }
 
 // MeHandler GET /me：携带 Bearer token 时转发身份云 /userinfo，原样透传状态与响应体。
