@@ -6,7 +6,7 @@ Web 形态（不发小程序），React + Vite + TypeScript，与 `src/site` 同
 
 课程内容全部来自 qtclass-provider：构建注入 `VITE_QTCLASS_API_BASE_URL`（repo var `QTCLASS_API_BASE_URL`，值 `https://api.quanttide.com/qtclass`），页面启动拉一次 `GET /content`。
 
-账号能力接量潮账号（qtcloud-auth，与身份云 Lite 同一账号系统）：「我的」页未登录点登录卡弹登录窗，已登录展示账号卡进个人信息页；认证服务地址由构建注入 `VITE_QTCLOUD_AUTH_BASE_URL`（repo var `QTCLOUD_AUTH_BASE_URL`）。
+账号能力接量潮账号（qtcloud-auth，与身份云 Lite 同一账号系统）：「我的」页未登录点登录卡弹登录窗（登录／注册两态，注册即进登录态），已登录展示账号卡进个人信息页；认证服务地址由构建注入 `VITE_QTCLOUD_AUTH_BASE_URL`（repo var `QTCLOUD_AUTH_BASE_URL`）。
 
 ## 开发
 
