@@ -1,11 +1,13 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
+import { installContent } from './test/content'
 
 // 冒烟：三个页签与压入页必须渲染可用。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 // 两把尺标签体系已转至 qtcloud-crowd lite，本仓不再有筛选器与任务书 Markdown
 describe('页面渲染冒烟', () => {
+  beforeEach(installContent)
   const routes = [
     { path: '/practice', text: '测评量潮数据 Lite' },
     { path: '/practice', text: '测评量潮咨询 Lite' },

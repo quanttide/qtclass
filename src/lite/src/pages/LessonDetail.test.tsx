@@ -1,10 +1,12 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
+import { installContent } from '../test/content'
 
 // 课时链路：课堂页出入口 → 课时详情按 name 取到 → 未知名诚实提示
 describe('课时详情', () => {
+  beforeEach(installContent)
   afterEach(cleanup)
 
   it('课堂页AI编程卡导航到课程主页', () => {
@@ -34,8 +36,8 @@ describe('课时详情', () => {
   })
 
   it('通识三门每个已发布课时都以一步收敛收口：整理设计、排册、重排分镜，或把作品交出去', async () => {
-    const { lessons } = await import('../models/lesson')
-    const published = lessons.filter(
+    const { allLessons } = await import('../models/lesson')
+    const published = allLessons().filter(
       (item) => item.status === 'published' && ['AI创意', 'AI办公', 'AI编程'].includes(item.course),
     )
     expect(published.length).toBeGreaterThan(0)

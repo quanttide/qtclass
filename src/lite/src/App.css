@@ -1059,3 +1059,27 @@
   border: 1.5px solid var(--line);
   border-radius: 4px;
 }
+
+/* 内容闸门：内容由 provider 下发，装载中给骨架、失败给重试，不白屏 */
+.contentGate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 24px;
+}
+
+.contentGateText {
+  margin: 0;
+  font-size: 14px;
+  color: #8a8a8a;
+}
+
+.contentGateRetry {
+  padding: 8px 18px;
+  border: 1px solid #d9d9d9;
+  border-radius: 8px;
+  background: #fff;
+  font-size: 14px;
+  color: #333;
+}

@@ -1,12 +1,12 @@
 import { Link, useParams } from 'react-router-dom'
-import { CURRENT_TASKS, statusLabel } from '../models/task'
+import { allTasks, statusLabel } from '../models/task'
 import { ROUTE_PATHS } from '../routes'
 
 // 任务详情：按档案结构逐字段渲染（任务背景 / 任务内容 / 任务输入 / 交付物 / 验收 / 其他）。
 // 与库存侧 qtcloud-crowd lite 详情同构，不落 Markdown。提交通道未接通，只读
 function TaskDetail() {
   const { slug } = useParams()
-  const task = CURRENT_TASKS.find((item) => item.slug === slug) ?? null
+  const task = allTasks().find((item) => item.slug === slug) ?? null
 
   if (!task) {
     return (

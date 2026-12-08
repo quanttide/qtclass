@@ -1,5 +1,5 @@
-// 班级：课程主页与课堂卡片共用。载荷在 data/cohorts.ts，一个记录一个班
-import { cohorts as records } from '../../data/cohorts'
+// 班级：课程主页与课堂卡片共用。数据由 qtclass-provider 下发（GET /content 的 cohorts）
+import { currentContent } from '../services/content'
 
 export type CohortStatus = 'recruiting' | 'running' | 'closed'
 
@@ -27,7 +27,9 @@ export interface Cohort {
   sections?: { label: string; items: string[] }[]
 }
 
-export const cohorts: Cohort[] = records
+export function allCohorts(): Cohort[] {
+  return currentContent().cohorts
+}
 
 export const COHORT_STATUS_LABEL: Record<CohortStatus, string> = {
   recruiting: '招生中',
@@ -37,5 +39,5 @@ export const COHORT_STATUS_LABEL: Record<CohortStatus, string> = {
 
 // 某门课程下的班级，按记录先后
 export function cohortsOf(courseName: string): Cohort[] {
-  return cohorts.filter((item) => item.course === courseName)
+  return allCohorts().filter((item) => item.course === courseName)
 }

@@ -1,6 +1,7 @@
-// 课时契约：静态数据先行，页面只认本形状；provider 接通后换数据源，页面不动
+// 课时契约：数据由 qtclass-provider 下发（GET /content 的 lessons），页面只认本形状。
 // 对应规格 docs/specification/lesson 的 Course → Lesson → Scene：
-// 静态层暂用 steps 承载 Scene 序列，接通后换 scenes，页面不动
+// 当前用 steps 承载 Scene 序列，换 scenes 时页面不动
+import { currentContent } from '../services/content'
 
 export type LessonStatus = 'draft' | 'published'
 
@@ -47,27 +48,16 @@ export interface Lesson {
   foot?: string
 }
 
-// 课时内容库：data/lessons/ 静态载荷，一个文件一个课时
-const lessonModules = import.meta.glob('/data/lessons/**/*.ts', {
-  eager: true,
-  import: 'default',
-}) as Record<string, Lesson>
-
-function nameOf(path: string): string | null {
-  if (!path.startsWith('/data/lessons/') || !path.endsWith('.ts')) return null
-  return path.slice('/data/lessons/'.length, -3)
+// 课时内容库：provider 一次下发全量，按 name 排序（顺序靠课时名前缀）
+export function allLessons(): Lesson[] {
+  return currentContent().lessons.slice().sort((a, b) => a.name.localeCompare(b.name))
 }
 
-export const lessons: Lesson[] = Object.entries(lessonModules)
-  .map(([path, lesson]) => (nameOf(path) === lesson.name ? lesson : null))
-  .filter((item): item is Lesson => item !== null)
-  .sort((a, b) => a.name.localeCompare(b.name))
-
 export function getLesson(name: string): Lesson | undefined {
-  return lessons.find((item) => item.name === name)
+  return allLessons().find((item) => item.name === name)
 }
 
 // 某门课程下已发布的课时，课程清单卡用它出入口；draft 不对外
 export function publishedLessonsOf(courseName: string): Lesson[] {
-  return lessons.filter((item) => item.course === courseName && item.status === 'published')
+  return allLessons().filter((item) => item.course === courseName && item.status === 'published')
 }

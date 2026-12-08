@@ -1,10 +1,12 @@
-import { CURRENT_TASKS, statusLabel } from '../models/task'
+import { allTasks, statusLabel } from '../models/task'
 
 // 反馈查看：教师评语与状态。当前无已交任务，逐任务展示空态；回退走顶栏返回
 function Feedback() {
+  const tasks = allTasks()
+
   return (
     <main>
-      {CURRENT_TASKS.map((task) => (
+      {tasks.map((task) => (
         <section key={task.slug} className="feedbackCard">
           <div className="taskCardTop">
             <h2>{task.title}</h2>

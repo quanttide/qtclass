@@ -2,7 +2,7 @@
 // 卡片整体导航到课程主页（课时、班级都在那里）；卡片上只留课名、一句简介与一行班级状态
 // 这里放正在开的课：通识三门 + 生产实习；全量清单（含未开的领域课程）在 qtcloud-course 的 src/lite
 import { Link } from 'react-router-dom'
-import { courses } from '../models/course'
+import { allCourses, type Course } from '../models/course'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { coursePath } from '../routes'
 
@@ -10,9 +10,11 @@ import { coursePath } from '../routes'
 const stageOf: Record<string, string> = { 通识: '大一', 职业: '大四', 领域: '大三' }
 
 /** 页面上出现过的分级，按 courses 里的先后 */
-const tracks = [...new Set(courses.filter((course) => course.online).map((course) => course.track))]
+function tracksOf(list: Course[]): string[] {
+  return [...new Set(list.filter((course) => course.online).map((course) => course.track))]
+}
 
-function renderCard(course: (typeof courses)[number]) {
+function renderCard(course: Course) {
   const cohort = cohortsOf(course.name)[0]
 
   return (
@@ -43,6 +45,8 @@ function renderCard(course: (typeof courses)[number]) {
 
 // 课程列表：所有课程都是实践课，不区分理论 / 实践，训练营不在本页
 function Classroom() {
+  const courses = allCourses()
+
   return (
     <main>
       <section className="courseSection" aria-labelledby="courses-title">
@@ -53,7 +57,7 @@ function Classroom() {
           </div>
         </div>
 
-        {tracks.map((track) => (
+        {tracksOf(courses).map((track) => (
           <div key={track}>
             <h2 className="trackHead">
               {track}课程 · {stageOf[track]}

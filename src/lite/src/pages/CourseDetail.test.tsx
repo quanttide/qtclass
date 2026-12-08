@@ -1,10 +1,12 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
+import { installContent } from '../test/content'
 
 // 课程主页链路：卡片进得来 → 介绍/课时/班级三节都在 → 未开班不出班级节 → 未知名诚实提示
 describe('课程主页', () => {
+  beforeEach(installContent)
   afterEach(cleanup)
 
   it('课时按 Phase 分组：两段的出两段，单段的也标 Phase 1', () => {

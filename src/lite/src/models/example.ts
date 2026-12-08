@@ -1,4 +1,4 @@
-import { examples } from '../../data/examples'
+import { currentContent } from '../services/content'
 
 // 示例：课程主页第四节——先只放官方版（无分歧），学员作品待署名口径定了再加数据行
 // 英文名按团队习惯用 example
@@ -14,5 +14,5 @@ export interface Example {
 }
 
 export function examplesOf(course: string): Example[] {
-  return examples.filter((example) => example.course === course)
+  return currentContent().examples.filter((example) => example.course === course)
 }

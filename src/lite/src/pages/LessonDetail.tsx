@@ -75,6 +75,15 @@ function Block({ block }: { block: LessonBlock }) {
           {block.tip && <p className="lessonTip">{block.tip}</p>}
         </div>
       )
+    default: {
+      // 数据比页面新（provider 加了新块类型）：跳过渲染并明示，不整页崩
+      const unknown = block as { kind: string }
+      return (
+        <p className="lessonTip" data-block-kind={unknown.kind}>
+          这一块内容需要更新版本才能查看
+        </p>
+      )
+    }
   }
 }
 
