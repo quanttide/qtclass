@@ -7,7 +7,7 @@ import Profile from './Profile'
 import AppBar from '../components/AppBar'
 import { AuthProvider } from 'react-quanttide-auth'
 
-// 登录态走 localStorage（quanttide-auth-jwt，quanttide-auth 的默认键）+ react-quanttide-auth 的 AuthProvider；账号信息走 fetch（userinfo）
+// 登录态走 localStorage（quanttide-auth-jwt）+ react-quanttide-auth 的 AuthProvider；账号/注册走 fetch（oauth、userinfo）
 beforeEach(() => {
   localStorage.clear()
   vi.restoreAllMocks()
@@ -41,9 +41,6 @@ describe('注册入口', () => {
       vi.fn(async (input: RequestInfo | URL) => {
         const url = String(input)
         if (url.includes('/oauth/register')) {
-          return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
-        }
-        if (url.includes('/oauth/token')) {
           return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
         }
         if (url.includes('/userinfo')) {

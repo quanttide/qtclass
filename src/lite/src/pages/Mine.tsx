@@ -4,7 +4,6 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { AuthError, WAKING_HINT, useAuth } from 'react-quanttide-auth'
 import { ROUTE_PATHS } from '../routes'
-import { registerAccount } from '../services/auth'
 
 function Mine() {
   const { token, info } = useAuth()
@@ -56,7 +55,7 @@ function Mine() {
 type AuthMode = 'login' | 'register'
 
 function LoginDialog(props: { onClose: () => void }) {
-  const { login } = useAuth()
+  const { login, register } = useAuth()
   const [mode, setMode] = useState<AuthMode>('login')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
@@ -77,9 +76,8 @@ function LoginDialog(props: { onClose: () => void }) {
         // 唤醒重试与提示口径在包内：onRetry 给成品文案
         await login(account, password, { onRetry: ({ hint }) => setHint(hint) })
       } else {
-        await registerAccount(account, password)
-        // 注册已写入 token，交给 Provider 拉账号信息进登录态
-        await login(account, password)
+        // 注册即进登录态；失败文案（用户名被占用、密码过短等）由包本地化
+        await register(account, password)
       }
       props.onClose()
     } catch (err) {
