@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import AppBar from './components/AppBar'
 import TabBar from './components/TabBar'
+import AuthProvider from './auth/AuthProvider'
 import Practice from './pages/Practice'
 import Classroom from './pages/Classroom'
 import Mine from './pages/Mine'
@@ -32,15 +33,17 @@ export function AppRoutes() {
 // 外壳：微信式顶栏 + 页签根页底部导航；任务详情与反馈为压入页
 function App() {
   return (
-    <BrowserRouter>
-      <div className="liteApp">
-        <AppBar />
-        <main className="liteMain">
-          <AppRoutes />
-        </main>
-        <TabBar />
-      </div>
-    </BrowserRouter>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="liteApp">
+          <AppBar />
+          <main className="liteMain">
+            <AppRoutes />
+          </main>
+          <TabBar />
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

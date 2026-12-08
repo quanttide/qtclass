@@ -1,12 +1,15 @@
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ROUTE_PATHS, isTabPath } from '../routes'
+import { useAuth } from '../auth/authContext'
 
 // 顶部 AppBar（微信式）：页签根页居中标题；压入页（详情/反馈）左侧返回——
-// 有历史可退则弹栈，深链直达则回实践
+// 有历史可退则弹栈，深链直达则回实践。右侧身份条：未登录给「登录」，已登录给头像字，
+// 都只跳「我的」页，不在顶栏做登录窗
 function AppBar() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const onTab = isTabPath(pathname)
+  const { token, info } = useAuth()
 
   const goBack = () => {
     if ((window.history.state?.idx ?? 0) > 0) {
@@ -35,7 +38,15 @@ function AppBar() {
         </button>
       )}
       <h1 className="appBarTitle">量潮课堂</h1>
-      <span className="appBarSlot" aria-hidden="true" />
+      <Link to={ROUTE_PATHS.mine} className="appBarMe" aria-label={token ? '我的' : '登录'}>
+        {token ? (
+          <span className="appBarAvatar">
+            {info ? (info.nickname || info.username || '人')[0] : '…'}
+          </span>
+        ) : (
+          <span className="appBarLoginText">登录</span>
+        )}
+      </Link>
     </header>
   )
 }

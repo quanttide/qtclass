@@ -1,40 +1,18 @@
 // 我的：微信式个人页——未登录展示登录卡，点击弹登录窗；已登录展示账号卡，点击进个人信息页。
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+// 登录态来自 AuthProvider（与顶栏身份条共用），本页只管展示与弹窗。
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTE_PATHS } from '../routes'
-import { authService, fetchUserInfo, AuthError, type UserInfo } from '../services/auth'
+import { authService, AuthError } from '../services/auth'
+import { useAuth } from '../auth/authContext'
 
 // 登录窗重试：网关 5xx 多为共享 RDS 冷启动，自动重试，不把「服务正在唤醒」当成登录失败
 const ATTEMPTS = 3
 const RETRY_DELAY_MS = 3000
 
 function Mine() {
-  const [token, setToken] = useState<string | null>(() => authService.storedToken())
-  const [info, setInfo] = useState<UserInfo | null>(null)
+  const { token, info, login } = useAuth()
   const [loginOpen, setLoginOpen] = useState(false)
-
-  // 状态只在 promise 回调里更新：effect 体内同步 setState 会触发级联渲染；
-  // 401（token 失效）退回未登录态，其余失败保留登录态但不展示信息
-  const load = useCallback(
-    (t: string): Promise<void> =>
-      fetchUserInfo(t).then(
-        (next) => setInfo(next),
-        (err) => {
-          if (err instanceof AuthError && err.status === 401) {
-            authService.logout()
-            setToken(null)
-            setInfo(null)
-          }
-        },
-      ),
-    [],
-  )
-
-  useEffect(() => {
-    if (token) {
-      void load(token)
-    }
-  }, [token, load])
 
   const loggedIn = token !== null
   const displayName = info?.nickname || info?.username || ''
@@ -43,7 +21,7 @@ function Mine() {
     <main>
       {loggedIn ? (
         <Link to={ROUTE_PATHS.profile} className="mineUserCard">
-          <span className="mineAvatar">{displayName ? displayName[0] : '人'}</span>
+          <span className="mineAvatar">{displayName ? displayName[0] : '…'}</span>
           <span className="mineUserText">
             <strong>{displayName || '…'}</strong>
             <small>用户名：{info?.username || '—'}</small>
@@ -76,7 +54,7 @@ function Mine() {
           onClose={() => setLoginOpen(false)}
           onLoggedIn={(t) => {
             setLoginOpen(false)
-            setToken(t)
+            login(t)
           }}
         />
       )}

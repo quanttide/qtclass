@@ -4,12 +4,22 @@ import { MemoryRouter } from 'react-router-dom'
 import '@testing-library/jest-dom/vitest'
 import Mine from './Mine'
 import Profile from './Profile'
+import AppBar from '../components/AppBar'
+import AuthProvider from '../auth/AuthProvider'
 
-// 登录态走 localStorage（qtclass_account_jwt），账号信息走 fetch（oauth/token + userinfo）
+// 登录态走 localStorage（qtclass_account_jwt）+ AuthProvider；账号信息走 fetch（userinfo）
 beforeEach(() => {
   localStorage.clear()
   vi.restoreAllMocks()
 })
+
+function wrap(ui: React.ReactNode) {
+  return render(
+    <MemoryRouter>
+      <AuthProvider>{ui}</AuthProvider>
+    </MemoryRouter>,
+  )
+}
 
 function stubFetch(tokenResponse: unknown, userResponse: unknown) {
   return vi.fn(async (input: RequestInfo | URL) => {
@@ -28,11 +38,7 @@ describe('我的页（未登录）', () => {
   it('展示登录卡，不请求账号信息', () => {
     const fetchMock = vi.fn()
     vi.stubGlobal('fetch', fetchMock)
-    render(
-      <MemoryRouter>
-        <Mine />
-      </MemoryRouter>,
-    )
+    wrap(<Mine />)
     expect(screen.getByText('登录')).toBeInTheDocument()
     expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument()
     expect(fetchMock).not.toHaveBeenCalled()
@@ -40,11 +46,7 @@ describe('我的页（未登录）', () => {
 
   it('点登录卡弹出登录窗；点遮罩关闭', () => {
     vi.stubGlobal('fetch', vi.fn())
-    render(
-      <MemoryRouter>
-        <Mine />
-      </MemoryRouter>,
-    )
+    wrap(<Mine />)
     fireEvent.click(screen.getByText('登录'))
     expect(screen.getByRole('form', { name: '登录量潮账号' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '关闭' }))
@@ -62,11 +64,7 @@ describe('我的页（未登录）', () => {
         nickname: '张三',
       }),
     )
-    render(
-      <MemoryRouter>
-        <Mine />
-      </MemoryRouter>,
-    )
+    wrap(<Mine />)
     fireEvent.click(screen.getByText('登录'))
     fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), {
       target: { value: 'zhangsan' },
@@ -86,11 +84,7 @@ describe('我的页（未登录）', () => {
         new Response(JSON.stringify({ error_description: '账号或密码错误' }), { status: 400 }),
       ),
     )
-    render(
-      <MemoryRouter>
-        <Mine />
-      </MemoryRouter>,
-    )
+    wrap(<Mine />)
     fireEvent.click(screen.getByText('登录'))
     fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), {
       target: { value: 'zhangsan' },
@@ -107,11 +101,7 @@ describe('我的页（未登录）', () => {
       'fetch',
       vi.fn(async () => new Response('unauthorized', { status: 401 })),
     )
-    render(
-      <MemoryRouter>
-        <Mine />
-      </MemoryRouter>,
-    )
+    wrap(<Mine />)
     await waitFor(() => expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument())
     expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
   })
@@ -129,11 +119,7 @@ describe('个人信息页', () => {
         ),
       ),
     )
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>,
-    )
+    wrap(<Profile />)
     await waitFor(() => expect(screen.getByText('张三')).toBeInTheDocument())
     expect(screen.getByText('用户名')).toBeInTheDocument()
     expect(screen.getByText('zhangsan')).toBeInTheDocument()
@@ -146,15 +132,36 @@ describe('个人信息页', () => {
       'fetch',
       vi.fn(async () => new Response('boom', { status: 500 })),
     )
-    render(
-      <MemoryRouter>
-        <Profile />
-      </MemoryRouter>,
-    )
+    wrap(<Profile />)
     await waitFor(() =>
       expect(screen.getByText('加载账号信息失败，请稍后重试')).toBeInTheDocument(),
     )
     fireEvent.click(screen.getByRole('button', { name: '退出登录' }))
     expect(localStorage.getItem('qtclass_account_jwt')).toBeNull()
+  })
+})
+
+describe('身份条（顶栏右侧）', () => {
+  it('未登录给「登录」，点它去「我的」页', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    wrap(<AppBar />)
+    const me = screen.getByRole('link', { name: '登录' })
+    expect(me).toHaveAttribute('href', '/mine')
+  })
+
+  it('已登录给头像字（昵称首字），同样去「我的」页', async () => {
+    localStorage.setItem('qtclass_account_jwt', 'jwt-1')
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        new Response(
+          JSON.stringify({ sub: 's', username: 'zhangsan', email: '', phone: '', nickname: '张三' }),
+          { status: 200 },
+        ),
+      ),
+    )
+    wrap(<AppBar />)
+    await waitFor(() => expect(screen.getByRole('link', { name: '我的' })).toBeInTheDocument())
+    expect(screen.getByText('张')).toBeInTheDocument()
   })
 })

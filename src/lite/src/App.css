@@ -27,6 +27,31 @@
   font-weight: 600;
 }
 
+/* 身份条：顶栏右侧，未登录给「登录」字，已登录给头像字；都只跳「我的」 */
+.appBarMe {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+
+.appBarLoginText {
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+
+.appBarAvatar {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+
 .appBarBack {
   display: inline-flex;
   align-items: center;
