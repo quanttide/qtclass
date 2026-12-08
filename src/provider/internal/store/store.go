@@ -82,6 +82,32 @@ func (s *Store) Enroll(e Enrollment) (Enrollment, bool, error) {
 	return e, true, nil
 }
 
+// All 全部报名记录，按记录先后；cohortID 非空时只取该班。
+func (s *Store) All(cohortID string) []Enrollment {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	rows := make([]Enrollment, 0, len(s.rows))
+	for _, row := range s.rows {
+		if cohortID == "" || row.CohortID == cohortID {
+			rows = append(rows, row)
+		}
+	}
+	return rows
+}
+
+// Counts 各班报名数（班级 id → 条数），用于后台一眼看班里的量。
+func (s *Store) Counts() map[string]int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	counts := make(map[string]int, len(s.rows))
+	for _, row := range s.rows {
+		counts[row.CohortID]++
+	}
+	return counts
+}
+
 // BySubject 某人的全部报名，按记录先后。
 func (s *Store) BySubject(subject string) []Enrollment {
 	s.mu.Lock()

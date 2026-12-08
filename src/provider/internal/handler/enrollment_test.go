@@ -196,3 +196,127 @@ func TestListEnrollmentsEmptyIsArray(t *testing.T) {
 		t.Fatalf("空列表应是 []，不是 null：%s", rec.Body.String())
 	}
 }
+
+// ── 后台报名视图（管理员） ──
+
+// newAdminServer 起一个带角色的身份云 mock：两个账号，一个 admin、一个普通用户。
+func newAdminServer(t *testing.T) (http.Handler, func() []store.Enrollment) {
+	t.Helper()
+
+	// 一个 handler 按凭据分角色：两个账号，一个管理员、一个普通用户
+	roles := map[string]string{"admin-token": "admin", "user-token": ""}
+	auth := http.NewServeMux()
+	auth.HandleFunc("GET /userinfo", func(w http.ResponseWriter, r *http.Request) {
+		token := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		role, ok := roles[token]
+		if !ok {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"sub":"sub-` + token + `","username":"` + token + `","role":"` + role + `"}`))
+	})
+	up := httptest.NewServer(auth)
+	t.Cleanup(up.Close)
+
+	st, err := store.Open(filepath.Join(t.TempDir(), "enrollments.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewEnrollmentHandler(
+		&AuthClient{BaseURL: up.URL, Client: http.DefaultClient},
+		st,
+		func(id string) (string, bool) {
+			if id == "ai-programming-1" || id == "ai-creative-1" {
+				return "recruiting", true
+			}
+			return "", false
+		},
+	)
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /enroll", h.Enroll)
+	mux.HandleFunc("GET /admin/enrollments", h.AdminList)
+	return mux, func() []store.Enrollment { return st.All("") }
+}
+
+func doAdminCall(t *testing.T, h http.Handler, path, authorization string) *httptest.ResponseRecorder {
+	t.Helper()
+	req := httptest.NewRequest(http.MethodGet, path, nil)
+	if authorization != "" {
+		req.Header.Set("Authorization", authorization)
+	}
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	return rec
+}
+
+func TestAdminListRequiresAuth(t *testing.T) {
+	h, _ := newAdminServer(t)
+
+	if rec := doAdminCall(t, h, "/admin/enrollments", ""); rec.Code != http.StatusUnauthorized {
+		t.Fatalf("status = %d, want 401", rec.Code)
+	}
+}
+
+func TestAdminListRejectsNonAdmin(t *testing.T) {
+	h, _ := newAdminServer(t)
+
+	rec := doAdminCall(t, h, "/admin/enrollments", "Bearer user-token")
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("status = %d, want 403（普通账号不能看全量报名）", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), "admin required") {
+		t.Fatalf("body = %s", rec.Body.String())
+	}
+}
+
+func TestAdminListReturnsRowsAndCounts(t *testing.T) {
+	h, _ := newAdminServer(t)
+	// 两个人都报 AI编程，其中一人再报 AI创意
+	doEnroll(t, h, "ai-programming-1", "Bearer admin-token")
+	doEnroll(t, h, "ai-programming-1", "Bearer user-token")
+	doEnroll(t, h, "ai-creative-1", "Bearer user-token")
+
+	rec := doAdminCall(t, h, "/admin/enrollments", "Bearer admin-token")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var resp adminListResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.Enrollments) != 3 {
+		t.Fatalf("记录数 = %d, want 3", len(resp.Enrollments))
+	}
+	if resp.Counts["ai-programming-1"] != 2 || resp.Counts["ai-creative-1"] != 1 {
+		t.Fatalf("counts = %+v", resp.Counts)
+	}
+}
+
+func TestAdminListFiltersByCohortButKeepsCounts(t *testing.T) {
+	h, _ := newAdminServer(t)
+	doEnroll(t, h, "ai-programming-1", "Bearer admin-token")
+	doEnroll(t, h, "ai-creative-1", "Bearer admin-token")
+
+	rec := doAdminCall(t, h, "/admin/enrollments?cohortId=ai-creative-1", "Bearer admin-token")
+	var resp adminListResponse
+	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
+		t.Fatal(err)
+	}
+	if len(resp.Enrollments) != 1 || resp.Enrollments[0].CohortID != "ai-creative-1" {
+		t.Fatalf("过滤后记录 = %+v", resp.Enrollments)
+	}
+	// 计数不过滤：后台看的是全班量，不是当前筛选结果的量
+	if resp.Counts["ai-programming-1"] != 1 {
+		t.Fatalf("counts 应保留全量：%+v", resp.Counts)
+	}
+}
+
+func TestAdminListEmptyIsArrayAndObject(t *testing.T) {
+	h, _ := newAdminServer(t)
+
+	rec := doAdminCall(t, h, "/admin/enrollments", "Bearer admin-token")
+	body := rec.Body.String()
+	if !strings.Contains(body, `"enrollments":[]`) || !strings.Contains(body, `"counts":{}`) {
+		t.Fatalf("空数据形态不对：%s", body)
+	}
+}

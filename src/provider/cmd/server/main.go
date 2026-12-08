@@ -48,8 +48,10 @@ func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
 	mux.HandleFunc("GET /me", meHandler.ServeHTTP)
 
 	// 报名（登录后写一条记录；身份以身份云为准）
+	// 后台读全量报名需管理员角色（身份云 role=admin）
 	mux.HandleFunc("POST /enroll", enrollHandler.Enroll)
 	mux.HandleFunc("GET /enrollments", enrollHandler.List)
+	mux.HandleFunc("GET /admin/enrollments", enrollHandler.AdminList)
 
 	// Health
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {

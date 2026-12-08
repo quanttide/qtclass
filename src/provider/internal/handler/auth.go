@@ -14,7 +14,13 @@ type User struct {
 	Sub      string `json:"sub"`
 	Username string `json:"username"`
 	Nickname string `json:"nickname"`
+	// Role 角色 ID（身份云给：空=普通用户，admin=管理员）。本服务不另立管理员名单，
+	// 谁算管理员一律以身份云为准，撤权也在那边做。
+	Role string `json:"role"`
 }
+
+// IsAdmin 角色是否管理员。
+func (u User) IsAdmin() bool { return u.Role == "admin" }
 
 var (
 	// ErrUnauthorized 无凭据，或身份云判为无效

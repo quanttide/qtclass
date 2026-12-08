@@ -41,6 +41,12 @@ type listResponse struct {
 	Enrollments []store.Enrollment `json:"enrollments"`
 }
 
+type adminListResponse struct {
+	Enrollments []store.Enrollment `json:"enrollments"`
+	// Counts 各班报名数（班级 id → 条数），不受 cohortId 过滤影响——后台要看的是全班量
+	Counts map[string]int `json:"counts"`
+}
+
 // Enroll POST /enroll：登录后报名一个班。
 func (h *EnrollmentHandler) Enroll(w http.ResponseWriter, r *http.Request) {
 	user, ok := h.authenticate(w, r)
@@ -84,6 +90,29 @@ func (h *EnrollmentHandler) Enroll(w http.ResponseWriter, r *http.Request) {
 		status2 = http.StatusCreated
 	}
 	writeJSON(w, status2, enrollResponse{Enrollment: row, Created: created})
+}
+
+// AdminList GET /admin/enrollments：后台看报名。需身份云 role=admin，普通登录账号 403。
+// 可选 ?cohortId= 过滤；同时回各班报名数，后台一眼看量。
+func (h *EnrollmentHandler) AdminList(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.authenticate(w, r)
+	if !ok {
+		return
+	}
+	// 管理员判定只看身份云给的角色，本服务不维护管理员名单
+	if !user.IsAdmin() {
+		writeJSON(w, http.StatusForbidden, map[string]string{"error": "admin required"})
+		return
+	}
+
+	rows := h.Store.All(r.URL.Query().Get("cohortId"))
+	if rows == nil {
+		rows = []store.Enrollment{}
+	}
+	writeJSON(w, http.StatusOK, adminListResponse{
+		Enrollments: rows,
+		Counts:      h.Store.Counts(),
+	})
 }
 
 // List GET /enrollments：当前登录人的报名列表（判断「已报名」用）。
