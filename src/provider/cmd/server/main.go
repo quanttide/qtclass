@@ -5,52 +5,38 @@ import (
 	"net/http"
 
 	"github.com/quanttide/qtclass-provider/internal/config"
+	"github.com/quanttide/qtclass-provider/internal/content"
 	"github.com/quanttide/qtclass-provider/internal/handler"
-	"github.com/quanttide/qtclass-provider/internal/upstream"
 )
 
 func main() {
 	cfg := config.Load()
 	mux := buildRouter(cfg)
-	log.Printf("qtclass-provider starting on %s (course=%s learn=%s)", cfg.Addr, cfg.CourseBase(), cfg.LearnBase())
+	log.Printf("qtclass-provider starting on %s (auth=%s)", cfg.Addr, cfg.AuthBase())
 	if err := http.ListenAndServe(cfg.Addr, mux); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }
 
-// buildRouter 组装路由。本服务无独立存储：读请求实时聚合课程云，
-// 完成回写透传学习云（learner × criterion 幂等）。
+// buildRouter 组装路由。内容数据仓内自持（go:embed 原样下发），
+// 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云，无独立存储。
 func buildRouter(cfg *config.Config) *http.ServeMux {
-	course := upstream.NewCourseClient(cfg.CourseBase())
-	learn := upstream.NewLearnClient(cfg.LearnBase())
-
-	playerHandler := handler.NewPlayerHandler(course)
-	completionProxy := handler.NewCompletionProxy(course, learn)
-	learnProxy := handler.NewLearnProxy(cfg.LearnBase())
+	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON())
+	meHandler := handler.NewMeHandler(&handler.AuthClient{BaseURL: cfg.AuthBase()})
 
 	mux := http.NewServeMux()
 
-	// Studio 契约入口
-	mux.HandleFunc("GET /courses", playerHandler.List)
-	mux.HandleFunc("GET /player-data", playerHandler.Default)
-	mux.HandleFunc("GET /courses/{id}/player", func(w http.ResponseWriter, r *http.Request) {
-		playerHandler.PlayerData(w, r, r.PathValue("id"))
-	})
+	// 内容（仓内自持，与 studio / lite 同源）
+	mux.HandleFunc("GET /courses", contentHandler.List)
+	mux.HandleFunc("GET /cohorts", contentHandler.Cohorts)
 
-	_ = completionProxy // 旧 Criterion 完成代理暂保留代码，路由已切新学习云 Completion 契约。
-
-	// 学习云代理（Schedule / Task / Completion / Learner + 旧进度上报 / 立项）
-	for _, resource := range []string{"schedules", "tasks", "completions", "learners"} {
-		mux.HandleFunc("/"+resource, learnProxy.ServeHTTP)
-		mux.HandleFunc("/"+resource+"/{id}", learnProxy.ServeHTTP)
-	}
-	mux.HandleFunc("POST /progress", learnProxy.ServeHTTP)
-	mux.HandleFunc("POST /proposals", learnProxy.ServeHTTP)
+	// 身份（唯一上游：qtcloud-auth）
+	mux.HandleFunc("GET /me", meHandler.ServeHTTP)
 
 	// Health
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
-		w.Write([]byte("ok\n"))
+		_, _ = w.Write([]byte("ok\n"))
 	})
 
 	return mux

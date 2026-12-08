@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [0.1.0-beta.1] - 2026-12-08
+
+### Changed
+
+- **重写为仓内自持内容服务**：上游依赖收敛为 qtcloud-auth（唯一允许的上游），不再依赖课程云 / 学习云
+- 内容数据文件进仓（`internal/content/data/`）：`courses.json` 与 studio 课程目录同源（契约逐字节兼容，Studio 无感），`cohorts.json` 自 lite 班级载荷导出
+- `GET /courses`、`GET /cohorts` 原样下发仓内数据；新增 `GET /me`（Bearer 转发 qtcloud-auth `/userinfo`）；`GET /healthz` 保留
+
+### Removed
+
+- 课程云聚合与播放器端点（`/player-data`、`/courses/{id}/player`）：Studio 走本地资产兜底
+- 学习云代理与完成回写（`/schedules|tasks|completions|learners`、`POST /progress`、`POST /proposals`）：本来就上游已断
+- course-toolkit 领域模型依赖：构建不再拉外部 Go module
+
+# CHANGELOG
+
 ## [0.1.0-alpha.5] - 2026-08-27
 
 ### Changed

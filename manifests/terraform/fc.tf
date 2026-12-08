@@ -27,7 +27,7 @@ resource "alicloud_ram_role_policy_attachment" "fc_vpc" {
 
 resource "alicloud_fcv3_function" "this" {
   function_name   = local.app_name_prefix
-  description     = "qtclass 学员端集成层（播放器组装 + 完成回写代理）"
+  description     = "qtclass 数据面（仓内自持内容 + 身份转发 qtcloud-auth）"
   runtime         = "custom-container"
   handler         = "index.handler"
   cpu             = 0.5
