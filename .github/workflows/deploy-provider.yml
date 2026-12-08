@@ -28,6 +28,10 @@ jobs:
   quality-gate:
     name: Vet & Test
     runs-on: ubuntu-latest
+    env:
+      # 自有 module 走 git 直连：代理与 sumdb 对新版本 tag 有收录延迟，
+      # 返回 404 时 gate 会红在下载而不是代码上。
+      GOPRIVATE: github.com/quanttide/*
     steps:
       # 改进：相对独立 test workflow 合并为部署前置门禁——tag 一旦漏检即不发布
       - uses: actions/checkout@v4
