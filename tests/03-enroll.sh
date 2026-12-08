@@ -20,7 +20,7 @@ TOKEN="$(cat "$E2E_WORK/token" 2>/dev/null || true)"
 SUBJECT="$(cat "$E2E_WORK/subject" 2>/dev/null || true)"
 COHORT="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[0]["id"])' "$E2E_WORK/recruiting.json" 2>/dev/null || true)"
 if [ -z "$TOKEN" ] || [ -z "$COHORT" ]; then
-  echo "缺前置产物（token / 招生中班级）——先跑 01、02；单跑场景用 run.sh --only 01,02,03" >&2
+  echo "缺前置产物（token / 招生中班级）——先跑 01、02；单跑场景用 run-e2e.sh --only 01,02,03" >&2
   exit 2
 fi
 

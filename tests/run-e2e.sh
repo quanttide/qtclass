@@ -2,20 +2,20 @@
 # qtclass 端到端编排：起栈 → 按顺序跑场景 → 汇总 → 收尾（除非 --keep）。
 #
 # 用法：
-#   ./tests/e2e/run.sh                 # 跑全部场景
-#   ./tests/e2e/run.sh --only 01,03    # 只跑指定场景（前置产物自己保证）
-#   ./tests/e2e/run.sh --list          # 列场景与依赖
-#   ./tests/e2e/run.sh --keep          # 保留工作目录与栈，便于排查
+#   ./tests/run-e2e.sh                 # 跑全部场景
+#   ./tests/run-e2e.sh --only 01,03    # 只跑指定场景（前置产物自己保证）
+#   ./tests/run-e2e.sh --list          # 列场景与依赖
+#   ./tests/run-e2e.sh --keep          # 保留工作目录与栈，便于排查
 #
 # 场景之间靠 $E2E_WORK 里的产物衔接（token、subject、content.json、store 文件），
-# 不靠内存：单跑某个场景时也能读到上一次留下的东西。详见 tests/e2e/README.md。
+# 不靠内存：单跑某个场景时也能读到上一次留下的东西。详见 tests/README.md。
 #
 # 依赖：go、node/npm、openssl、curl、python3；身份云源码（QTCLOUD_AUTH_SRC 可指定）；
 #      浏览器场景需要 chrome，缺了会跳过而不是失败。
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
-QTCLASS_ROOT="$(cd "$HERE/../.." && pwd)"
+QTCLASS_ROOT="$(cd "$HERE/.." && pwd)"
 
 SCENARIOS=(
   "01-register.sh|注册与身份自证|无"

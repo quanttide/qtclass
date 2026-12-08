@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# 端到端测试的「栈控」：起停身份云 / 网关代理 / provider / lite 静态站，以及端口与等待。
+# 端到端测试的「栈控」（场景脚本与 run-e2e.sh 共用）：起停身份云 / 网关代理 / provider / lite 静态站，以及端口与等待。
 #
 # 设计约定：
 #   - 所有状态都落文件（$E2E_WORK/pids/*.pid、$E2E_WORK/logs/*.log），因此任意场景脚本
@@ -15,8 +15,8 @@
 #   E2E_LITE_PORT   lite 静态站端口，默认 18096
 #   QTCLOUD_AUTH_SRC  身份云 provider 源码目录（默认按单仓路径推断，见 repo_root 下方注释）
 
-E2E_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-QTCLASS_ROOT="$(cd "$E2E_ROOT/../.." && pwd)"
+TESTS_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+QTCLASS_ROOT="$(cd "$TESTS_ROOT/.." && pwd)"
 
 : "${E2E_WORK:?E2E_WORK 未设置——请通过 tests/e2e/run.sh 运行，或自行导出工作目录}"
 : "${E2E_AUTH_PORT:=18090}"
@@ -25,7 +25,7 @@ QTCLASS_ROOT="$(cd "$E2E_ROOT/../.." && pwd)"
 : "${E2E_LITE_PORT:=18096}"
 
 # 导出给场景脚本：每个场景是独立进程，端口与仓库根只能靠环境变量传
-export E2E_WORK E2E_ROOT QTCLASS_ROOT
+export E2E_WORK TESTS_ROOT QTCLASS_ROOT
 export E2E_AUTH_PORT E2E_GW_PORT E2E_PROV_PORT E2E_LITE_PORT
 
 mkdir -p "$E2E_WORK/pids" "$E2E_WORK/logs" "$E2E_WORK/bin"
@@ -103,7 +103,7 @@ auth_start() {
 # ── 本地网关（/qtcloud-auth 前缀映射）──
 
 gateway_build() {
-  (cd "$E2E_ROOT/tools" && go build -o "$E2E_WORK/bin/gateway" ./gateway)
+  (cd "$TESTS_ROOT/tools" && go build -o "$E2E_WORK/bin/gateway" ./gateway)
 }
 
 gateway_start() {
@@ -175,7 +175,7 @@ lite_build() {
 
 lite_serve() {
   require_free_port "$E2E_LITE_PORT" lite 静态站
-  (cd "$E2E_ROOT/tools" && go build -o "$E2E_WORK/bin/static" ./static)
+  (cd "$TESTS_ROOT/tools" && go build -o "$E2E_WORK/bin/static" ./static)
   nohup "$E2E_WORK/bin/static" \
     -listen "127.0.0.1:$E2E_LITE_PORT" \
     -dir "$QTCLASS_ROOT/src/lite/dist" \
