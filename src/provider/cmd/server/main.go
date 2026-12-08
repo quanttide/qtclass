@@ -9,6 +9,7 @@ import (
 	"github.com/quanttide/qtclass-provider/internal/handler"
 	"github.com/quanttide/qtclass-provider/internal/middleware"
 	"github.com/quanttide/qtclass-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 func main() {
@@ -33,7 +34,7 @@ func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
 	}
 
 	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON(), content.ContentJSON())
-	auth := &handler.AuthClient{BaseURL: cfg.AuthBase()}
+	auth := identity.New(cfg.AuthBase())
 	meHandler := handler.NewMeHandler(auth)
 	enrollHandler := handler.NewEnrollmentHandler(auth, st, content.CohortStatus)
 

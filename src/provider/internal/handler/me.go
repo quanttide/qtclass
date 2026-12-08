@@ -1,55 +1,44 @@
 package handler
 
 import (
-	"io"
-	"log"
+	"errors"
 	"net/http"
-	"strings"
+
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
-// AuthClient 转发身份校验到 qtcloud-auth（本服务唯一上游依赖）。
-// Client 可替换（测试注入），缺省用 http.DefaultClient。
-type AuthClient struct {
-	BaseURL string
-	Client  *http.Client
-}
-
-// MeHandler GET /me：携带 Bearer token 时转发身份云 /userinfo，原样透传状态与响应体。
-// 无凭据直接 401——身份判定不本地化，一律以身份云为准。
+// MeHandler GET /me：返回当前登录人的账号信息。
+// 身份判定不本地化，一律以身份云为准（回查 /userinfo，走 toolkit 的 pkg/identity）。
 type MeHandler struct {
-	Auth *AuthClient
+	Auth *identity.Client
 }
 
-func NewMeHandler(auth *AuthClient) *MeHandler { return &MeHandler{Auth: auth} }
+func NewMeHandler(auth *identity.Client) *MeHandler { return &MeHandler{Auth: auth} }
 
 func (h *MeHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	auth := r.Header.Get("Authorization")
-	if auth == "" || !strings.HasPrefix(strings.ToLower(auth), "bearer ") {
-		http.Error(w, `{"error":"authorization required"}`, http.StatusUnauthorized)
-		return
-	}
-
-	req, err := http.NewRequestWithContext(r.Context(), http.MethodGet, h.Auth.BaseURL+"/userinfo", nil)
+	user, err := h.Auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
 	if err != nil {
-		http.Error(w, `{"error":"bad upstream request"}`, http.StatusInternalServerError)
+		writeAuthError(w, err)
 		return
 	}
-	req.Header.Set("Authorization", auth)
-
-	resp, err := http.DefaultClient.Do(req)
-	if err != nil {
-		log.Printf("userinfo upstream error: %v", err)
-		http.Error(w, `{"error":"upstream unavailable"}`, http.StatusBadGateway)
-		return
-	}
-	defer resp.Body.Close() //nolint:errcheck
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		http.Error(w, `{"error":"upstream read failed"}`, http.StatusBadGateway)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json; charset=utf-8")
-	w.WriteHeader(resp.StatusCode)
-	_, _ = w.Write(body)
+	writeJSON(w, http.StatusOK, user)
 }
+
+// writeAuthError 是本服务对外的失败口径：
+// 已撤销/已过期给专门错误码（用户该去重建令牌），其余无效凭据给 authorization required，
+// 身份云故障一律 502 且不放行。
+func writeAuthError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, identity.ErrTokenRevoked):
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "token_revoked"})
+	case errors.Is(err, identity.ErrTokenExpired):
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "token_expired"})
+	case errors.Is(err, identity.ErrUnauthorized):
+		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "authorization required"})
+	default:
+		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "auth upstream unavailable"})
+	}
+}
+
+// isAdmin 管理员判定只看身份云给的角色，本服务不维护管理员名单。
+func isAdmin(user identity.User) bool { return user.Role == "admin" }

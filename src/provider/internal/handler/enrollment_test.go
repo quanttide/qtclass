@@ -9,16 +9,24 @@ import (
 	"testing"
 
 	"github.com/quanttide/qtclass-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // newEnrollServer 起一个身份云 mock + 报名处理器，班级表用两条：一条招生中，一条已开班。
 func newEnrollServer(t *testing.T, authStatus int) (http.Handler, func() []store.Enrollment) {
+	t.Helper()
+	return newEnrollServerWithBody(t, authStatus, "")
+}
+
+// newEnrollServerWithBody 同上，但可指定身份云 401 的响应体（验证三码分支用）。
+func newEnrollServerWithBody(t *testing.T, authStatus int, authBody string) (http.Handler, func() []store.Enrollment) {
 	t.Helper()
 
 	auth := http.NewServeMux()
 	auth.HandleFunc("GET /userinfo", func(w http.ResponseWriter, r *http.Request) {
 		if authStatus != http.StatusOK {
 			w.WriteHeader(authStatus)
+			_, _ = w.Write([]byte(authBody))
 			return
 		}
 		_, _ = w.Write([]byte(`{"sub":"sub-1","username":"zhangsan","nickname":"张三"}`))
@@ -32,7 +40,7 @@ func newEnrollServer(t *testing.T, authStatus int) (http.Handler, func() []store
 	}
 	statuses := map[string]string{"ai-programming-1": "recruiting", "production-internship-1": "running"}
 	h := NewEnrollmentHandler(
-		&AuthClient{BaseURL: up.URL, Client: http.DefaultClient},
+		identity.New(up.URL),
 		st,
 		func(id string) (string, bool) {
 			s, ok := statuses[id]
@@ -223,7 +231,7 @@ func newAdminServer(t *testing.T) (http.Handler, func() []store.Enrollment) {
 		t.Fatal(err)
 	}
 	h := NewEnrollmentHandler(
-		&AuthClient{BaseURL: up.URL, Client: http.DefaultClient},
+		identity.New(up.URL),
 		st,
 		func(id string) (string, bool) {
 			if id == "ai-programming-1" || id == "ai-creative-1" {
@@ -318,5 +326,104 @@ func TestAdminListEmptyIsArrayAndObject(t *testing.T) {
 	body := rec.Body.String()
 	if !strings.Contains(body, `"enrollments":[]`) || !strings.Contains(body, `"counts":{}`) {
 		t.Fatalf("空数据形态不对：%s", body)
+	}
+}
+
+// 三种令牌码给不同提示：撤销与过期都引导重建令牌，但文案要能分辨。
+func TestEnrollDistinguishesTokenCodes(t *testing.T) {
+	cases := []struct {
+		upstreamBody string
+		wantError    string
+	}{
+		{`{"error":"token_revoked","error_description":"令牌已撤销"}`, "token_revoked"},
+		{`{"error":"token_expired","error_description":"令牌已过期"}`, "token_expired"},
+		{`{"error":"invalid_token"}`, "authorization required"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.wantError, func(t *testing.T) {
+			h, rows := newEnrollServerWithBody(t, http.StatusUnauthorized, tc.upstreamBody)
+
+			rec := doEnroll(t, h, "ai-programming-1", "Bearer pat-or-jwt")
+			if rec.Code != http.StatusUnauthorized {
+				t.Fatalf("status = %d, want 401", rec.Code)
+			}
+			var body map[string]string
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if body["error"] != tc.wantError {
+				t.Fatalf("error = %q, want %q", body["error"], tc.wantError)
+			}
+			if got := rows(); len(got) != 0 {
+				t.Fatalf("鉴权失败却落了记录：%+v", got)
+			}
+		})
+	}
+}
+
+// /me 与报名同一套失败口径。
+func TestMeFailureMapping(t *testing.T) {
+	cases := []struct {
+		name       string
+		upstream   int
+		body       string
+		wantStatus int
+		wantError  string
+	}{
+		{"已撤销", http.StatusUnauthorized, `{"error":"token_revoked"}`, http.StatusUnauthorized, "token_revoked"},
+		{"已过期", http.StatusUnauthorized, `{"error":"token_expired"}`, http.StatusUnauthorized, "token_expired"},
+		{"无效", http.StatusUnauthorized, `{"error":"invalid_token"}`, http.StatusUnauthorized, "authorization required"},
+		{"上游挂", http.StatusInternalServerError, `boom`, http.StatusBadGateway, "auth upstream unavailable"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+				w.WriteHeader(tc.upstream)
+				_, _ = w.Write([]byte(tc.body))
+			}))
+			t.Cleanup(up.Close)
+
+			h := NewMeHandler(identity.New(up.URL))
+			req := httptest.NewRequest(http.MethodGet, "/me", nil)
+			req.Header.Set("Authorization", "Bearer x")
+			rec := httptest.NewRecorder()
+			h.ServeHTTP(rec, req)
+
+			if rec.Code != tc.wantStatus {
+				t.Fatalf("status = %d, want %d", rec.Code, tc.wantStatus)
+			}
+			var body map[string]string
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+			if body["error"] != tc.wantError {
+				t.Fatalf("error = %q, want %q", body["error"], tc.wantError)
+			}
+		})
+	}
+}
+
+// /me 成功：账号字段整份返回，role 也带上（后台据此判管理员）。
+func TestMeSuccess(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"sub":"sub-9","username":"lisi","nickname":"李四","email":"l@example.com","role":"admin"}`))
+	}))
+	t.Cleanup(up.Close)
+
+	h := NewMeHandler(identity.New(up.URL))
+	req := httptest.NewRequest(http.MethodGet, "/me", nil)
+	req.Header.Set("Authorization", "Bearer x")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var user identity.User
+	if err := json.Unmarshal(rec.Body.Bytes(), &user); err != nil {
+		t.Fatal(err)
+	}
+	if user.Sub != "sub-9" || user.Role != "admin" || !isAdmin(user) {
+		t.Fatalf("user = %+v", user)
 	}
 }

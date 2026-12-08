@@ -2,10 +2,10 @@ package handler
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
 
 	"github.com/quanttide/qtclass-provider/internal/store"
+	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
 // CohortLookup 按班级 id 取招生状态：报名守卫只认仓内班级表的既有记录，
@@ -18,12 +18,12 @@ type CohortLookup func(id string) (status string, ok bool)
 //   - POST /enroll     {"cohortId":"..."} → 记一条报名（幂等）
 //   - GET  /enrollments              → 当前登录人的报名列表
 type EnrollmentHandler struct {
-	Auth    *AuthClient
+	Auth    *identity.Client
 	Store   *store.Store
 	Cohorts CohortLookup
 }
 
-func NewEnrollmentHandler(auth *AuthClient, st *store.Store, cohorts CohortLookup) *EnrollmentHandler {
+func NewEnrollmentHandler(auth *identity.Client, st *store.Store, cohorts CohortLookup) *EnrollmentHandler {
 	return &EnrollmentHandler{Auth: auth, Store: st, Cohorts: cohorts}
 }
 
@@ -100,7 +100,7 @@ func (h *EnrollmentHandler) AdminList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	// 管理员判定只看身份云给的角色，本服务不维护管理员名单
-	if !user.IsAdmin() {
+	if !isAdmin(user) {
 		writeJSON(w, http.StatusForbidden, map[string]string{"error": "admin required"})
 		return
 	}
@@ -129,17 +129,13 @@ func (h *EnrollmentHandler) List(w http.ResponseWriter, r *http.Request) {
 }
 
 // authenticate 取凭据并向身份云核对；失败时已写好响应体。
-func (h *EnrollmentHandler) authenticate(w http.ResponseWriter, r *http.Request) (User, bool) {
+func (h *EnrollmentHandler) authenticate(w http.ResponseWriter, r *http.Request) (identity.User, bool) {
 	user, err := h.Auth.UserInfo(r.Context(), r.Header.Get("Authorization"))
-	switch {
-	case err == nil:
-		return user, true
-	case errors.Is(err, ErrUnauthorized):
-		writeJSON(w, http.StatusUnauthorized, map[string]string{"error": "authorization required"})
-	default:
-		writeJSON(w, http.StatusBadGateway, map[string]string{"error": "auth upstream unavailable"})
+	if err != nil {
+		writeAuthError(w, err)
+		return identity.User{}, false
 	}
-	return User{}, false
+	return user, true
 }
 
 func writeJSON(w http.ResponseWriter, status int, body any) {
