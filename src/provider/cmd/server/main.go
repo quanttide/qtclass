@@ -21,7 +21,7 @@ func main() {
 // buildRouter 组装路由。内容数据仓内自持（go:embed 原样下发），
 // 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云，无独立存储。
 func buildRouter(cfg *config.Config) *http.ServeMux {
-	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON())
+	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON(), content.ContentJSON())
 	meHandler := handler.NewMeHandler(&handler.AuthClient{BaseURL: cfg.AuthBase()})
 
 	mux := http.NewServeMux()
@@ -29,6 +29,7 @@ func buildRouter(cfg *config.Config) *http.ServeMux {
 	// 内容（仓内自持，与 studio / lite 同源）
 	mux.HandleFunc("GET /courses", contentHandler.List)
 	mux.HandleFunc("GET /cohorts", contentHandler.Cohorts)
+	mux.HandleFunc("GET /content", contentHandler.Content)
 
 	// 身份（唯一上游：qtcloud-auth）
 	mux.HandleFunc("GET /me", meHandler.ServeHTTP)

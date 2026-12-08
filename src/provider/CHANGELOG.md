@@ -1,5 +1,12 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Added
+
+- **`GET /content` 内容载荷**：课程、班级、示例、课时、任务一次下发，带 `version`（当前 1）；Lite 只留壳，五类数据全部由本服务提供
+- 数据文件进仓：`lite-courses.json`、`examples.json`、`lessons.json`、`tasks.json`（`cohorts.json` 复用），各自成文件便于逐条改
+
 ## [0.1.0-beta.1] - 2026-12-08
 
 ### Changed

@@ -9,15 +9,22 @@ import (
 type ContentHandler struct {
 	coursesJSON []byte
 	cohortsJSON []byte
+	contentJSON []byte
 }
 
-func NewContentHandler(coursesJSON, cohortsJSON []byte) *ContentHandler {
-	return &ContentHandler{coursesJSON: coursesJSON, cohortsJSON: cohortsJSON}
+func NewContentHandler(coursesJSON, cohortsJSON, contentJSON []byte) *ContentHandler {
+	return &ContentHandler{coursesJSON: coursesJSON, cohortsJSON: cohortsJSON, contentJSON: contentJSON}
 }
 
 // List GET /courses：课程目录契约（{"courses":[...]}，Studio / Lite 共用）。
 func (h *ContentHandler) List(w http.ResponseWriter, _ *http.Request) {
 	writeJSONBytes(w, http.StatusOK, h.coursesJSON)
+}
+
+// Content GET /content：Lite 内容载荷——课程、班级、示例、课时、任务一次拿全。
+// 带 version 字段，Lite 按版本决定能否渲染；数据不同步时给提示而不是猜字段。
+func (h *ContentHandler) Content(w http.ResponseWriter, _ *http.Request) {
+	writeJSONBytes(w, http.StatusOK, h.contentJSON)
 }
 
 // Cohorts GET /cohorts：班级载荷（招生状态、限额、报名窗口与入口）。

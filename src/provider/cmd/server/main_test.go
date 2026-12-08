@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -69,6 +70,49 @@ func TestCohorts(t *testing.T) {
 		if !strings.Contains(string(body), `"`+id+`"`) {
 			t.Fatalf("cohorts body missing %s", id)
 		}
+	}
+}
+
+func TestContent(t *testing.T) {
+	srv := newTestServer(t)
+	resp, err := http.Get(srv.URL + "/content")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload struct {
+		Version  int               `json:"version"`
+		Courses  []json.RawMessage `json:"courses"`
+		Cohorts  []json.RawMessage `json:"cohorts"`
+		Examples []json.RawMessage `json:"examples"`
+		Lessons  []json.RawMessage `json:"lessons"`
+		Tasks    []json.RawMessage `json:"tasks"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		t.Fatalf("payload is not valid JSON: %v", err)
+	}
+	if payload.Version != 1 {
+		t.Fatalf("version = %d", payload.Version)
+	}
+	// 五类集合一次给全，缺一类页面就少一块
+	for name, n := range map[string]int{
+		"courses": len(payload.Courses), "cohorts": len(payload.Cohorts),
+		"examples": len(payload.Examples), "lessons": len(payload.Lessons),
+		"tasks": len(payload.Tasks),
+	} {
+		if n == 0 {
+			t.Fatalf("content.%s is empty", name)
+		}
+	}
+	if len(payload.Lessons) != 26 {
+		t.Fatalf("lessons = %d, want 26", len(payload.Lessons))
 	}
 }
 
