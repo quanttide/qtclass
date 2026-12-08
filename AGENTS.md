@@ -1,5 +1,19 @@
 # AGENTS.md - qtclass
 
+维护流程见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+
+## 内容归属
+
+- 课程、班级、示例、课时、任务五类内容住在 `src/provider/internal/content/data/`，provider `GET /content` 下发（带 `version`）；`src/lite/` 只留壳，不在 lite 新增课程内容数据文件
+- 改内容 = 改 provider JSON + 发 provider 版本，lite 不动；lite 页面文案、路由、样式归 lite
+- 新增 provider 端点后，记得在 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` 补路由（网关手工配并记录）
+
+## 测试
+
+- 单测：`cd src/lite && npm test`、`cd src/studio && flutter test`、`cd src/provider && go test ./...`
+- 集成：`./tests/provider-lite-e2e.sh`——起 provider、校验 `/content` 与跨域预检、以其为内容源构建 lite、无头浏览器验渲染；改了 provider 端点、lite 取数或 `version` 必跑
+- lite 测试夹具取 provider 仓内载荷（`src/lite/src/test/content.ts`），别另造假数据；断言取 `/content` 实际值，内容变更不用改脚本
+
 ## 版本发布
 
 ### 标签命名

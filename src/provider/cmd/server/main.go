@@ -7,13 +7,14 @@ import (
 	"github.com/quanttide/qtclass-provider/internal/config"
 	"github.com/quanttide/qtclass-provider/internal/content"
 	"github.com/quanttide/qtclass-provider/internal/handler"
+	"github.com/quanttide/qtclass-provider/internal/middleware"
 )
 
 func main() {
 	cfg := config.Load()
 	mux := buildRouter(cfg)
 	log.Printf("qtclass-provider starting on %s (auth=%s)", cfg.Addr, cfg.AuthBase())
-	if err := http.ListenAndServe(cfg.Addr, mux); err != nil {
+	if err := http.ListenAndServe(cfg.Addr, middleware.WithCORS(mux)); err != nil {
 		log.Fatalf("server error: %v", err)
 	}
 }

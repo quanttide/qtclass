@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/quanttide/qtclass-provider/internal/config"
+	"github.com/quanttide/qtclass-provider/internal/middleware"
 )
 
 // startMockUpstream 起一个身份云 mock：/userinfo 透传 Authorization 判定，
@@ -33,7 +34,7 @@ func newTestServer(t *testing.T) *httptest.Server {
 	t.Helper()
 	up := startMockUpstream(t)
 	cfg := &config.Config{Addr: ":0", APIBaseURL: up.URL}
-	mux := buildRouter(cfg)
+	mux := middleware.WithCORS(buildRouter(cfg))
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
 	return srv
@@ -143,6 +144,36 @@ func TestMeProxiesUserinfo(t *testing.T) {
 	body, _ := io.ReadAll(resp.Body)
 	if !strings.Contains(string(body), `"zhangsan"`) {
 		t.Fatalf("me body = %.200s", body)
+	}
+}
+
+func TestCORS(t *testing.T) {
+	srv := newTestServer(t)
+	req, err := http.NewRequest(http.MethodOptions, srv.URL+"/content", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Origin", "https://lite.class.quanttide.com")
+	req.Header.Set("Access-Control-Request-Method", "GET")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("preflight status = %d", resp.StatusCode)
+	}
+	if got := resp.Header.Get("Access-Control-Allow-Origin"); got != "https://lite.class.quanttide.com" {
+		t.Fatalf("allow-origin = %q", got)
+	}
+
+	get, err := http.Get(srv.URL + "/content")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer get.Body.Close() //nolint:errcheck
+	if get.StatusCode != http.StatusOK {
+		t.Fatalf("content status = %d", get.StatusCode)
 	}
 }
 
