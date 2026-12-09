@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- mcp/v0.1.0：WorkBuddy 连接器资产包入仓 `manifests/mcp/`（connector-meta、mcp、token-schema、icon、skills，包内 version 0.1.0）；已提交 WorkBuddy 开放平台审核（`oc_2de4b298071d2543`，审核中），正本自 profile 仓迁入
+- mcp/v0.1.0：WorkBuddy 连接器资产包入仓 `manifests/mcp/`（connector-meta、mcp、token-schema、icon、skills，包内 version 0.1.0）；已提交 WorkBuddy 开放平台审核（审核中，平台侧资产 ID 不入仓），正本自 profile 仓迁入
 
 （0.1.4 为报名存储 OSS 双驱动，另计）
 - provider/v0.1.5：AI写作课示例分工改回——课时 1 古代（皇城根下面摊 × 落难女帝，0.1.3 误放课时 1 的现代示例撤回）、课时 2 改现代（夜市面摊 × 落难女总裁，给两版一句话与新版扩写段）、课时 3 改设定（换那套规则）、课时 4 阅读（盲评，未动）
