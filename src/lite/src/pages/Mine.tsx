@@ -4,10 +4,13 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
+import { useEnrollments } from '../components/enrollmentContext'
+import { cohortById, COHORT_STATUS_LABEL } from '../models/cohort'
 import { ROUTE_PATHS } from '../routes'
 
 function Mine() {
   const { token, info } = useAuth()
+  const { ids: enrolled } = useEnrollments()
   const [loginOpen, setLoginOpen] = useState(false)
 
   const loggedIn = token !== null
@@ -37,6 +40,29 @@ function Mine() {
             ›
           </span>
         </button>
+      )}
+
+      {loggedIn && enrolled.length > 0 && (
+        <div className="mineCard">
+          <p className="mineHint">我报的班</p>
+          <ul className="mineEnrollList">
+            {enrolled.map((id) => {
+              const cohort = cohortById(id)
+              return (
+                <li key={id} className="mineEnrollItem">
+                  <span className="mineEnrollName">
+                    {cohort ? `${cohort.course} · ${cohort.name}` : id}
+                  </span>
+                  {cohort && (
+                    <span className={`cohortBadge ${cohort.status}`}>
+                      {COHORT_STATUS_LABEL[cohort.status]}
+                    </span>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
       )}
 
       <div className="mineCard">

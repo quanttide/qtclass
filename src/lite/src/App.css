@@ -293,6 +293,13 @@
   border-color: var(--accent);
 }
 
+/* 已报名（个人状态，与班级状态并列显示） */
+.cohortBadge.enrolled {
+  background: var(--green);
+  border-color: var(--green);
+  color: #fff;
+}
+
 .courseTop {
   display: flex;
   justify-content: space-between;
@@ -357,6 +364,28 @@
   color: var(--ink-soft);
   font-size: 0.94rem;
   line-height: 1.6;
+}
+
+/* 我的：我报的班（报名状态回流的第三个落点） */
+.mineEnrollList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.mineEnrollItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.94rem;
+}
+
+.mineEnrollName {
+  color: var(--ink);
 }
 
 /* 我的：微信式账号卡（未登录=登录卡，已登录=账号卡） */

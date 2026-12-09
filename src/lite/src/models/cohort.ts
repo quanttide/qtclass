@@ -41,3 +41,8 @@ export const COHORT_STATUS_LABEL: Record<CohortStatus, string> = {
 export function cohortsOf(courseName: string): Cohort[] {
   return allCohorts().filter((item) => item.course === courseName)
 }
+
+// 按 id 找班级（「我报的班」把报名记录的 cohortId 映回可读班名）；找不到返回 undefined，由调用方降级
+export function cohortById(id: string): Cohort | undefined {
+  return allCohorts().find((item) => item.id === id)
+}

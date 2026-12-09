@@ -3,6 +3,7 @@ import AppBar from './components/AppBar'
 import TabBar from './components/TabBar'
 import { AuthProvider } from 'react-quanttide-auth'
 import ContentGate from './components/ContentGate'
+import { EnrollmentProvider } from './components/EnrollmentProvider'
 import Practice from './pages/Practice'
 import Classroom from './pages/Classroom'
 import Mine from './pages/Mine'
@@ -37,15 +38,17 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <ContentGate>
-          <div className="liteApp">
-            <AppBar />
-            <main className="liteMain">
-              <AppRoutes />
-            </main>
-            <TabBar />
-          </div>
-        </ContentGate>
+        <EnrollmentProvider>
+          <ContentGate>
+            <div className="liteApp">
+              <AppBar />
+              <main className="liteMain">
+                <AppRoutes />
+              </main>
+              <TabBar />
+            </div>
+          </ContentGate>
+        </EnrollmentProvider>
       </BrowserRouter>
     </AuthProvider>
   )

@@ -5,7 +5,9 @@ import '@testing-library/jest-dom/vitest'
 import Mine from './Mine'
 import Profile from './Profile'
 import AppBar from '../components/AppBar'
+import { EnrollmentProvider } from '../components/EnrollmentProvider'
 import { AuthProvider } from 'react-quanttide-auth'
+import { installContent } from '../test/content'
 
 // 登录态走 localStorage（quanttide-auth-jwt）+ react-quanttide-auth 的 AuthProvider；账号/注册走 fetch（oauth、userinfo）
 beforeEach(() => {
@@ -164,6 +166,58 @@ describe('我的页（未登录）', () => {
     wrap(<Mine />)
     await waitFor(() => expect(screen.getByText('登录后展示账号信息')).toBeInTheDocument())
     expect(localStorage.getItem('quanttide-auth-jwt')).toBeNull()
+  })
+})
+
+describe('我的页（我报的班）', () => {
+  function wrapEnrolled(ui: React.ReactNode) {
+    return render(
+      <MemoryRouter>
+        <AuthProvider>
+          <EnrollmentProvider>{ui}</EnrollmentProvider>
+        </AuthProvider>
+      </MemoryRouter>,
+    )
+  }
+
+  function stubRoster(enrollments: unknown[]) {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('/userinfo')) {
+          return new Response(
+            JSON.stringify({ sub: 's', username: 'zhangsan', email: '', phone: '', nickname: '张三' }),
+            { status: 200 },
+          )
+        }
+        if (url.includes('/enrollments')) {
+          return new Response(JSON.stringify({ enrollments }), { status: 200 })
+        }
+        throw new Error(`unexpected fetch: ${url}`)
+      }),
+    )
+  }
+
+  it('已登录且报过名：列出班级名与状态', async () => {
+    installContent()
+    localStorage.setItem('quanttide-auth-jwt', 'jwt-1')
+    stubRoster([{ subject: 'zhangsan', username: 'zhangsan', cohortId: 'ai-programming-1', createdAt: '2026-12-08T00:00:00Z' }])
+    wrapEnrolled(<Mine />)
+
+    await waitFor(() => expect(screen.getByText('我报的班')).toBeInTheDocument())
+    expect(screen.getByText('AI编程 · 首期')).toBeInTheDocument()
+    expect(screen.getByText('招生中')).toBeInTheDocument()
+  })
+
+  it('已登录没报过班：不出这个区块', async () => {
+    installContent()
+    localStorage.setItem('quanttide-auth-jwt', 'jwt-1')
+    stubRoster([])
+    wrapEnrolled(<Mine />)
+
+    await waitFor(() => expect(screen.getByText('张三')).toBeInTheDocument())
+    expect(screen.queryByText('我报的班')).toBeNull()
   })
 })
 

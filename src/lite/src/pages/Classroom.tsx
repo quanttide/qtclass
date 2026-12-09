@@ -4,6 +4,7 @@
 import { Link } from 'react-router-dom'
 import { allCourses, type Course } from '../models/course'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
+import { useEnrollments } from '../components/enrollmentContext'
 import { coursePath } from '../routes'
 
 /** 分级：通识先行（大一），职业在后（大四）；未开的领域课程（大三）在 qtcloud-course 的课程清单里 */
@@ -14,7 +15,7 @@ function tracksOf(list: Course[]): string[] {
   return [...new Set(list.filter((course) => course.online).map((course) => course.track))]
 }
 
-function renderCard(course: Course) {
+function renderCard(course: Course, enrolled: string[]) {
   const cohort = cohortsOf(course.name)[0]
 
   return (
@@ -28,6 +29,9 @@ function renderCard(course: Course) {
       {cohort && (
         <div className="cardCohort">
           <div className="cardCohortTop">
+            {enrolled.includes(cohort.id) && (
+              <span className="cohortBadge enrolled">已报名</span>
+            )}
             <span className={`cohortBadge ${cohort.status}`}>
               {COHORT_STATUS_LABEL[cohort.status]}
             </span>
@@ -46,6 +50,8 @@ function renderCard(course: Course) {
 // 课程列表：所有课程都是实践课，不区分理论 / 实践，训练营不在本页
 function Classroom() {
   const courses = allCourses()
+  // 已报名标志与课程详情、我的页同源（EnrollmentProvider），报名后回课堂页就能看到
+  const { ids: enrolled } = useEnrollments()
 
   return (
     <main>
@@ -72,7 +78,7 @@ function Classroom() {
                     className="learnCard"
                     aria-label={`${course.name} 课程主页`}
                   >
-                    {renderCard(course)}
+                    {renderCard(course, enrolled)}
                   </Link>
                 ))}
             </div>
