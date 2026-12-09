@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-09
+
+主仓正式版。各 scope 的当前版本：Studio(v0.2.3)、Lite(v0.5.7)、Provider(v0.2.1)、Site(v0.2.0)、MCP(v0.1.0)。
+
 - studio/v0.2.3：首页摘除「进入学习」学员入口并删 v0.1 学员面屏——其调用的 `/schedules` `/tasks` `/completions` 已在 provider beta.1 下线（线上实测 404），按「学员交互归 lite」定位处置，工作台升为主按钮
 - lite/v0.5.7：报名状态回流——`EnrollmentProvider` 单一落点，课堂首页班级卡「已报名」徽标、「我的」页「我报的班」、课程详情原样，换页不重新拉名单
 - docs：四份 scope 路线图归位——site 篇立 v0.2 核心目标（视觉化代替文字表述）并承接价目源与价格口径；studio 篇补四屏、创作空间定位与 Solution 定框，v0.2.0 范围按 0.2.0–0.2.2 实况标交付（修订回环与回灌两处留缝）；lite 篇现状改 0.5.6、登录收口、补内容与课程两条与部署口径；provider 篇增账号与支付 Phase 0-5，设计全文落 `src/provider/docs/dev-guide/auth-pay.md`；studio 三个模型注释的路线图断链改指仓内 ROADMAP
