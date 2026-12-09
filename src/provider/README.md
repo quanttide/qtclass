@@ -20,6 +20,17 @@ go run ./cmd/server
 | GET | `/me` | 身份转发：携带 Bearer token 转发 qtcloud-auth `/userinfo`，无凭据 401 |
 | GET | `/healthz` | 健康检查 |
 
+## 存储
+
+报名记录是唯一写入面，由 `internal/store` 承载，驱动可换（`Config{Driver, Path}` 对齐 qtdata 惯例）：
+
+| 驱动 | 环境变量 | 说明 |
+|------|----------|------|
+| `file`（默认） | `QTCLASS_STORE_PATH=文件路径` | 本地 JSON 文件；开发与测试用，生产不用（容器 /tmp 随实例回收即失） |
+| `oss` | `QTCLASS_STORE_DRIVER=oss`、`QTCLASS_STORE_PATH=桶名`、`QTCLASS_OSS_ENDPOINT` | 生产：一条报名一个对象 `enrollments/{班}/{sub}`，同人同班同键天然幂等；凭证本地用 `OSS_ACCESS_KEY_ID/SECRET`，FC 上由角色注入 `ALIBABA_CLOUD_*` |
+
+读接口（`All` / `Counts` / `BySubject`）返回 error：存储失联时接口回 500，不把「读不到」伪装成「0 条报名」。
+
 ## 数据出处
 
 仓内数据是缓存不是事实源：带出处、可重建，回灌以云为准。

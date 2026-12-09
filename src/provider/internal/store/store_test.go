@@ -6,7 +6,7 @@ import (
 )
 
 func TestEnrollIsIdempotent(t *testing.T) {
-	st, err := Open(filepath.Join(t.TempDir(), "e.json"))
+	st, err := New(Config{Driver: "file", Path: filepath.Join(t.TempDir(), "e.json")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,14 +29,18 @@ func TestEnrollIsIdempotent(t *testing.T) {
 	if !second.CreatedAt.Equal(first.CreatedAt) {
 		t.Fatalf("重复报名返回了新记录：%v vs %v", second.CreatedAt, first.CreatedAt)
 	}
-	if rows := st.BySubject("sub-1"); len(rows) != 1 {
+	rows, err := st.BySubject("sub-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 {
 		t.Fatalf("记录数 = %d, want 1", len(rows))
 	}
 }
 
 func TestEnrollPersistsAcrossOpen(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "nested", "e.json")
-	st, err := Open(path)
+	st, err := New(Config{Driver: "file", Path: path})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -44,18 +48,21 @@ func TestEnrollPersistsAcrossOpen(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	reopened, err := Open(path)
+	reopened, err := New(Config{Driver: "file", Path: path})
 	if err != nil {
 		t.Fatal(err)
 	}
-	rows := reopened.BySubject("sub-1")
+	rows, err := reopened.BySubject("sub-1")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(rows) != 1 || rows[0].CohortID != "ai-programming-1" {
 		t.Fatalf("重开后记录 = %+v", rows)
 	}
 }
 
 func TestBySubjectSeparatesLearners(t *testing.T) {
-	st, err := Open(filepath.Join(t.TempDir(), "e.json"))
+	st, err := New(Config{Driver: "file", Path: filepath.Join(t.TempDir(), "e.json")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -65,16 +72,24 @@ func TestBySubjectSeparatesLearners(t *testing.T) {
 		}
 	}
 
-	if rows := st.BySubject("sub-1"); len(rows) != 1 {
+	rows, err := st.BySubject("sub-1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 {
 		t.Fatalf("sub-1 记录数 = %d", len(rows))
 	}
-	if rows := st.BySubject("sub-9"); len(rows) != 0 {
+	rows, err = st.BySubject("sub-9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 0 {
 		t.Fatalf("无关用户拿到了记录：%+v", rows)
 	}
 }
 
 func TestOpenRejectsEmptyPath(t *testing.T) {
-	if _, err := Open(""); err == nil {
+	if _, err := New(Config{Driver: "file", Path: ""}); err == nil {
 		t.Fatal("空路径应报错")
 	}
 }

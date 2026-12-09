@@ -19,11 +19,11 @@ type CohortLookup func(id string) (status string, ok bool)
 //   - GET  /enrollments              → 当前登录人的报名列表
 type EnrollmentHandler struct {
 	Auth    *identity.Client
-	Store   *store.Store
+	Store   store.Store
 	Cohorts CohortLookup
 }
 
-func NewEnrollmentHandler(auth *identity.Client, st *store.Store, cohorts CohortLookup) *EnrollmentHandler {
+func NewEnrollmentHandler(auth *identity.Client, st store.Store, cohorts CohortLookup) *EnrollmentHandler {
 	return &EnrollmentHandler{Auth: auth, Store: st, Cohorts: cohorts}
 }
 
@@ -105,13 +105,23 @@ func (h *EnrollmentHandler) AdminList(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	rows := h.Store.All(r.URL.Query().Get("cohortId"))
+	rows, err := h.Store.All(r.URL.Query().Get("cohortId"))
+	if err != nil {
+		// 读不到就说读不到，不把存储失联伪装成「没有报名」
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "enrollment list failed"})
+		return
+	}
 	if rows == nil {
 		rows = []store.Enrollment{}
 	}
+	counts, err := h.Store.Counts()
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "enrollment counts failed"})
+		return
+	}
 	writeJSON(w, http.StatusOK, adminListResponse{
 		Enrollments: rows,
-		Counts:      h.Store.Counts(),
+		Counts:      counts,
 	})
 }
 
@@ -121,7 +131,11 @@ func (h *EnrollmentHandler) List(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	rows := h.Store.BySubject(user.Sub)
+	rows, err := h.Store.BySubject(user.Sub)
+	if err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": "enrollment list failed"})
+		return
+	}
 	if rows == nil {
 		rows = []store.Enrollment{}
 	}

@@ -26,9 +26,9 @@ func main() {
 
 // buildRouter 组装路由。内容数据仓内自持（go:embed 原样下发），
 // 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云。
-// 唯一的写入面是报名记录，落 QTCLASS_STORE_PATH 指定的本地文件。
+// 唯一的写入面是报名记录，驱动由 QTCLASS_STORE_DRIVER 决定（file / oss）。
 func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
-	st, err := store.Open(cfg.StorePath)
+	st, err := store.New(store.Config{Driver: cfg.StoreDriver, Path: cfg.StorePath})
 	if err != nil {
 		return nil, err
 	}

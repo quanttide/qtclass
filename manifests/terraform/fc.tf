@@ -1,8 +1,8 @@
 # ============================================================
 # provider（qtclass 学员端集成层）—— 阿里云 FC 3.0 容器部署
 # 内容数据仓内自持（镜像内 go:embed），身份校验上游只有 qtcloud-auth（QTCLASS_API_BASE_URL 派生）。
-# 唯一写入面是报名记录：落函数实例本地盘（QTCLASS_STORE_PATH），容器回收即失——
-# 正式招生前须换持久介质，见 ROADMAP「自带存储」。
+# 唯一写入面是报名记录：落 OSS 数据桶 qtclass-provider（见 oss.tf），一条报名一个
+# 对象（enrollments/{班}/{sub}）；驱动与桶名由 QTCLASS_STORE_DRIVER / QTCLASS_STORE_PATH 注入。
 # ============================================================
 
 # FC 默认角色：允许 FC 服务挂载弹性网卡访问 VPC（应用级）
@@ -44,7 +44,10 @@ resource "alicloud_fcv3_function" "this" {
 
   environment_variables = {
     QTCLASS_API_BASE_URL = var.api_base_url
-    QTCLASS_STORE_PATH   = "/tmp/qtclass-store/enrollments.json"
+    # 报名记录持久化：oss 驱动 + 数据桶（oss.tf）；凭证由 FC 角色注入（ALIBABA_CLOUD_*）
+    QTCLASS_STORE_DRIVER = "oss"
+    QTCLASS_STORE_PATH   = alicloud_oss_bucket.provider.bucket
+    QTCLASS_OSS_ENDPOINT = "https://oss-${var.region}.aliyuncs.com"
   }
 
   tags = {

@@ -9,17 +9,19 @@ import (
 // Config 是服务端全部配置。
 // 上游依赖只有 qtcloud-auth（身份）；内容数据仓内自持，不依赖课程云 / 学习云。
 type Config struct {
-	Addr       string // 监听地址，默认 ":8080"
-	APIBaseURL string // API 网关基址（QTCLASS_API_BASE_URL），派生唯一上游：身份云 = <base>/qtcloud-auth
-	StorePath  string // 报名记录文件路径（QTCLASS_STORE_PATH）；FC 容器内是 /tmp，容器回收会丢
+	Addr        string // 监听地址，默认 ":8080"
+	APIBaseURL  string // API 网关基址（QTCLASS_API_BASE_URL），派生唯一上游：身份云 = <base>/qtcloud-auth
+	StoreDriver string // 报名记录存储驱动（QTCLASS_STORE_DRIVER）：file（默认）/ oss
+	StorePath   string // 存储位置（QTCLASS_STORE_PATH）：file 为文件路径，oss 为桶名
 }
 
 // Load 从环境变量加载配置，缺失时使用默认值。
 func Load() *Config {
 	return &Config{
-		Addr:       getEnv("LISTEN_ADDR", ":8080"),
-		APIBaseURL: getEnv("QTCLASS_API_BASE_URL", "https://api.quanttide.com"),
-		StorePath:  getEnv("QTCLASS_STORE_PATH", "enrollments.json"),
+		Addr:        getEnv("LISTEN_ADDR", ":8080"),
+		APIBaseURL:  getEnv("QTCLASS_API_BASE_URL", "https://api.quanttide.com"),
+		StoreDriver: getEnv("QTCLASS_STORE_DRIVER", "file"),
+		StorePath:   getEnv("QTCLASS_STORE_PATH", "enrollments.json"),
 	}
 }
 

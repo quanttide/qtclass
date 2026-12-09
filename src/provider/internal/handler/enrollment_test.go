@@ -34,7 +34,7 @@ func newEnrollServerWithBody(t *testing.T, authStatus int, authBody string) (htt
 	up := httptest.NewServer(auth)
 	t.Cleanup(up.Close)
 
-	st, err := store.Open(filepath.Join(t.TempDir(), "enrollments.json"))
+	st, err := store.New(store.Config{Driver: "file", Path: filepath.Join(t.TempDir(), "enrollments.json")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,13 @@ func newEnrollServerWithBody(t *testing.T, authStatus int, authBody string) (htt
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /enroll", h.Enroll)
 	mux.HandleFunc("GET /enrollments", h.List)
-	return mux, func() []store.Enrollment { return st.BySubject("sub-1") }
+	return mux, func() []store.Enrollment {
+		rows, err := st.BySubject("sub-1")
+		if err != nil {
+			t.Fatalf("BySubject: %v", err)
+		}
+		return rows
+	}
 }
 
 func doEnroll(t *testing.T, h http.Handler, cohortID, authorization string) *httptest.ResponseRecorder {
@@ -226,7 +232,7 @@ func newAdminServer(t *testing.T) (http.Handler, func() []store.Enrollment) {
 	up := httptest.NewServer(auth)
 	t.Cleanup(up.Close)
 
-	st, err := store.Open(filepath.Join(t.TempDir(), "enrollments.json"))
+	st, err := store.New(store.Config{Driver: "file", Path: filepath.Join(t.TempDir(), "enrollments.json")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -243,7 +249,13 @@ func newAdminServer(t *testing.T) (http.Handler, func() []store.Enrollment) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /enroll", h.Enroll)
 	mux.HandleFunc("GET /admin/enrollments", h.AdminList)
-	return mux, func() []store.Enrollment { return st.All("") }
+	return mux, func() []store.Enrollment {
+		rows, err := st.All("")
+		if err != nil {
+			t.Fatalf("All: %v", err)
+		}
+		return rows
+	}
 }
 
 func doAdminCall(t *testing.T, h http.Handler, path, authorization string) *httptest.ResponseRecorder {
