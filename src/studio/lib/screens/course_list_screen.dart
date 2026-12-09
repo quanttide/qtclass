@@ -3,7 +3,6 @@ import '../models/course.dart';
 import '../services/course_service.dart';
 import '../widgets/course/course_card.dart';
 import 'course_detail_screen.dart';
-import 'learning_screen.dart';
 import 'workspace_shell.dart';
 
 /// 课程列表页 — 系统默认入口，五门课程的阶梯式导航
@@ -94,24 +93,15 @@ class CourseListScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 24),
+                        // 工作台入口（侧边导航：首页 / 课程 / 学习 / 众包）。
+                        // 学员面归 lite（ROADMAP：学员交互全部在 lite），首页不设学员入口——
+                        // 原「进入学习」指向的屏调的是 provider 已下线的学习端点，线上恒报错
                         FilledButton.icon(
-                          onPressed: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LearningScreen(),
-                            ),
-                          ),
-                          icon: const Icon(Icons.route),
-                          label: const Text('进入学习'),
-                        ),
-                        const SizedBox(height: 12),
-                        // 工作台入口（侧边导航：首页 / 课程 / 学习 / 众包）
-                        OutlinedButton.icon(
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(builder: (_) => const WorkspaceShell()),
                           ),
-                          icon: const Icon(Icons.dashboard_outlined, size: 18),
+                          icon: const Icon(Icons.dashboard_outlined),
                           label: const Text('工作台'),
                         ),
                         const SizedBox(height: 24),
