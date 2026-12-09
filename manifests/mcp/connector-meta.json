@@ -1,0 +1,25 @@
+{
+  "id": "qtclass",
+  "source": "qtclass",
+  "version": "0.1.0",
+  "name_zh": "量潮课堂",
+  "name_en": "QuantTide Class",
+  "name": "量潮课堂",
+  "type": "mcp",
+  "auth_mode": "token",
+  "description": "在量潮课堂看课程与在招班级、报名班级、查自己名下的报名记录。",
+  "description_zh": "在量潮课堂看课程与在招班级、报名班级、查自己名下的报名记录。",
+  "description_en": "Browse QuantTide Class courses and open cohorts, enroll in a cohort, and check your own enrollment records.",
+  "examples_zh": [
+    "量潮课堂现在有哪些课，哪些班在招人",
+    "给我报 AI编程首期班",
+    "我报过哪些班",
+    "我在量潮课堂的账号是谁"
+  ],
+  "examples_en": [
+    "Which courses does QuantTide Class have, and which cohorts are open?",
+    "Enroll me in the first AI Programming cohort",
+    "Which cohorts have I enrolled in?",
+    "Who am I on QuantTide Class?"
+  ]
+}

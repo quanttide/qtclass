@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "qtclass": {
+      "type": "streamableHttp",
+      "url": "https://api.quanttide.com/qtclass/mcp",
+      "headers": {
+        "Authorization": "Bearer ${QTCLASS_TOKEN}"
+      },
+      "timeout": 60000
+    }
+  }
+}
