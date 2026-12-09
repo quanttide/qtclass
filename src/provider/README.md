@@ -69,4 +69,4 @@ ossutil cp -r tests/fixtures/content/ oss://qtclass-provider/ --force   # 改完
 
 ## 路线
 
-路线图见 `ROADMAP.md`。任务书与任务实例分离、状态表即流程定义、自带存储（learner × criterion）是 v0.1 后续施工项；写入端点（意向、完成回写、任务领取）待存储落地后恢复。
+路线图见 `ROADMAP.md`。存储分组（OSS 按云 `course/ learn/ crowd/ auth/`）的意图与口径见 `docs/dev-guide/oss-grouping-2026-12-09.md`。任务书与任务实例分离、状态表即流程定义、自带存储（learner × criterion）是 v0.1 后续施工项；写入端点（意向、完成回写、任务领取）待存储落地后恢复。
