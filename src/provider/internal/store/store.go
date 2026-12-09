@@ -2,7 +2,7 @@
 //
 // 两种驱动（Config{Driver, Path} 对齐 qtdata 惯例）：
 //   - "file": 本地 JSON 文件（开发与测试；生产不用——FC 容器 /tmp 随实例回收即失）
-//   - "oss":  阿里云 OSS 记录级对象 enrollments/{班}/{sub}（生产；数据在容器外）
+//   - "oss":  阿里云 OSS 记录级对象 learn/enrollments/{班}/{sub}（生产；数据在容器外）
 //
 // 记录以身份云 sub 为主键之一，不存账号密码一类的凭据。
 package store

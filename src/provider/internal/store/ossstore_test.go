@@ -13,7 +13,7 @@ func TestObjectKeyRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if key != "enrollments/ai-programming-1/sub-1" {
+	if key != "learn/enrollments/ai-programming-1/sub-1" {
 		t.Fatalf("key = %q", key)
 	}
 	cohortID, subject, ok := parseKey(key)
@@ -36,11 +36,12 @@ func TestObjectKeyRejectsSlash(t *testing.T) {
 
 func TestParseKeySkipsForeignKeys(t *testing.T) {
 	for _, key := range []string{
-		"enrollments/",           // 缺两段
-		"enrollments/cohort",     // 缺 sub
-		"enrollments/cohort/a/b", // 多一层
-		"identity/sub/sub-1",     // 别的前缀
-		"enrollments//sub-1",     // 空班号
+		"learn/enrollments/",           // 缺两段
+		"learn/enrollments/cohort",     // 缺 sub
+		"learn/enrollments/cohort/a/b", // 多一层
+		"identity/sub/sub-1",           // 别的前缀
+		"learn/enrollments//sub-1",     // 空班号
+		"enrollments/cohort/sub-1",     // 分组前的旧平铺键，不再认
 	} {
 		if _, _, ok := parseKey(key); ok {
 			t.Errorf("parseKey(%q) 不该通过", key)

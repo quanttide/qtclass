@@ -11,7 +11,7 @@ import (
 func fixtureDir(t *testing.T) string {
 	t.Helper()
 	dir := filepath.Join("..", "..", "..", "..", "tests", "fixtures", "content")
-	if _, err := os.Stat(filepath.Join(dir, "lessons.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, "course", "lessons.json")); err != nil {
 		t.Fatalf("测试快照缺失 %s: %v", dir, err)
 	}
 	return dir
@@ -50,8 +50,15 @@ func TestDirSourceServesThreeEndpoints(t *testing.T) {
 // 目录直读：改文件立刻生效——这是「内容不进二进制」的可测面。
 func TestDirSourceReadsFresh(t *testing.T) {
 	dir := t.TempDir()
-	for _, name := range []string{"courses.json", "lite-courses.json", "cohorts.json", "examples.json", "lessons.json", "tasks.json"} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(`[{"id":"x"}]`), 0o644); err != nil {
+	for _, key := range []string{
+		"course/courses.json", "course/lite-courses.json", "course/examples.json",
+		"course/lessons.json", "learn/cohorts.json", "crowd/tasks.json",
+	} {
+		path := filepath.Join(dir, filepath.FromSlash(key))
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(`[{"id":"x"}]`), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -60,7 +67,7 @@ func TestDirSourceReadsFresh(t *testing.T) {
 		t.Fatalf("Content: %v", err)
 	}
 	// 改文件后不重启再读，就是新值
-	if err := os.WriteFile(filepath.Join(dir, "lessons.json"), []byte(`[{"id":"y"}]`), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "course", "lessons.json"), []byte(`[{"id":"y"}]`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	body, err := src.Content()
@@ -75,7 +82,10 @@ func TestDirSourceReadsFresh(t *testing.T) {
 // 缺文件整体报错，不给半份载荷。
 func TestDirSourceMissingFileFails(t *testing.T) {
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "courses.json"), []byte(`[]`), 0o644); err != nil {
+	if err := os.MkdirAll(filepath.Join(dir, "course"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "course", "courses.json"), []byte(`[]`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	src := NewDirSource(dir)

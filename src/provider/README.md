@@ -1,6 +1,6 @@
 # qtclass-provider
 
-qtclass 的数据面，应用侧集成层：内容事实源在 OSS（桶 `qtclass-provider` 的 `content/` 前缀），provider 运行时读取后为 Studio / Lite / Site 统一下发。上游依赖只有 qtcloud-auth（身份），不依赖课程云 / 学习云；内容数据不进二进制。
+qtclass 的数据面，应用侧集成层：内容事实源在 OSS（桶 `qtclass-provider`，按云分组 `course/` `learn/` `crowd/`），provider 运行时读取后为 Studio / Lite / Site 统一下发。上游依赖只有 qtcloud-auth（身份），不依赖课程云 / 学习云；内容数据不进二进制。
 
 ## 运行
 
@@ -34,19 +34,29 @@ QTCLASS_CONTENT_DIR=../tests/fixtures/content go run ./cmd/server
 | 驱动 | 环境变量 | 说明 |
 |------|----------|------|
 | `file`（默认） | `QTCLASS_STORE_PATH=文件路径` | 本地 JSON 文件；开发与测试用，生产不用（容器 /tmp 随实例回收即失） |
-| `oss` | `QTCLASS_STORE_DRIVER=oss`、`QTCLASS_STORE_PATH=桶名`、`QTCLASS_OSS_ENDPOINT` | 生产：一条报名一个对象 `enrollments/{班}/{sub}`，同人同班同键天然幂等；凭证本地用 `OSS_ACCESS_KEY_ID/SECRET`，FC 上由角色注入 `ALIBABA_CLOUD_*` |
+| `oss` | `QTCLASS_STORE_DRIVER=oss`、`QTCLASS_STORE_PATH=桶名`、`QTCLASS_OSS_ENDPOINT` | 生产：一条报名一个对象 `learn/enrollments/{班}/{sub}`（报名属学习侧，进 `learn/` 组），同人同班同键天然幂等；凭证本地用 `OSS_ACCESS_KEY_ID/SECRET`，FC 上由角色注入 `ALIBABA_CLOUD_*` |
 
 读接口（`All` / `Counts` / `BySubject`）返回 error：存储失联时接口回 500，不把「读不到」伪装成「0 条报名」。
 
 ## 数据出处
 
-**事实源：OSS `qtclass-provider/content/`**。provider 每次请求读（60 秒缓存，取失败时给上一份好的），读不到回 503、不给半份载荷；改内容 = 传 OSS，不改代码、不发版：
+**事实源：OSS 桶 `qtclass-provider`，按云分组**（对象键 = 本地目录相对路径，两侧同构）：
 
-```bash
-ossutil cp -r tests/fixtures/content/ oss://qtclass-provider/content/ --force   # 改完上传，最多 60 秒生效
+```
+oss://qtclass-provider/
+├── course/   courses.json · lite-courses.json · lessons.json · examples.json   课程与课件
+├── learn/    cohorts.json · enrollments/{班}/{sub}                             班级与报名
+├── crowd/    tasks.json                                                        众包任务
+└── auth/     身份事实源在身份云，本仓无对象
 ```
 
-仓内 `tests/fixtures/content/` 是**测试快照**：不进镜像、不被服务读取，只给 e2e（`QTCLASS_CONTENT_DIR`）与 lite 单测用；内容大改后从 OSS 拉一份刷新即可（六份文件与 OSS 逐字节同名同内容）。
+provider 每次请求读（60 秒缓存，取失败时给上一份好的），读不到回 503、不给半份载荷；改内容 = 传 OSS，不改代码、不发版：
+
+```bash
+ossutil cp -r tests/fixtures/content/ oss://qtclass-provider/ --force   # 改完上传，最多 60 秒生效
+```
+
+仓内 `tests/fixtures/content/` 是**测试快照**（同样按 `course/ learn/ crowd/` 分组）：不进镜像、不被服务读取，只给 e2e（`QTCLASS_CONTENT_DIR`）与 lite 单测用；内容大改后从 OSS 拉一份刷新即可（六份文件与 OSS 同键同内容）。
 
 六份文件与各自契约：
 

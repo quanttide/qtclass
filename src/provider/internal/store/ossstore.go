@@ -1,6 +1,6 @@
 package store
 
-// oss 驱动：一条报名一个对象，键 enrollments/{班}/{sub}。
+// oss 驱动：一条报名一个对象，键 learn/enrollments/{班}/{sub}（报名属学习侧，进 learn/ 组）。
 //
 // 为什么是记录级对象而不是整份列表 JSON：报名高峰是「一人一条、互不相干」，
 // 整份 JSON 每次都要读全量再写全量，两个实例并发写必然丢一条；记录级键
@@ -24,8 +24,8 @@ import (
 	"github.com/aliyun/aliyun-oss-go-sdk/oss"
 )
 
-// enrollPrefix 报名对象的键前缀；列表类读取都从它出发。
-const enrollPrefix = "enrollments/"
+// enrollPrefix 报名对象的键前缀（learn/ 组）；列表类读取都从它出发。
+const enrollPrefix = "learn/enrollments/"
 
 type ossStore struct {
 	bucket *oss.Bucket
@@ -57,7 +57,7 @@ func newOSSStore(bucketName string) (Store, error) {
 	return &ossStore{bucket: bucket}, nil
 }
 
-// objectKey 记录级对象键：enrollments/{班}/{sub}。
+// objectKey 记录级对象键：learn/enrollments/{班}/{sub}。
 // 键里出现 / 会错位成别的层级，所以班号与 sub 都要拦。
 func objectKey(cohortID, subject string) (string, error) {
 	if cohortID == "" || subject == "" {
@@ -113,7 +113,7 @@ func (s *ossStore) Enroll(e Enrollment) (Enrollment, bool, error) {
 func (s *ossStore) All(cohortID string) ([]Enrollment, error) {
 	prefix := enrollPrefix
 	if cohortID != "" {
-		key, err := objectKey(cohortID, "") // 空 sub 得到 "enrollments/{班}/" 前缀
+		key, err := objectKey(cohortID, "") // 空 sub 得到 "learn/enrollments/{班}/" 前缀
 		if err == nil {
 			prefix = key
 		}

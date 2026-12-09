@@ -20,24 +20,37 @@ type Source interface {
 }
 
 // 文件名即键名：OSS 的 content/{名}、本地目录的 {名}，两边逐字节同名。
+// 文件键：OSS 对象键 = 本地目录相对路径，按云分组（course/ learn/ crowd/；
+// auth/ 属身份事实源，本仓无数据可放）。
+// 改分组 = 改这张表 + 迁移 OSS 对象，两侧永远同名同路径。
+var fileKeys = map[string]string{
+	"courses":      "course/courses.json",
+	"lite-courses": "course/lite-courses.json",
+	"lessons":      "course/lessons.json",
+	"examples":     "course/examples.json",
+	"cohorts":      "learn/cohorts.json",
+	"tasks":        "crowd/tasks.json",
+}
+
+// assembleFrom 按键读五份 Lite 数据再装配。
 func assembleFrom(read func(string) ([]byte, error)) ([]byte, error) {
-	liteCourses, err := read("lite-courses.json")
+	liteCourses, err := read(fileKeys["lite-courses"])
 	if err != nil {
 		return nil, err
 	}
-	cohorts, err := read("cohorts.json")
+	cohorts, err := read(fileKeys["cohorts"])
 	if err != nil {
 		return nil, err
 	}
-	examples, err := read("examples.json")
+	examples, err := read(fileKeys["examples"])
 	if err != nil {
 		return nil, err
 	}
-	lessons, err := read("lessons.json")
+	lessons, err := read(fileKeys["lessons"])
 	if err != nil {
 		return nil, err
 	}
-	tasks, err := read("tasks.json")
+	tasks, err := read(fileKeys["tasks"])
 	if err != nil {
 		return nil, err
 	}
@@ -52,27 +65,24 @@ type dirSource struct{ dir string }
 // 只给开发与测试用；生产不设这个环境变量。
 func NewDirSource(dir string) Source { return &dirSource{dir: dir} }
 
-func (s *dirSource) read(name string) ([]byte, error) {
-	b, err := os.ReadFile(filepath.Join(s.dir, name))
+func (s *dirSource) read(key string) ([]byte, error) {
+	b, err := os.ReadFile(filepath.Join(s.dir, filepath.FromSlash(key)))
 	if err != nil {
-		return nil, fmt.Errorf("content: 读 %s: %w", name, err)
+		return nil, fmt.Errorf("content: 读 %s: %w", key, err)
 	}
 	if len(b) == 0 {
-		return nil, fmt.Errorf("content: %s 是空的", name)
+		return nil, fmt.Errorf("content: %s 是空的", key)
 	}
 	return b, nil
 }
 
-func (s *dirSource) Courses() ([]byte, error) { return s.read("courses.json") }
-func (s *dirSource) Cohorts() ([]byte, error)  { return s.read("cohorts.json") }
+func (s *dirSource) Courses() ([]byte, error) { return s.read(fileKeys["courses"]) }
+func (s *dirSource) Cohorts() ([]byte, error)  { return s.read(fileKeys["cohorts"]) }
 func (s *dirSource) Content() ([]byte, error)  { return assembleFrom(s.read) }
 
-// ── OSS（生产事实源：content/ 前缀）──
+// ── OSS（生产事实源，按云分组：course/ learn/ crowd/）──
 
-const (
-	ossPrefix = "content/"
-	ossTTL    = 60 * time.Second // 读缓存：改 OSS 后最多 60 秒生效
-)
+const ossTTL = 60 * time.Second // 读缓存：改 OSS 后最多 60 秒生效
 
 type ossSource struct {
 	bucket *oss.Bucket
@@ -119,17 +129,16 @@ func NewOSSSource(bucketName string) (Source, error) {
 	return &ossSource{bucket: bucket, ttl: ossTTL, files: map[string]ossFile{}}, nil
 }
 
-func (s *ossSource) Courses() ([]byte, error) { return s.get("courses.json") }
-func (s *ossSource) Cohorts() ([]byte, error)  { return s.get("cohorts.json") }
+func (s *ossSource) Courses() ([]byte, error) { return s.get(fileKeys["courses"]) }
+func (s *ossSource) Cohorts() ([]byte, error)  { return s.get(fileKeys["cohorts"]) }
 func (s *ossSource) Content() ([]byte, error)  { return assembleFrom(s.get) }
 
-// get 读单个内容文件：TTL 内走缓存；过期重取，取失败时给上一份好的
-// （宁可旧一点也不白屏），从没读到过才报错。
-func (s *ossSource) get(name string) ([]byte, error) {
+// get 读单个内容文件（key 即对象键，如 course/lessons.json）：TTL 内走缓存；
+// 过期重取，取失败时给上一份好的（宁可旧一点也不白屏），从没读到过才报错。
+func (s *ossSource) get(key string) ([]byte, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
-	key := ossPrefix + name
 	if f, ok := s.files[key]; ok && time.Since(f.fetchedAt) < s.ttl {
 		return f.data, nil
 	}

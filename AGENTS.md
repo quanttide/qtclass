@@ -4,8 +4,8 @@
 
 ## 内容归属
 
-- 课程、班级、示例、课时、任务五类内容的事实源在 OSS 桶 `qtclass-provider` 的 `content/` 前缀，provider 运行时读取（60 秒缓存）并经 `GET /content` 下发（带 `version`）；二进制不带内容数据，`src/lite/` 只留壳，不在 lite 新增课程内容数据文件
-- `tests/fixtures/content/` 是测试快照（e2e 与 lite 单测用，不进镜像、不被服务读取）；改内容 = `ossutil cp` 传 OSS（最多 60 秒生效），不改代码不发版；lite 页面文案、路由、样式归 lite
+- 课程、班级、示例、课时、任务五类内容的事实源在 OSS 桶 `qtclass-provider`，按云分组：`course/`（courses、lite-courses、lessons、examples）、`learn/`（cohorts、enrollments）、`crowd/`（tasks）；`auth/` 组本仓无对象（身份事实源在身份云）。provider 运行时读取（60 秒缓存）并经 `GET /content` 下发（带 `version`）；二进制不带内容数据，`src/lite/` 只留壳，不在 lite 新增课程内容数据文件
+- `tests/fixtures/content/` 是测试快照，同样按 `course/ learn/ crowd/` 分组（e2e 与 lite 单测用，不进镜像、不被服务读取）；改内容 = `ossutil cp -r tests/fixtures/content/ oss://qtclass-provider/ --force`（最多 60 秒生效），不改代码不发版；lite 页面文案、路由、样式归 lite
 - 新增 provider 端点后，记得在 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` 补路由（网关手工配并记录）
 
 ## 测试
