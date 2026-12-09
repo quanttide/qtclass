@@ -12,7 +12,7 @@
 /// **独立实现（业务迭代期）**：toolkit 暂不引入本域模型——studio 这份随业务实际
 /// 自由迭代，**稳定后固定到 `quanttide-tech-toolkit` 的 `dart/course`**，届时以 toolkit 为正本收敛。
 ///
-/// 分层：studio 的 models 层（BLoC 架构）。映射自 roadmap `qtclass/product/studio.md → Assignment`。
+/// 分层：studio 的 models 层（BLoC 架构）。归位与契约见 `ROADMAP.md` 的「对象归位」节。
 class Assignment {
   /// 大作业 uuid。
   final String id;

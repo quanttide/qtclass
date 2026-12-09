@@ -18,7 +18,7 @@
 /// **独立实现（业务迭代期）**：toolkit 暂不引入本域模型——稳定后固定到
 /// `quanttide-tech-toolkit` 的 `dart/course`，届时以 toolkit 为正本收敛。
 ///
-/// 分层：studio 的 models 层（BLoC 架构）。映射自 roadmap `qtclass/product/studio.md → Solution`。
+/// 分层：studio 的 models 层（BLoC 架构）。归位与契约见 `ROADMAP.md` 的「对象归位」节。
 class Solution {
   /// 参考答案 uuid。
   final String id;

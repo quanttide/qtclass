@@ -23,6 +23,19 @@
 - [ ] 任务状态回写：派发 / 提交 / 退回重做 / 通过，落仓内任务模型
 - [ ] 单元并入任务：课程 = 任务序列，任务 = 小需求 + 动作 + 判定 + 反馈
 
+## 账号与支付接入（未开工）
+
+身份统一走 qtcloud-auth（RS256 验签），支付走 qtcloud-pay，形成「身份 → 课程 → 学习 → 付费 → 发券」闭环；身份键 `sub` 同源直连（`auth.sub == learner.user_id == account.customer_id`），不建映射表。设计全文（架构、路由与代理表、概念映射、环境变量、风险与注意点）见 [`docs/dev-guide/auth-pay.md`](docs/dev-guide/auth-pay.md)。
+
+- [ ] Phase 0 准备：网关新增 `/qtcloud-pay` 路由；qtclass 注入 `QTPAY_API_BASE_URL` 与 auth 公钥；pay 起独立实例并打通 DB
+- [ ] Phase 1 账号服务端校验：provider 加 AuthMiddleware（RS256 验签 + `sub` 注入 context），先对非只读接口启用
+- [ ] Phase 2 支付只读接入：PayClient 与钱包查询、流水、券转发路由，客户端钱包页，不影响交易
+- [ ] Phase 3 支付交易接入：`/orders`、`/pay`、按学习扣费、按交付发券，对接微信与支付宝渠道并验证回调入账
+- [ ] Phase 4 客户端支付入口：Site 价目与报名、Lite 任务付费、Studio 运营发券界面
+- [ ] Phase 5 联调与对账：跑 pay 的课堂场景端到端（付费、记额度、扣费、发券），用 `/reconcile/consistency` 与 `/accounts/{id}/statement` 校验
+
+业务口径：付费不是买断课程，是记入账户额度、随学习进度逐次扣除、按交付发券；G、B 端维持询价洽谈，不走在线支付。
+
 ## 云回归（回灌）
 
 - 触发：云模型稳定 + 第二个消费者出现（训练营独立售卖、企业培训接入）
