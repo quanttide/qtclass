@@ -37,6 +37,8 @@ func newTestServer(t *testing.T) *httptest.Server {
 	cfg := &config.Config{
 		Addr:       ":0",
 		APIBaseURL: up.URL,
+		// 内容走测试快照目录（事实源在 OSS，仓里只留快照）
+		ContentDir: filepath.Join("..", "..", "..", "..", "tests", "fixtures", "content"),
 		// 每个用例一份独立存储，互不影响
 		StorePath: filepath.Join(t.TempDir(), "enrollments.json"),
 	}

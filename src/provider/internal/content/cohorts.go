@@ -2,7 +2,7 @@ package content
 
 import (
 	"encoding/json"
-	"sync"
+	"fmt"
 )
 
 // Cohort 班级里可用于守卫的字段：报名只认 id 与招生状态，
@@ -14,30 +14,24 @@ type Cohort struct {
 	Status string `json:"status"`
 }
 
-var (
-	cohortsOnce   sync.Once
-	cohortsParsed []Cohort
-	cohortsErr    error
-)
-
-// Cohorts 解析后的班级表（解析一次后缓存）。
-func Cohorts() ([]Cohort, error) {
-	cohortsOnce.Do(func() {
-		cohortsErr = json.Unmarshal(cohortsJSON, &cohortsParsed)
-	})
-	return cohortsParsed, cohortsErr
-}
-
-// CohortStatus 按 id 取招生状态；没有该班级时 ok=false。
-func CohortStatus(id string) (string, bool) {
-	rows, err := Cohorts()
-	if err != nil {
-		return "", false
-	}
-	for _, row := range rows {
-		if row.ID == id {
-			return row.Status, true
+// NewCohortLookup 从内容源取班级状态，给报名守卫用。
+// 每次读 cohorts 载荷再解析（几 KB）：班级表改了立即生效，不缓存旧表。
+// 内容读失败时报错而不是回「班不存在」——内容失联和班不存在是两回事。
+func NewCohortLookup(src Source) func(id string) (status string, ok bool, err error) {
+	return func(id string) (string, bool, error) {
+		raw, err := src.Cohorts()
+		if err != nil {
+			return "", false, err
 		}
+		var rows []Cohort
+		if err := json.Unmarshal(raw, &rows); err != nil {
+			return "", false, fmt.Errorf("content: 解析班级表: %w", err)
+		}
+		for _, row := range rows {
+			if row.ID == id {
+				return row.Status, true, nil
+			}
+		}
+		return "", false, nil
 	}
-	return "", false
 }

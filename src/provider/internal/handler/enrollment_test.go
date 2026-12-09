@@ -2,6 +2,7 @@ package handler
 
 import (
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
@@ -42,9 +43,9 @@ func newEnrollServerWithBody(t *testing.T, authStatus int, authBody string) (htt
 	h := NewEnrollmentHandler(
 		identity.New(up.URL),
 		st,
-		func(id string) (string, bool) {
+		func(id string) (string, bool, error) {
 			s, ok := statuses[id]
-			return s, ok
+			return s, ok, nil
 		},
 	)
 
@@ -239,11 +240,11 @@ func newAdminServer(t *testing.T) (http.Handler, func() []store.Enrollment) {
 	h := NewEnrollmentHandler(
 		identity.New(up.URL),
 		st,
-		func(id string) (string, bool) {
+		func(id string) (string, bool, error) {
 			if id == "ai-programming-1" || id == "ai-creative-1" {
-				return "recruiting", true
+				return "recruiting", true, nil
 			}
-			return "", false
+			return "", false, nil
 		},
 	)
 	mux := http.NewServeMux()
@@ -437,5 +438,34 @@ func TestMeSuccess(t *testing.T) {
 	}
 	if user.Sub != "sub-9" || user.Role != "admin" || !isAdmin(user) {
 		t.Fatalf("user = %+v", user)
+	}
+}
+
+// 内容读失败时报名回 503：内容失联 ≠ 班不存在，不能拿 404 糊弄。
+func TestEnrollContentUnavailable(t *testing.T) {
+	auth := http.NewServeMux()
+	auth.HandleFunc("GET /userinfo", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`{"sub":"sub-1","username":"zhangsan","nickname":"张三"}`))
+	})
+	up := httptest.NewServer(auth)
+	t.Cleanup(up.Close)
+
+	st, err := store.New(store.Config{Driver: "file", Path: filepath.Join(t.TempDir(), "enrollments.json")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := NewEnrollmentHandler(identity.New(up.URL), st, func(string) (string, bool, error) {
+		return "", false, errors.New("content: 读 oss 失败")
+	})
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /enroll", h.Enroll)
+
+	req := httptest.NewRequest(http.MethodPost, "/enroll", strings.NewReader(`{"cohortId":"ai-programming-1"}`))
+	req.Header.Set("Authorization", "Bearer jwt-1")
+	req.Header.Set("Content-Type", "application/json")
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, req)
+	if rec.Code != http.StatusServiceUnavailable {
+		t.Fatalf("status = %d, want 503；body=%s", rec.Code, rec.Body.String())
 	}
 }

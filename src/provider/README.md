@@ -1,14 +1,21 @@
 # qtclass-provider
 
-qtclass 的数据面，应用侧集成层：内容数据仓内自持，为 Studio / Lite / Site 提供统一数据通道。上游依赖只有 qtcloud-auth（身份），不依赖课程云 / 学习云。
+qtclass 的数据面，应用侧集成层：内容事实源在 OSS（桶 `qtclass-provider` 的 `content/` 前缀），provider 运行时读取后为 Studio / Lite / Site 统一下发。上游依赖只有 qtcloud-auth（身份），不依赖课程云 / 学习云；内容数据不进二进制。
 
 ## 运行
 
 ```bash
+# 生产形态：内容从 OSS 读（桶名注入，凭证本地 OSS_ACCESS_KEY_ID/SECRET、FC 角色注入）
 LISTEN_ADDR=:8080 \
 QTCLASS_API_BASE_URL=https://api.quanttide.com \
+QTCLASS_CONTENT_BUCKET=qtclass-provider \
 go run ./cmd/server
+
+# 开发 / e2e：本地目录直读，改文件立即生效（不重启不重建）
+QTCLASS_CONTENT_DIR=../tests/fixtures/content go run ./cmd/server
 ```
+
+两个内容源都没配则启动失败——内容读不到时线上只会白屏，不如起不来早暴露。
 
 ## 接口
 
@@ -33,16 +40,22 @@ go run ./cmd/server
 
 ## 数据出处
 
-仓内数据是缓存不是事实源：带出处、可重建，回灌以云为准。
+**事实源：OSS `qtclass-provider/content/`**。provider 每次请求读（60 秒缓存，取失败时给上一份好的），读不到回 503、不给半份载荷；改内容 = 传 OSS，不改代码、不发版：
 
-- `internal/content/data/courses.json`：复制自 `src/studio/assets/course_list.json`（Studio 课程目录契约，播放器本地兜底同款）
-- `internal/content/data/lite-courses.json`：Lite 课程清单（五门在开课程，`name/slug/track/level/audience/summary/modules/online`）——与 `courses.json` 是**两套契约**：前者供 Studio 目录，后者供 Lite 页面
-- `internal/content/data/cohorts.json`：班级四条（AI编程／AI创意／AI办公／生产实习），带招生状态、限额、报名窗口与入口
-- `internal/content/data/examples.json`：课程主页示例（官方版，学员作品待署名口径）
-- `internal/content/data/lessons.json`：26 个课时（含 Phase 分组与五类内容块）
-- `internal/content/data/tasks.json`：实践页任务（试用／提案／贡献／反馈四类，带结构化详情）
+```bash
+ossutil cp -r tests/fixtures/content/ oss://qtclass-provider/content/ --force   # 改完上传，最多 60 秒生效
+```
 
-导出方式（TS 载荷 → JSON，一次性，不入仓）：`node --experimental-strip-types` 导入 `src/lite` 的各载荷模块后写 JSON；Lite 侧自 v0.5.3 起不再持有这些文件。
+仓内 `tests/fixtures/content/` 是**测试快照**：不进镜像、不被服务读取，只给 e2e（`QTCLASS_CONTENT_DIR`）与 lite 单测用；内容大改后从 OSS 拉一份刷新即可（六份文件与 OSS 逐字节同名同内容）。
+
+六份文件与各自契约：
+
+- `courses.json`：复制自 `src/studio/assets/course_list.json`（Studio 课程目录契约，播放器本地兜底同款）
+- `lite-courses.json`：Lite 课程清单（五门在开课程，`name/slug/track/level/audience/summary/modules/online`）——与 `courses.json` 是**两套契约**：前者供 Studio 目录，后者供 Lite 页面
+- `cohorts.json`：班级四条（AI编程／AI创意／AI办公／生产实习），带招生状态、限额、报名窗口与入口
+- `examples.json`：课程主页示例（官方版，学员作品待署名口径）
+- `lessons.json`：26 个课时（含 Phase 分组与五类内容块）
+- `tasks.json`：实践页任务（试用／提案／贡献／反馈四类，带结构化详情）
 
 ## 路线
 

@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- provider/v0.2.0：**内容数据移出二进制**——删 `go:embed`，六份 JSON 从 `internal/content/data/` 移到 `tests/fixtures/content/`（测试快照，不进镜像）；事实源改 OSS 桶 `qtclass-provider` 的 `content/` 前缀，provider 运行时读取（60 秒缓存、取失败回退上一份、读不到 503 不给半份），本地与 e2e 用 `QTCLASS_CONTENT_DIR` 目录直读；报名守卫的班级表也改从内容源读，内容失联回 503 而不是「班不存在」404。**改内容 = `ossutil cp` 传 OSS，不改代码不发版**；破坏面：需注入 `QTCLASS_CONTENT_BUCKET`（terraform 已加），未配内容源则启动失败
 - mcp/v0.1.0：WorkBuddy 连接器资产包入仓 `manifests/mcp/`（connector-meta、mcp、token-schema、icon、skills，包内 version 0.1.0）；已提交 WorkBuddy 开放平台审核（审核中，平台侧资产 ID 不入仓），正本自 profile 仓迁入
 
 （0.1.4 为报名存储 OSS 双驱动，另计）

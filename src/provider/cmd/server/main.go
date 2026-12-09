@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 
@@ -24,8 +25,9 @@ func main() {
 	}
 }
 
-// buildRouter 组装路由。内容数据仓内自持（go:embed 原样下发），
-// 身份校验转发 qtcloud-auth；不依赖课程云 / 学习云。
+// buildRouter 组装路由。内容事实源在 OSS（QTCLASS_CONTENT_BUCKET 的 content/ 前缀），
+// 本地与 e2e 用 QTCLASS_CONTENT_DIR 目录直读；身份校验转发 qtcloud-auth；
+// 不依赖课程云 / 学习云，也不把内容数据编进二进制。
 // 唯一的写入面是报名记录，驱动由 QTCLASS_STORE_DRIVER 决定（file / oss）。
 func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
 	st, err := store.New(store.Config{Driver: cfg.StoreDriver, Path: cfg.StorePath})
@@ -33,14 +35,18 @@ func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
 		return nil, err
 	}
 
-	contentHandler := handler.NewContentHandler(content.CoursesJSON(), content.CohortsJSON(), content.ContentJSON())
+	src, err := contentSource(cfg)
+	if err != nil {
+		return nil, err
+	}
+	contentHandler := handler.NewContentHandler(src)
 	auth := identity.New(cfg.AuthBase())
 	meHandler := handler.NewMeHandler(auth)
-	enrollHandler := handler.NewEnrollmentHandler(auth, st, content.CohortStatus)
+	enrollHandler := handler.NewEnrollmentHandler(auth, st, content.NewCohortLookup(src))
 
 	mux := http.NewServeMux()
 
-	// 内容（仓内自持，与 studio / lite 同源）
+	// 内容（事实源 OSS content/；本地目录只给开发与测试）
 	mux.HandleFunc("GET /courses", contentHandler.List)
 	mux.HandleFunc("GET /cohorts", contentHandler.Cohorts)
 	mux.HandleFunc("GET /content", contentHandler.Content)
@@ -61,4 +67,17 @@ func buildRouter(cfg *config.Config) (*http.ServeMux, error) {
 	})
 
 	return mux, nil
+}
+
+// contentSource 选内容读取面：QTCLASS_CONTENT_DIR 优先（本地直读），
+// 否则走 OSS 桶（QTCLASS_CONTENT_BUCKET）。两个都没配就启动失败——
+// 内容读不到时线上只会白屏，不如起不来早暴露。
+func contentSource(cfg *config.Config) (content.Source, error) {
+	if cfg.ContentDir != "" {
+		return content.NewDirSource(cfg.ContentDir), nil
+	}
+	if cfg.ContentBucket == "" {
+		return nil, fmt.Errorf("内容源未配置：设 QTCLASS_CONTENT_DIR（本地目录）或 QTCLASS_CONTENT_BUCKET（OSS 桶）")
+	}
+	return content.NewOSSSource(cfg.ContentBucket)
 }

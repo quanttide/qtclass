@@ -8,9 +8,10 @@ import (
 	"github.com/quanttide/quanttide-auth-toolkit/packages/go/pkg/identity"
 )
 
-// CohortLookup 按班级 id 取招生状态：报名守卫只认仓内班级表的既有记录，
-// 不认客户端传来的课程名 / 状态。
-type CohortLookup func(id string) (status string, ok bool)
+// CohortLookup 按班级 id 取招生状态：报名守卫只认班级表的既有记录，
+// 不认客户端传来的课程名 / 状态。内容读失败时回 err（回 503），
+// 不把内容失联伪装成「班不存在」。
+type CohortLookup func(id string) (status string, ok bool, err error)
 
 // EnrollmentHandler 班级报名：身份以 qtcloud-auth 为准，记录落仓内存储。
 //
@@ -64,7 +65,11 @@ func (h *EnrollmentHandler) Enroll(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	status, ok := h.Cohorts(req.CohortID)
+	status, ok, err := h.Cohorts(req.CohortID)
+	if err != nil {
+		writeJSON(w, http.StatusServiceUnavailable, map[string]string{"error": "content unavailable"})
+		return
+	}
 	if !ok {
 		writeJSON(w, http.StatusNotFound, map[string]string{"error": "cohort not found"})
 		return

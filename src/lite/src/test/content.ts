@@ -1,10 +1,11 @@
-// 测试夹具：内容一律来自 provider 仓内载荷（GET /content 的同一份数据）。
-// 这样测试走的是真实链路——provider 数据 → lite 渲染；内容变更时断言随 provider 一起更新。
-import courses from '../../../provider/internal/content/data/lite-courses.json'
-import cohorts from '../../../provider/internal/content/data/cohorts.json'
-import examples from '../../../provider/internal/content/data/examples.json'
-import lessons from '../../../provider/internal/content/data/lessons.json'
-import tasks from '../../../provider/internal/content/data/tasks.json'
+// 测试夹具：内容来自仓内测试快照 tests/fixtures/content/（事实源在 OSS 的 content/ 前缀，
+// 快照不进镜像、不被服务读取）。测试走真实载荷 → lite 渲染；内容大改后用
+// ossutil 从 OSS 拉一份刷新快照即可。
+import courses from '../../../../tests/fixtures/content/lite-courses.json'
+import cohorts from '../../../../tests/fixtures/content/cohorts.json'
+import examples from '../../../../tests/fixtures/content/examples.json'
+import lessons from '../../../../tests/fixtures/content/lessons.json'
+import tasks from '../../../../tests/fixtures/content/tasks.json'
 import { setContentForTest } from '../services/content'
 import type { Content } from '../services/content'
 import type { Course } from '../models/course'

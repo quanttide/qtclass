@@ -1,60 +1,50 @@
-// Package content 承载仓内自持的内容数据。
-// 数据文件进仓（与 site / lite 同源），本包经 go:embed 原样下发；
-// 仓内是缓存不是事实源：带出处、可重建，回灌以云为准。
+// Package content 是内容数据的读取与装配层。
+//
+// 事实源在 OSS（桶 qtclass-provider 的 content/ 前缀），provider 运行时读取；
+// 开发与测试用 QTCLASS_CONTENT_DIR 指本地目录直读。二进制里不带任何内容数据——
+// 改内容 = 传 OSS，不改代码、不发版。
+// 仓内 tests/fixtures/content/ 只是测试快照：不进镜像、不被服务读取。
 package content
 
 import (
-	_ "embed"
+	"fmt"
 	"strconv"
 )
-
-// 内容数据文件。文件名按契约归属区分：
-// courses.json 是 Studio 课程目录契约；lite-* 是 Lite 页面载荷契约。
-//
-//go:embed data/courses.json
-var coursesJSON []byte
-
-//go:embed data/lite-courses.json
-var liteCoursesJSON []byte
-
-//go:embed data/cohorts.json
-var cohortsJSON []byte
-
-//go:embed data/examples.json
-var examplesJSON []byte
-
-//go:embed data/lessons.json
-var lessonsJSON []byte
-
-//go:embed data/tasks.json
-var tasksJSON []byte
 
 // ContentVersion 内容载荷契约版本。
 // Lite 按它判断自己能否渲染：版本不认识时页面给提示，不猜字段。
 const ContentVersion = 1
 
-// CoursesJSON 课程目录（Studio 课程目录契约，与 src/studio/assets/course_list.json 同源）。
-func CoursesJSON() []byte { return coursesJSON }
-
-// CohortsJSON 班级载荷（与 src/lite/data/cohorts.ts 同源，四个班）。
-func CohortsJSON() []byte { return cohortsJSON }
-
-// ContentJSON Lite 内容载荷：课程、班级、示例、课时、任务一次下发。
-// 五份数据各自成文件便于逐条改，装配在这里做，避免重复存储。
-func ContentJSON() []byte {
-	body := make([]byte, 0, len(liteCoursesJSON)+len(cohortsJSON)+len(examplesJSON)+len(lessonsJSON)+len(tasksJSON)+96)
+// Assemble 把五份 Lite 数据装成一次下发的载荷（{"version":1,"courses":…}）。
+// 五份数据各自成文件便于逐条改，装配只做拼接、零转写零漂移。
+// 任何一份缺失或为空都整体报错——宁可 503 也不给半份载荷。
+func Assemble(liteCourses, cohorts, examples, lessons, tasks []byte) ([]byte, error) {
+	parts := map[string][]byte{
+		"lite-courses.json": liteCourses,
+		"cohorts.json":      cohorts,
+		"examples.json":     examples,
+		"lessons.json":      lessons,
+		"tasks.json":        tasks,
+	}
+	for name, b := range parts {
+		if len(b) == 0 {
+			return nil, fmt.Errorf("content: %s 缺失或为空", name)
+		}
+	}
+	size := len(liteCourses) + len(cohorts) + len(examples) + len(lessons) + len(tasks) + 96
+	body := make([]byte, 0, size)
 	body = append(body, `{"version":`...)
 	body = append(body, strconv.Itoa(ContentVersion)...)
 	body = append(body, `,"courses":`...)
-	body = append(body, liteCoursesJSON...)
+	body = append(body, liteCourses...)
 	body = append(body, `,"cohorts":`...)
-	body = append(body, cohortsJSON...)
+	body = append(body, cohorts...)
 	body = append(body, `,"examples":`...)
-	body = append(body, examplesJSON...)
+	body = append(body, examples...)
 	body = append(body, `,"lessons":`...)
-	body = append(body, lessonsJSON...)
+	body = append(body, lessons...)
 	body = append(body, `,"tasks":`...)
-	body = append(body, tasksJSON...)
+	body = append(body, tasks...)
 	body = append(body, '}')
-	return body
+	return body, nil
 }
