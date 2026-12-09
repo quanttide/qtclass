@@ -6,6 +6,12 @@
 
 现状：Flutter，**v0.2.2 已发布**（`studio.class.quanttide.com`）——v0.2.0 范围已全部交付（管理三模型、班级状态动作、管理四页签、只读页「课堂与实践」、创作空间、脚手架库与修订骨架），四屏按用户旅程定形（首页 / 课程 / 学习 / 众包）。三件模型已独立实现于 `lib/models/`（toolkit 暂不引入，迭代稳定后固定回 `quanttide-tech-toolkit` 的 `dart/course`）。
 
+## 优先（2026-12-09，12-08 林莉婷实测）
+
+- [ ] **首页「进入学习」点击显示出错**：首页 FilledButton 跳 `LearningScreen`（`course_list_screen.dart`）的打开路径报错，张果归因 Flutter 缓存；修时顺带补该页加载态，验收 = 打开无报错
+
+> 「不够丝滑」（同条反馈）：根因是 Flutter 部分框架依赖国外 CDN、缓存慢——**已解决过的问题**，留档防再排查，不立项。
+
 ## 核心判断：v0.1 的互动编排引擎是本体
 
 studio 的资产不是页面，是**互动引擎**——节点带交互与选择的编排模型（`segment / interaction / choice_option` 那套结构）。任务系统的节点上**暂时装的是文档**（任务书、题面），不是视频——视频只是载荷之一，换载荷不动模型。三件孪生同形（`id`(uuid) / `title` / `content`）：判断标准与注解都写进 content，不设挂件。
