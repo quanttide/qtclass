@@ -28,3 +28,9 @@
 - 根 `CHANGELOG.md` 只记仓库级大变更，一行一条，不列细节
 - 子包版本见各自 `CHANGELOG.md`（如 `src/studio/CHANGELOG.md`）
 - v0.x 阶段根 CHANGELOG 从简，v1.0.0+ 后再充实
+
+### GitHub Release
+
+- **每个 tag 必须有对应的 GitHub Release**，标题即 tag 名，正文取该版本 CHANGELOG 段
+- 预发布（alpha / beta / rc）勾 Pre-release，正式版不勾
+- tag 与 Release 同一轮推送完成；只有 tag 没有 Release 视为发布未做完
