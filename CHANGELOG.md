@@ -16,10 +16,8 @@
 - provider/v0.2.0：**内容数据移出二进制**——删 `go:embed`，六份 JSON 从 `internal/content/data/` 移到 `tests/fixtures/content/`（测试快照，不进镜像）；事实源改 OSS 桶 `qtclass-provider` 的 `content/` 前缀，provider 运行时读取（60 秒缓存、取失败回退上一份、读不到 503 不给半份），本地与 e2e 用 `QTCLASS_CONTENT_DIR` 目录直读；报名守卫的班级表也改从内容源读，内容失联回 503 而不是「班不存在」404。**改内容 = `ossutil cp` 传 OSS，不改代码不发版**；破坏面：需注入 `QTCLASS_CONTENT_BUCKET`（terraform 已加），未配内容源则启动失败
 - mcp/v0.1.0：WorkBuddy 连接器资产包入仓 `manifests/mcp/`（connector-meta、mcp、token-schema、icon、skills，包内 version 0.1.0）；已提交 WorkBuddy 开放平台审核（审核中，平台侧资产 ID 不入仓），正本自 profile 仓迁入
 
-（0.1.4 为报名存储 OSS 双驱动，另计）
 - provider/v0.1.5：AI写作课示例分工改回——课时 1 古代（皇城根下面摊 × 落难女帝，0.1.3 误放课时 1 的现代示例撤回）、课时 2 改现代（夜市面摊 × 落难女总裁，给两版一句话与新版扩写段）、课时 3 改设定（换那套规则）、课时 4 阅读（盲评，未动）
-- provider/v0.1.3：报名记录持久化到 OSS——store 改 `Config{Driver, Path}` 双驱动（`file`/`oss`，对齐 qtdata 惯例），生产 `QTCLASS_STORE_DRIVER=oss` 落数据桶 `qtclass-provider`（一条报名一个对象 `enrollments/{班}/{sub}`，同人同班同键天然幂等；桶私有 + 阻止公共访问 + 版本控制 + SSE-OSS，FC 角色最小读写权限）；读接口存储失联回 500 而非空列表。现网 /tmp 无存量（切换前经 `/admin/enrollments` 导出核对 0 条），无迁移
-
+- provider/v0.1.4：报名记录持久化到 OSS——store 改 `Config{Driver, Path}` 双驱动（`file`/`oss`，对齐 qtdata 惯例），生产 `QTCLASS_STORE_DRIVER=oss` 落数据桶 `qtclass-provider`（一条报名一个对象 `enrollments/{班}/{sub}`，同人同班同键天然幂等；桶私有 + 阻止公共访问 + 版本控制 + SSE-OSS，FC 角色最小读写权限）；读接口存储失联回 500 而非空列表。现网 /tmp 无存量（切换前经 `/admin/enrollments` 导出核对 0 条），无迁移
 - provider/v0.1.3：AI写作课同步课程云 `fced3b7`——示例改「现代夜市摆摊 × 落难女总裁」（示范的一句话与那一段整段取自课程云），课时 1 改照示例走、自己自由组合挪到课时 3，课时 2 点明共用示例；lite 是壳，只发 provider 即生效
 - studio/v0.2.2：学习 → 班级加报名信息（各班报名人数 + 名单弹窗，数据来自 provider `/admin/enrollments`，非管理员提示登录）
 - provider/v0.1.2：`GET /admin/enrollments` 后台报名视图（全量明细 + 各班计数，管理员判定以身份云 role=admin 为准）

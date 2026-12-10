@@ -1,5 +1,5 @@
 # qtclass provider：多阶段构建。
-# 内容数据经 go:embed 进仓；运行时从环境变量读取 API 网关基址（QTCLASS_API_BASE_URL，
+# 镜像不带内容数据（事实源在 OSS，运行时读取）；运行时从环境变量读取 API 网关基址（QTCLASS_API_BASE_URL，
 # 由 FC 环境变量注入，见 manifests/terraform/fc.tf；派生唯一上游 /qtcloud-auth）。
 # 外部依赖只有自有 toolkit（quanttide-auth-toolkit/packages/go）。
 

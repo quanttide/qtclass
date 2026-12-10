@@ -12,7 +12,7 @@ qtclass 接入 WorkBuddy 的连接器资产包，按开放平台 MCP + `token` �
 
 ## 工具与后端
 
-provider 已重写为仓内自持内容服务（v0.1.0-beta.1 起，上游只有 qtcloud-auth；播放器、排期、任务、完成记录端点整体下线），工具按其现行路由写：
+provider 已重写为自持内容服务（v0.1.0-beta.1 起上游只有 qtcloud-auth；v0.2.0 起内容事实源在 OSS 桶，不进二进制；播放器、排期、任务、完成记录端点整体下线），工具按其现行路由写：
 
 | 工具 | 路由 | 说明 |
 |:--|:--|:--|
@@ -43,7 +43,7 @@ provider 已重写为仓内自持内容服务（v0.1.0-beta.1 起，上游只有
 
 - **MCP Server**：provider 是普通 HTTP JSON 接口，不是 MCP。需要一个协议适配层把上表五条路由映射成 MCP 工具、原样转发 `Authorization`（校验已在 provider 侧，MCP Server 不重复做、不缓存），部署到 HTTPS 主机；
 - **主机地址**：`mcp.json` 的 `url` 已按网关预定填 `https://api.quanttide.com/qtclass/mcp`（占位符过不了平台的 URL 合法性校验），该端点当前 404——MCP Server 部署上线前，审核与端侧连不上；
-- **网关路由**：`api.quanttide.com` 的 `/qtclass/*` 逐条定义在 `scripts/api-gateway/deploy.sh`，provider 加 `/mcp` 后要在该脚本补一行并重跑，`/qtclass/mcp` 才可达；现网 provider 已发至 `provider/v0.1.5`（身份校验 toolkit 化已在线上），错误码口径以线上为准；
+- **网关路由**：`api.quanttide.com` 的 `/qtclass/*` 逐条定义在 `scripts/api-gateway/deploy.sh`，provider 加 `/mcp` 后要在该脚本补一行并重跑，`/qtclass/mcp` 才可达；现网 provider 已发至 `provider/v0.2.1`（身份校验 toolkit 化已在线上），错误码口径以线上为准；
 - **图标**：现为占位图，换成正式标识；
 - **版本字段**：`version` 与 `minWorkbuddyVersion` 未填，定稿时补。
 

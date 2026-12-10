@@ -1,5 +1,59 @@
 # CHANGELOG
 
+## [0.2.1] - 2026-12-09
+
+### Changed
+
+- **OSS 桶内按云分组**：`content/` 平铺重排为 `course/`（courses、lite-courses、lessons、examples）、`learn/`（cohorts + 报名 `learn/enrollments/{班}/{sub}`）、`crowd/`（tasks），`auth/` 组本仓无对象（身份事实源在身份云）
+- 对象键 = 本地目录相对路径，仓内测试快照同构分组
+- API 契约与载荷不变，属内部结构变更
+
+## [0.2.0] - 2026-12-09
+
+### Changed
+
+- **内容数据移出二进制**：删 `go:embed`，六份 JSON 从 `internal/content/data/` 移到 `tests/fixtures/content/`（测试快照，不进镜像、不被服务读取）
+- 事实源改 OSS 桶 `qtclass-provider` 的 `content/` 前缀，运行时读取——60 秒缓存、取失败回退上一份、从没读到过才报错；任何一份缺失或为空整体 503，不给半份载荷
+- 本地与 e2e 用 `QTCLASS_CONTENT_DIR` 目录直读，改文件立刻生效
+- 报名守卫的班级表改从内容源读，内容失联回 503 而不是「班不存在」404
+
+### Breaking
+
+- 需注入 `QTCLASS_CONTENT_BUCKET`（terraform 已加）；内容源与 `QTCLASS_CONTENT_DIR` 都没配则启动失败
+
+## [0.1.5] - 2026-12-09
+
+### Fixed
+
+- AI写作课示例分工改回：课时 1 古代（皇城根下面摊 × 落难女帝，撤回 0.1.3 误放课时 1 的现代示例）、课时 2 改现代（夜市面摊 × 落难女总裁，给两版一句话与新版扩写段）、课时 3 改设定（换那套规则）、课时 4 阅读（盲评，未动）
+
+## [0.1.4] - 2026-12-09
+
+### Changed
+
+- **报名记录持久化到 OSS**：store 改 `Config{Driver, Path}` 双驱动（`file`/`oss`），生产 `QTCLASS_STORE_DRIVER=oss` 落数据桶 `qtclass-provider`
+- 一条报名一个对象 `enrollments/{班}/{sub}`，同人同班同键天然幂等，无整份 JSON 读改写；列表只拿键
+- 桶私有 + 阻止公共访问 + 版本控制 + SSE-OSS，FC 角色限本桶最小读写权限；凭证本地走 `OSS_ACCESS_KEY_*`、FC 角色注入 `ALIBABA_CLOUD_*`，无凭证启动即失败
+- 读接口存储失联回 500 而非空列表。现网 /tmp 无存量（切换前经 `/admin/enrollments` 导出核对 0 条），无迁移
+
+## [0.1.3] - 2026-12-09
+
+### Changed
+
+- AI写作课同步课程云 `fced3b7`：示例改「现代夜市摆摊 × 落难女总裁」（示范的一句话与那一段整段取自课程云），课时 1 改照示例走、自由组合挪到课时 3，课时 2 点明共用示例
+
+## [0.1.2] - 2026-12-08
+
+### Added
+
+- **`GET /admin/enrollments` 后台报名视图**：全量明细 + 各班计数，管理员判定以身份云 `role=admin` 为准，普通登录账号 403
+
+## [0.1.1] - 2026-12-08
+
+### Added
+
+- **班级报名 `POST /enroll` + 报名列表 `GET /enrollments`**：身份转 qtcloud-auth，记录落仓内单文件存储
+
 ## [0.1.0-beta.2] - 2026-12-08
 
 ### Added
@@ -22,8 +76,6 @@
 - 学习云代理与完成回写（`/schedules|tasks|completions|learners`、`POST /progress`、`POST /proposals`）：本来就上游已断
 - course-toolkit 领域模型依赖：构建不再拉外部 Go module
 
-# CHANGELOG
-
 ## [0.1.0-alpha.5] - 2026-08-27
 
 ### Changed
@@ -31,27 +83,27 @@
 - 内容实体复用 course-toolkit（packages/go alpha.3）：type alias 替代 upstream 重复定义；课程域 URL 改引 Route* 常量与路径构造函数
 - Dockerfile 构建首次引入外部 Go module（toolkit 公开仓库拉取）
 
-## [0.1.0-alpha.4] - 2026-08-28
+## [0.1.0-alpha.4] - 2026-08-27
 
 ### Fixed
 
 - 部署管线：qtclass-studio 桶为历史手动创建、不在 terraform 状态——追加 import 块纳管，消除 apply 时「桶名已被占用」冲突
 
-## [0.1.0-alpha.3] - 2026-08-28
+## [0.1.0-alpha.3] - 2026-08-27
 
 ### Changed
 
 - 客户端单依赖契约落地：学习云调用改经本服务代理（`POST /progress`、`POST /proposals`），Studio 环境变量收敛为 `QTCLASS_API_BASE_URL`；上游派生 `/qtcloud-course` 与 `/qtcloud-learn`
 - **修复**：部署管线 studio.tf 的 `block_public_access` 参数不被 alicloud provider 支持——validate 挂起的根因
 
-## [0.1.0-alpha.2] - 2026-08-28
+## [0.1.0-alpha.2] - 2026-08-27
 
 ### Added
 
 - FC 部署管道：deploy-provider 工作流（质量门禁前置 → ACR 镜像构建 → Terraform Apply）+ manifests/terraform 统一基础设施栈新增 FC 资源（函数、HTTP 触发器、上游基址注入）——与 site/studio 静态托管同栈管理
 - 移除独立 test-provider.yml——质量门禁并入部署工作流作为前置 job
 
-## [0.1.0-alpha.1] - 2026-08-28
+## [0.1.0-alpha.1] - 2026-08-27
 
 ### Added
 
