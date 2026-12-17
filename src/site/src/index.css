@@ -195,6 +195,27 @@ p {
   margin: 0 auto;
 }
 
+/* 首页招生状态：直接读课堂页的班级状态，不在首页另维护一份开放名单 */
+.homeClassStatus {
+  max-width: 860px;
+  margin: 0 auto 16px;
+  padding: 10px 16px;
+  border: 1px solid rgba(36, 86, 62, 0.2);
+  border-radius: 8px;
+  background: rgba(220, 233, 213, 0.35);
+  color: #24563e;
+  line-height: 1.6;
+}
+
+.homeClassStatus a {
+  display: inline-block;
+  color: #24563e;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+
 .lesson-header {
   margin-bottom: 32px;
   padding-bottom: 24px;

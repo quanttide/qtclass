@@ -37,6 +37,13 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
   },
 ]
 
+// 招生中的班级：首页等需要展示「当前开放」的地方复用课堂页的同一份状态，避免各写一份名单
+export function recruitingClassroomCourses(
+  courses: ClassroomCourse[] = CLASSROOM_COURSES,
+): ClassroomCourse[] {
+  return courses.filter((course) => course.status === '招生中')
+}
+
 // 标准课之外的企业与高校合作，按需求单独洽谈
 export type CustomOffer = {
   name: string

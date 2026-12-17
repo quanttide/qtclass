@@ -4,7 +4,7 @@
 
 ## 功能
 
-- 首页 `/`：量潮课堂介绍、与浙江理工大学的校企合作、成长路径（静态副本 `data/home/index.md`）
+- 首页 `/`：量潮课堂介绍、与浙江理工大学的校企合作、成长路径（静态副本 `data/home/index.md`）；开放班级状态读取课堂页同一份 `CLASSROOM_COURSES`
 - 课堂 `/classroom`：三个班的招生卡片；B 企业定制与 G 校企合作在标准课下方
 - 班级详情 `/classroom/:slug`：渲染对应招生公告全文（`data/classroom/*.md`）
 - 实践 `/practice`：实训基地的模式介绍（`data/practice/index.md`）
