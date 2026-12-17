@@ -1,11 +1,11 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, fireEvent } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
 import { installContent, testContent } from './test/content'
 import { setContentForTest } from './services/content'
 
-// 冒烟：三个页签与压入页必须渲染可用。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
+// 冒烟：四个页签与压入页必须渲染可用。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 // 两把尺标签体系已转至 qtcloud-crowd lite，本仓不再有筛选器与任务书 Markdown
 describe('页面渲染冒烟', () => {
   beforeEach(installContent)
@@ -45,14 +45,33 @@ describe('页面渲染冒烟', () => {
     expect(screen.getAllByText('示例创意').length).toBeGreaterThan(0)
   })
 
-  it('顶栏标题与底部三页签', () => {
+  it('顶栏标题与底部四页签', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
     expect(screen.getByRole('heading', { name: '量潮课堂' })).toBeInTheDocument()
     const nav = screen.getByRole('navigation', { name: '主导航' })
     expect(nav).toBeInTheDocument()
-    for (const label of ['课堂', '实践', '我的']) {
+    for (const label of ['课堂', '实践', '反馈', '我的']) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0)
+    }
+    expect(nav.querySelectorAll('.tabItem')).toHaveLength(4)
+  })
+
+  it('反馈页保留主导航，且「反馈」页签为选中态', () => {
+    window.history.pushState({}, '', '/feedback')
+    render(<App />)
+    const nav = screen.getByRole('navigation', { name: '主导航' })
+    expect(nav).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: '反馈' })).toHaveClass('active')
+  })
+
+  it('从课堂、实践、我的都能一次点到反馈页签', () => {
+    for (const path of ['/', '/practice', '/mine']) {
+      window.history.pushState({}, '', path)
+      const { unmount } = render(<App />)
+      const nav = screen.getByRole('navigation', { name: '主导航' })
+      expect(within(nav).getByRole('link', { name: '反馈' })).toHaveAttribute('href', '/feedback')
+      unmount()
     }
   })
 

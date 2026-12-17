@@ -1,6 +1,6 @@
 import { allTasks, statusLabel, taskStatusOf } from '../models/task'
 
-// 反馈查看：教师评语与状态。当前无已交任务，逐任务展示空态；回退走顶栏返回
+// 反馈查看：教师评语与状态。当前无已交任务，逐任务展示空态；作为「反馈」页签的一级页面
 function Feedback() {
   const tasks = allTasks()
 

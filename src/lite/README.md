@@ -1,6 +1,6 @@
 # 量潮课堂 Lite
 
-学员任务端：微信式外壳——顶部 AppBar「量潮课堂」，底部三页签（课堂 / 实践 / 我的）；实践页以两把尺（需求的精确程度、验收标准的开放程度）筛选任务书。学员在做，不在看。课程与实训都是任务序列。
+学员任务端：微信式外壳——顶部 AppBar「量潮课堂」，底部四页签（课堂 / 实践 / 反馈 / 我的）；实践页以两把尺（需求的精确程度、验收标准的开放程度）筛选任务书。学员在做，不在看。课程与实训都是任务序列。
 
 Web 形态（不发小程序），React + Vite + TypeScript，与 `src/site` 同构；部署走 `.github/workflows/deploy-lite.yml`（`lite/*` tag → OSS 桶 `qtclass-lite` + CDN `lite.class.quanttide.com`）。
 
@@ -25,8 +25,8 @@ data/lessons/          # 课时内容库（一文件一课时，静态载荷，�
 src/
 ├── models/task.ts     # 任务契约（Task 形状 + 五状态机）（单一事实源）
 ├── models/lesson.ts   # 课时契约（Lesson 形状 + 步骤块类型）与按课程取已发布课时
-├── pages/             # 页签三页：Practice（任务书库）/ Classroom（课堂页课程清单，自 site 迁入）/ Mine（个人页骨架）
-│                      # 压入三页：TaskDetail（题面 + 题面素材）/ LessonDetail（课时分步正文）/ Feedback（评语与状态），隐藏页签
+├── pages/             # 页签四页：Practice（任务书库）/ Classroom（课堂页课程清单，自 site 迁入）/ Feedback（评语与状态）/ Mine（个人页骨架）
+│                      # 压入页：TaskDetail（题面 + 题面素材）/ LessonDetail（课时分步正文）/ CourseDetail（课程主页）/ Profile（个人信息），隐藏页签
 ├── components/        # AppBar / TabBar / Markdown 渲染（GFM）
 └── utils/             # frontmatter 解析与剥离
 ```

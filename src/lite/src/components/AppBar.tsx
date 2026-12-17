@@ -4,7 +4,7 @@ import { useAuth } from 'react-quanttide-auth'
 import { allCourses } from '../models/course'
 import { getLesson } from '../models/lesson'
 
-// 顶部 AppBar（微信式）：页签根页居中标题；压入页（详情/反馈）左侧返回——
+// 顶部 AppBar（微信式）：页签根页居中标题；压入页（详情）左侧返回——
 // 有历史可退则弹栈；深链直达课时则回所属课程主页，其余压入页回实践。
 // 右侧身份条：未登录给「登录」，已登录给头像字，都只跳「我的」页，不在顶栏做登录窗
 function AppBar() {
