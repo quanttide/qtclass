@@ -203,6 +203,38 @@ func lessonsOfCourse(lessons []cloudLesson, c cloudCourse) []cloudLesson {
 	return out
 }
 
+// orderedLessonsOfCourse 按课程云 stages 声明的课时顺序返回该课程的课时；
+// stages 未列出的课时排在最后，保持上游顺序。课时展示顺序以课程云编排为准，
+// 不按课时 id 或文件名排序。
+func orderedLessonsOfCourse(lessons []cloudLesson, c cloudCourse) []cloudLesson {
+	key := courseKey(c)
+	byID := make(map[string]cloudLesson, len(lessons))
+	var rest []cloudLesson
+	for _, l := range lessons {
+		if l.CourseID != c.ID && l.CourseID != key {
+			continue
+		}
+		byID[l.ID] = l
+		rest = append(rest, l)
+	}
+	out := make([]cloudLesson, 0, len(rest))
+	seen := map[string]bool{}
+	for _, stage := range c.Stages {
+		for _, id := range stage.LessonIDs {
+			if l, ok := byID[id]; ok && !seen[id] {
+				out = append(out, l)
+				seen[id] = true
+			}
+		}
+	}
+	for _, l := range rest {
+		if !seen[l.ID] {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
 func (a *aggregate) Cohorts() ([]byte, error) {
 	return a.cohortsPayload()
 }
@@ -345,13 +377,11 @@ func (a *aggregate) Content() ([]byte, error) {
 	}
 
 	liteCourses := []liteCoursePayload{}
-	keyOfCourseID := map[string]string{}
 	for _, c := range courses {
 		if !c.Online {
 			continue // 课程云未上架（online=false）的课程不进课堂
 		}
 		key := courseKey(c)
-		keyOfCourseID[c.ID] = key
 		name := c.Title
 		if name == "" {
 			name = key
@@ -367,46 +397,48 @@ func (a *aggregate) Content() ([]byte, error) {
 	}
 
 	liteLessons := []liteLessonPayload{}
-	for _, l := range lessons {
-		key, ok := keyOfCourseID[l.CourseID]
-		if !ok {
+	for _, c := range courses {
+		if !c.Online {
 			continue // 不属于已展示课程的课时不出现
 		}
-		if l.Status != lessonStatusPublished {
-			continue // 课程云未上架（draft 等）不下发（不仅是列表隐藏，深链也取不到）
-		}
-		title := l.Title
-		if title == "" {
-			title = l.LiteID
-		}
-		name := l.LiteID
-		if name == "" {
-			name = l.ID
-		}
-		steps := l.Steps
-		if len(steps) == 0 {
-			steps = fallbackSteps(l)
-		}
-		scenes, criteria, err := a.cloud.LessonContent(context.Background(), l.ID)
-		if err != nil {
-			return nil, err
-		}
-		lessonCriteria := []string{}
-		for _, criterion := range criteria {
-			if criterion.SceneID == "" {
-				lessonCriteria = append(lessonCriteria, criterion.ID)
+		key := courseKey(c)
+		for _, l := range orderedLessonsOfCourse(lessons, c) {
+			if l.Status != lessonStatusPublished {
+				continue // 课程云未上架（draft 等）不下发（不仅是列表隐藏，深链也取不到）
 			}
+			title := l.Title
+			if title == "" {
+				title = l.LiteID
+			}
+			name := l.LiteID
+			if name == "" {
+				name = l.ID
+			}
+			steps := l.Steps
+			if len(steps) == 0 {
+				steps = fallbackSteps(l)
+			}
+			scenes, criteria, err := a.cloud.LessonContent(context.Background(), l.ID)
+			if err != nil {
+				return nil, err
+			}
+			lessonCriteria := []string{}
+			for _, criterion := range criteria {
+				if criterion.SceneID == "" {
+					lessonCriteria = append(lessonCriteria, criterion.ID)
+				}
+			}
+			liteLessons = append(liteLessons, liteLessonPayload{
+				ID: name, SourceLessonID: l.ID, Name: name, Course: key,
+				Status: l.Status, Kicker: l.Kicker, Phase: l.Phase, Lede: l.Lede,
+				Tip: l.Tip, Foot: l.Foot,
+				Content: liteLessonContent{
+					ID: l.ID, CourseID: l.CourseID, Title: title, Description: l.Description,
+					Status: l.Status, Criteria: lessonCriteria,
+				},
+				Scenes: scenes, Criteria: criteria, Steps: steps,
+			})
 		}
-		liteLessons = append(liteLessons, liteLessonPayload{
-			ID: name, SourceLessonID: l.ID, Name: name, Course: key,
-			Status: l.Status, Kicker: l.Kicker, Phase: l.Phase, Lede: l.Lede,
-			Tip: l.Tip, Foot: l.Foot,
-			Content: liteLessonContent{
-				ID: l.ID, CourseID: l.CourseID, Title: title, Description: l.Description,
-				Status: l.Status, Criteria: lessonCriteria,
-			},
-			Scenes: scenes, Criteria: criteria, Steps: steps,
-		})
 	}
 
 	return json.Marshal(litePayload{

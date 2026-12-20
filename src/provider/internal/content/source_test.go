@@ -2,10 +2,12 @@ package content
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 	"time"
@@ -205,6 +207,47 @@ func TestAggregate_DraftLessonHidden(t *testing.T) {
 	}
 	if strings.Contains(string(body), `"l1"`) {
 		t.Fatalf("draft 课时不应下发: %.200s", body)
+	}
+}
+
+// 课时展示顺序按课程云 stages 编排：stages 声明的顺序优先，未列出的排在最后，不按文件名排序。
+func TestAggregate_LessonsFollowStageOrder(t *testing.T) {
+	dir := t.TempDir()
+	writeFixture(t, dir)
+	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":true,` +
+		`"stages":[{"id":"s1","name":"第一章","lessonIds":["l-b","l-a","l-c"]}]}]`
+	if err := os.WriteFile(filepath.Join(dir, "cloud", "courses.json"), []byte(courses), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// 上游课时数组顺序与 stages 编排不同；l-d 未被 stages 列出，应排在最后。
+	lessons := `[
+		{"title":"A","id":"l-a","courseId":"c1","status":"published","liteId":"l-a","content":"","steps":[{"num":1,"title":"A","do":"","blocks":[]}]},
+		{"title":"B","id":"l-b","courseId":"c1","status":"published","liteId":"l-b","content":"","steps":[{"num":1,"title":"B","do":"","blocks":[]}]},
+		{"title":"C","id":"l-c","courseId":"c1","status":"published","liteId":"l-c","content":"","steps":[{"num":1,"title":"C","do":"","blocks":[]}]},
+		{"title":"D","id":"l-d","courseId":"c1","status":"published","liteId":"l-d","content":"","steps":[{"num":1,"title":"D","do":"","blocks":[]}]}
+	]`
+	if err := os.WriteFile(filepath.Join(dir, "cloud", "lessons.json"), []byte(lessons), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	body, err := NewDirSource(dir).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload struct {
+		Lessons []struct {
+			Name string `json:"name"`
+		} `json:"lessons"`
+	}
+	if err := json.Unmarshal(body, &payload); err != nil {
+		t.Fatal(err)
+	}
+	got := make([]string, 0, len(payload.Lessons))
+	for _, l := range payload.Lessons {
+		got = append(got, l.Name)
+	}
+	want := []string{"l-b", "l-a", "l-c", "l-d"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("课时顺序 = %v, want %v", got, want)
 	}
 }
 

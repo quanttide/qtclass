@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
-import { installContent } from '../test/content'
+import { installContent, testContent } from '../test/content'
+import { setContentForTest } from '../services/content'
 
 // 课时链路：课堂页出入口 → 课时详情按 name 取到 → 未知名诚实提示
 describe('课时详情', () => {
@@ -37,7 +38,7 @@ describe('课时详情', () => {
     )
   })
 
-  it('已发布课时按 name 排序，draft 课时不对外', async () => {
+  it('已发布课时保持载荷（课程云编排）顺序，draft 课时不对外', async () => {
     const { publishedLessonsOf } = await import('../models/lesson')
     expect(publishedLessonsOf('demo-create').map((item) => item.name)).toEqual([
       'create-01-one',
@@ -50,6 +51,28 @@ describe('课时详情', () => {
       'office-02-two',
     ])
     expect(publishedLessonsOf('demo-office').some((item) => item.name === 'office-99-draft')).toBe(false)
+  })
+
+  it('课时列表与上下课导航按载荷编排顺序，不按文件名排序', async () => {
+    const { publishedLessonsOf } = await import('../models/lesson')
+    // 逆序注入载荷：编排顺序与文件名排序不同，壳内应原样保留
+    const reversed = [...testContent.lessons].sort((a, b) => b.name.localeCompare(a.name))
+    setContentForTest({ ...testContent, lessons: reversed })
+    expect(publishedLessonsOf('demo-create').map((item) => item.name)).toEqual(
+      reversed.filter((item) => item.course === 'demo-create').map((item) => item.name),
+    )
+
+    // 中间一课的上一课/下一课跟随编排顺序：逆序下 prev 是后一名、next 是前一名
+    window.history.pushState({}, '', '/lessons/create-03-three')
+    render(<App />)
+    expect(screen.getByRole('link', { name: /上一课/ })).toHaveAttribute(
+      'href',
+      '/lessons/create-04-four',
+    )
+    expect(screen.getByRole('link', { name: /下一课/ })).toHaveAttribute(
+      'href',
+      '/lessons/create-02-two',
+    )
   })
 
   it('示例实习课时渲染页眉与正文', () => {

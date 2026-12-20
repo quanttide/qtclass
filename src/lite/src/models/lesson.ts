@@ -44,8 +44,10 @@ export interface Lesson {
   steps: LessonStep[]
 }
 
+// 课时展示顺序以课程云 stages 编排为准：provider /content 已按编排顺序下发，
+// 壳内保持载荷顺序，不再按课时名（文件名）排序，避免「收尾课」排到中间。
 export function allLessons(): Lesson[] {
-  return currentContent().lessons.slice().sort((a, b) => a.name.localeCompare(b.name))
+  return currentContent().lessons.slice()
 }
 
 export function getLesson(name: string): Lesson | undefined {

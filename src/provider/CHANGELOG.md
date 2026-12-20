@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Unreleased]
+
+### Fixed
+
+- `/content` 课时按课程云 stages 声明的顺序下发：stages 列出的课时按编排顺序排列，未列出的排在最后；不再依赖上游课时数组的原始顺序
+
 ## [0.5.0-alpha.4] - 2026-12-19
 
 ### Changed
