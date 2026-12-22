@@ -176,6 +176,50 @@ p {
   margin-bottom: 24px;
 }
 
+.classroomNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.courseExamples {
+  margin-top: 32px;
+  border-top: 1px solid rgba(21, 35, 27, 0.14);
+  padding-top: 24px;
+  overflow-wrap: anywhere;
+}
+
+.courseExamples h2 {
+  font-size: 20px;
+  color: #24563e;
+  margin-bottom: 12px;
+}
+
+.courseExamples .learnCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px;
+  background: #f7f8f3;
+}
+
+.courseExamples p {
+  color: #56615a;
+  line-height: 1.7;
+}
+
+.courseExamples .primaryLink {
+  margin-top: auto;
+  gap: 8px;
+}
+
+.courseExamples .primaryLink:hover,
+.courseExamples .primaryLink:focus-visible {
+  background: #dce9d5;
+}
+
 .back-link {
   color: #24563e;
   text-decoration: none;

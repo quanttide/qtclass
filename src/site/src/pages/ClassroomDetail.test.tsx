@@ -1,10 +1,47 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { render, screen, cleanup, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 
+vi.mock('../../data/examples.json', () => ({
+  default: [
+    { course: 'vibe-coding', title: '示例游戏', note: '体验玩法', action: '试玩', url: 'https://example.org/play' },
+    { course: 'vibe-coding', title: '作品介绍', note: '了解设计', action: '阅读', url: 'https://example.org/info' },
+    { course: 'vibe-creating', title: '其他项目', note: '其他课程', action: '查看', url: 'https://example.org/other' },
+  ],
+}))
+
 // 班级详情：正文来自宣传册静态副本，未知 slug 有回到课堂的出口
 describe('班级详情页', () => {
+  it('从页首跳到本课程的示例，保留各自的说明和外链', () => {
+    window.history.pushState({}, '', '/classroom/vibe-coding')
+    render(<App />)
+    const section = screen.getByRole('region', { name: '课程示例' })
+    expect(section.id).not.toBe('')
+    expect(screen.getByRole('link', { name: '查看课程示例' })).toHaveAttribute('href', '#' + section.id)
+    const examples = within(section)
+    expect(examples.getByText('示例游戏')).toBeInTheDocument()
+    expect(examples.getByText('体验玩法')).toBeInTheDocument()
+    expect(examples.getByRole('link', { name: '试玩' })).toHaveAttribute('href', 'https://example.org/play')
+    expect(examples.getByRole('link', { name: '阅读' })).toHaveAttribute('href', 'https://example.org/info')
+    expect(examples.queryByText('其他项目')).not.toBeInTheDocument()
+  })
+
+  it('班级 slug 含免费班后缀时按课程键匹配', () => {
+    window.history.pushState({}, '', '/classroom/vibe-creating-free')
+    render(<App />)
+    expect(screen.getByText('其他项目')).toBeInTheDocument()
+    expect(screen.queryByText('示例游戏')).not.toBeInTheDocument()
+  })
+
+  it('无示例时不留空标题或跳转入口', () => {
+    window.history.pushState({}, '', '/classroom/vibe-working-free')
+    render(<App />)
+    expect(screen.getByRole('heading', { level: 1, name: /AI办公班/ })).toBeInTheDocument()
+    expect(screen.queryByText('课程示例')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: '查看课程示例' })).not.toBeInTheDocument()
+  })
+
   it('渲染公告正文与返回链接', () => {
     window.history.pushState({}, '', '/classroom/vibe-coding')
     render(<App />)

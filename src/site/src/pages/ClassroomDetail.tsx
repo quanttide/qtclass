@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import Markdown from '../components/Markdown'
-import { classroomContent } from '../models/classroom'
+import CourseExamples from '../components/CourseExamples'
+import { classroomContent, classroomExamples } from '../models/classroom'
 import { ROUTE_PATHS } from '../routes'
 
 // 班级详情：按 slug 渲染宣传册静态副本，未知 slug 给回到课堂的出口
@@ -22,17 +23,22 @@ function ClassroomDetail() {
     )
   }
 
+  const examples = classroomExamples(slug)
   return (
     <main>
-      <nav className="lesson-nav">
+      <nav className="lesson-nav classroomNav">
         <Link className="back-link" to={ROUTE_PATHS.classroom}>
           ← 返回课堂
         </Link>
+        {examples.length > 0 && (
+          <a className="back-link" href="#course-examples">查看课程示例</a>
+        )}
       </nav>
       <article className="lesson-content">
         <div className="lesson-body">
           <Markdown>{content}</Markdown>
         </div>
+        {examples.length > 0 && <CourseExamples examples={examples} />}
       </article>
     </main>
   )
