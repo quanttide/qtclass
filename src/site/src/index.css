@@ -137,6 +137,13 @@ p {
   line-height: 1.5;
 }
 
+.prerequisite {
+  margin: 6px 0 0;
+  color: #5f6a61;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
 .summary {
   margin: 12px 0 0;
   line-height: 1.7;
