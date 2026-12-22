@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { getLesson, publishedLessonsOf, type LessonBlock } from '../models/lesson'
-import { lessonPath, ROUTE_PATHS } from '../routes'
+import { coursePath, lessonPath, ROUTE_PATHS } from '../routes'
 import { PayError, consumeLesson, formatMoney, getLessonQuote, type Product } from '../services/pay'
 
 // 一键复制：剪贴板不可用时只回退成「请长按复制」，不假装成功
@@ -199,6 +199,9 @@ function LessonDetail() {
 
   return (
     <main>
+      <Link to={coursePath(lesson.course)} className="backLink">
+        ← 课程目录
+      </Link>
       <header className="lessonHero">
         {lesson.phase && <p className="lessonPhase">{lesson.phase}</p>}
         {lesson.kicker && <span className="lessonKicker">{lesson.kicker}</span>}
