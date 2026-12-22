@@ -1,10 +1,21 @@
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { ROUTE_PATHS } from '../routes'
+import { useState } from 'react'
 
-// 站点外框：导航 + 页头 + 内容区，路由出口由调用方以 children 传入
-// Lite 不放进导航，改在班级详情正文中引用
 function Layout({ children }: { children: ReactNode }) {
+  const [tip, setTip] = useState('')
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      setTip('链接已复制')
+    } catch {
+      setTip('复制失败，请手动复制地址')
+    }
+    setTimeout(() => setTip(''), 2000)
+  }
+
   return (
     <div className="app">
       <nav className="site-nav">
@@ -32,6 +43,10 @@ function Layout({ children }: { children: ReactNode }) {
             >
               实践
             </NavLink>
+            <button onClick={handleCopyLink} style={{ marginLeft: '1rem' }}>
+              分享
+            </button>
+            {tip && <span style={{ marginLeft: '0.5rem', fontSize: '0.9rem' }}>{tip}</span>}
           </div>
         </div>
       </nav>
