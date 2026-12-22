@@ -7,6 +7,7 @@ export type ClassroomCourse = {
   status: string
   term: string
   price: string
+  audience: string
   summary: string
 }
 
@@ -17,6 +18,7 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
     status: '本期已结束',
     term: '12 月第 1 期',
     price: '99 元起',
+    audience: '无需编程基础',
     summary: '一周快速入门 AI 编程，把已上线的摆摊游戏改造成属于你自己的版本。',
   },
   {
@@ -25,6 +27,7 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
     status: '招生中',
     term: '首期',
     price: '免费',
+    audience: '无需美术或写作基础',
     summary: '从一段小说到一张图：让 AI 教你读懂原文、写提示词、生成图片，最后教你自己写。',
   },
   {
@@ -33,6 +36,7 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
     status: '招生中',
     term: '首期',
     price: '免费',
+    audience: '无需技术基础',
     summary: '以总裁视角查运营：挑三个同类小游戏扒广告，做成对照卡，挑出最该抄的一条。',
   },
 ]
