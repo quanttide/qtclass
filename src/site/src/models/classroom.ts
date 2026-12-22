@@ -1,8 +1,10 @@
 import { stripFrontmatter } from '../utils/frontmatter'
+import examples from '../../data/examples.json'
 
 // 课堂卡片口径与详情正文分开：卡片元数据在此固定，正文取自宣传册静态副本
 export type ClassroomCourse = {
   slug: string
+  courseKey: string
   name: string
   status: string
   term: string
@@ -13,6 +15,7 @@ export type ClassroomCourse = {
 export const CLASSROOM_COURSES: ClassroomCourse[] = [
   {
     slug: 'vibe-coding',
+    courseKey: 'vibe-coding',
     name: 'AI 编程班',
     status: '本期已结束',
     term: '12 月第 1 期',
@@ -21,6 +24,7 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
   },
   {
     slug: 'vibe-creating-free',
+    courseKey: 'vibe-creating',
     name: 'AI 创意班',
     status: '招生中',
     term: '首期',
@@ -29,6 +33,7 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
   },
   {
     slug: 'vibe-working-free',
+    courseKey: 'vibe-working',
     name: 'AI 办公班',
     status: '招生中',
     term: '首期',
@@ -36,6 +41,21 @@ export const CLASSROOM_COURSES: ClassroomCourse[] = [
     summary: '以总裁视角查运营：挑三个同类小游戏扒广告，做成对照卡，挑出最该抄的一条。',
   },
 ]
+
+// 与 Lite 的 /content.examples 字段一致，静态发布时只同步可公开展示的记录。
+export type CourseExample = {
+  course: string
+  title: string
+  note: string
+  action: string
+  url: string
+}
+
+// 班级 slug 与 Lite 课程键可能不同。静态站按课程键复用同一组示例。
+export function classroomExamples(slug: string): CourseExample[] {
+  const course = CLASSROOM_COURSES.find((item) => item.slug === slug)
+  return examples.filter((example) => example.course === course?.courseKey)
+}
 
 // 标准课之外的企业与高校合作，按需求单独洽谈
 export type CustomOffer = {
