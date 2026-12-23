@@ -179,7 +179,7 @@ function Learning() {
         </div>
 
         {/* 我的班：一个班一块，各自的进度与待续课时 */}
-        <h2 className="trackHead">我的班</h2>
+        <h2 className="groupHead">我的班</h2>
         {enrollments.length === 0 ? (
           <p className="learningEmpty">
             {token ? (

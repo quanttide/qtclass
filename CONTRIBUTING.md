@@ -22,7 +22,7 @@
 1. **单元/组件测试**：`cd src/lite && npm test`（vitest + Testing Library）、`cd src/studio && flutter test`、`cd src/provider && go test ./...`。
    **测试不用真实数据**：夹具一律用合成数据（`tests/fixtures/sample-content/` 或测试内联），字段形状照内容契约，不拿线上数据、真实站点或真实链接当夹具。lite 端验的是「provider 载荷形状 → lite 渲染」整条链路。
 2. **集成验证**：`./tests/provider-lite-e2e.sh`（可选 `PORT` / `LITE_PORT` 改端口，`--keep-tmp` 留日志与截图）。
-   一条命令走完：构建并启动 provider → 校验 `/content`（version、四类集合）、跨域预检（204 + 回显 Origin + 允许 Authorization）→ 以该 provider 为内容源构建 lite → 断言产物不含课程数据 → 无头浏览器渲染课堂页与课程主页，确认出现 provider 给的课程名与课时标题。
+   一条命令走完：构建并启动 provider → 校验 `/content`（version、五类集合，含 `levels` 学年字典）、跨域预检（204 + 回显 Origin + 允许 Authorization）→ 以该 provider 为内容源构建 lite → 断言产物不含课程数据 → 无头浏览器渲染课堂页与课程主页，确认出现 provider 给的课程名与课时标题。
    **断言取 `/content` 实际返回值**，不写死条数；e2e 内容源用 `tests/fixtures/sample-content/`。改 provider 端点、改 lite 取数、改 `version` 时必跑。
 3. **界面走查**：`./tests/run-tests.sh`（studio 桌面端，需图形环境）。
 

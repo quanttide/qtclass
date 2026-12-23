@@ -17,7 +17,7 @@ qtclass skills install --dir /path/to/repo               # 装到指定仓
 
 ### content
 
-课堂内容载荷：读取 qtclass provider 的 `GET /content`，用课程云标准库 `quanttide-course` 的 `LessonContent / Scene / Criterion` 模型校验契约（version、六类集合、课时内嵌课程云内容与引用关系）。
+课堂内容载荷：读取 qtclass provider 的 `GET /content`，用课程云标准库 `quanttide-course` 的 `LessonContent / Scene / Criterion` 模型校验契约（version、五类集合含 `levels` 学年字典、课时内嵌课程云内容与引用关系；课程 `level` 校验为学年字符串，字典外学年允许降级）。
 
 ```bash
 qtclass content validate --base-url http://localhost:8080

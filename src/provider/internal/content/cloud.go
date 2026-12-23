@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -18,17 +19,44 @@ import (
 // cloudCourse / cloudLesson 是课程云实体的解码形态：在 toolkit 模型之上补课程云的
 // 发布字段（Course.online 课程上架、Lesson.status 课时上架）与展示/编排字段；
 // 课程内容、上架开关与展示投影的事实源都在课程云。
+// Course.Level 是学年字典 key（见 cloudLevel），不再有 difficulty。
 type cloudCourse struct {
 	course.Course
 	Online     bool           `json:"online"`
 	Icon       string         `json:"icon,omitempty"`
 	Badge      string         `json:"badge,omitempty"`
 	BadgeClass string         `json:"badgeClass,omitempty"`
-	Difficulty string         `json:"difficulty,omitempty"`
 	Audience   string         `json:"audience,omitempty"`
 	Modules    []string       `json:"modules,omitempty"`
 	Stages     []cloudStage   `json:"stages,omitempty"`
 	Examples   []cloudExample `json:"examples,omitempty"`
+}
+
+// cloudLevel 是课程云学年字典项（GET /levels）：课程层级取值与展示顺序由课程云后台维护。
+// Key 唯一且不可改；Label 缺省时展示回退 Key；Enabled 缺省视为启用。
+type cloudLevel struct {
+	ID        string `json:"id,omitempty"`
+	Key       string `json:"key"`
+	Label     string `json:"label,omitempty"`
+	SortOrder int    `json:"sortOrder"`
+	Enabled   *bool  `json:"enabled,omitempty"`
+}
+
+// routeLevels 是课程云学年字典集合路径。toolkit 尚未收口该路由，先由本包持有；
+// 待 toolkit 重写后改为引用其 Route 常量。
+const routeLevels = "/levels"
+
+// sortLevels 按 SortOrder 升序；同序按 Key 稳定排序，保证下发顺序确定。
+func sortLevels(levels []cloudLevel) []cloudLevel {
+	out := make([]cloudLevel, len(levels))
+	copy(out, levels)
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].SortOrder != out[j].SortOrder {
+			return out[i].SortOrder < out[j].SortOrder
+		}
+		return out[i].Key < out[j].Key
+	})
+	return out
 }
 
 // cloudExample 是课程详情页的示例条目（展示投影，随课程云 Course 实体维护）。
@@ -61,10 +89,11 @@ type cloudLesson struct {
 	Duration    string          `json:"duration,omitempty"`
 }
 
-// Cloud 是课程云内容实体（Course / Lesson / Scene / Criterion）的读取面。
+// Cloud 是课程云内容实体（Course / Lesson / Scene / Criterion / Level）的读取面。
 // 内容实体归课程云，qtclass 只做聚合与展示投影。
 type Cloud interface {
 	Load(ctx context.Context) ([]cloudCourse, []cloudLesson, error)
+	Levels(ctx context.Context) ([]cloudLevel, error)
 	LessonContent(ctx context.Context, lessonID string) ([]course.Scene, []course.Criterion, error)
 }
 
@@ -99,6 +128,15 @@ func (c *dirCloud) Load(_ context.Context) ([]cloudCourse, []cloudLesson, error)
 		return nil, nil, err
 	}
 	return courses, lessons, nil
+}
+
+// Levels 读取课程云学年字典导出（levels.json），按 sortOrder 升序。
+func (c *dirCloud) Levels(_ context.Context) ([]cloudLevel, error) {
+	var levels []cloudLevel
+	if err := c.read("levels.json", &levels); err != nil {
+		return nil, err
+	}
+	return sortLevels(levels), nil
 }
 
 func (c *dirCloud) LessonContent(_ context.Context, lessonID string) ([]course.Scene, []course.Criterion, error) {
@@ -150,6 +188,10 @@ type HTTPCloud struct {
 	courses   []cloudCourse
 	lessons   []cloudLesson
 	contents  map[string]cachedLessonContent
+
+	levelsCached    bool
+	levelsFetchedAt time.Time
+	levels          []cloudLevel
 }
 
 // NewHTTPCloud 对接课程云 provider。基址为 <API_BASE>/qtcloud-course。
@@ -187,6 +229,26 @@ func (c *HTTPCloud) staleOr(err error) ([]cloudCourse, []cloudLesson, error) {
 		return c.courses, c.lessons, nil
 	}
 	return nil, nil, err
+}
+
+// Levels 读取课程云学年字典（GET /levels），按 sortOrder 升序；缓存与陈旧降级同 Load。
+func (c *HTTPCloud) Levels(ctx context.Context) ([]cloudLevel, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.levelsCached && time.Since(c.levelsFetchedAt) < c.ttl {
+		return c.levels, nil
+	}
+	var levels []cloudLevel
+	if err := fetchJSON(ctx, c.HTTP, c.BaseURL+routeLevels, &levels); err != nil {
+		if c.levelsCached {
+			return c.levels, nil
+		}
+		return nil, err
+	}
+	c.levels = sortLevels(levels)
+	c.levelsFetchedAt = time.Now()
+	c.levelsCached = true
+	return c.levels, nil
 }
 
 // LessonContent 读取课时的场景与验收标准；按课时缓存，失败时用上一份好的。

@@ -5,10 +5,13 @@
 import type { Course } from './course'
 import type { Cohort } from './cohort'
 import type { Example } from './example'
+import type { Level } from './level'
 import type { Lesson } from './lesson'
 
 export interface Content {
   version: number
+  /** 学年字典（课程云后台维护，按 sortOrder 升序） */
+  levels: Level[]
   courses: Course[]
   /** 学习云班级 */
   cohorts: Cohort[]
@@ -18,7 +21,7 @@ export interface Content {
 }
 
 /** 本端能渲染的内容契约版本；服务端版本不认识时不猜字段，页面给提示 */
-export const SUPPORTED_CONTENT_VERSION = 3
+export const SUPPORTED_CONTENT_VERSION = 4
 
 export type ContentErrorKind = 'http' | 'network' | 'parse'
 

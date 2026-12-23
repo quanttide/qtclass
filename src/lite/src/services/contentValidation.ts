@@ -1,7 +1,7 @@
 // 课堂内容载荷的运行时校验（应用侧契约）。
-// 校验深度：顶层对象、版本、四类集合存在性，以及每类元素的必填字段、字段类型、
-// 枚举值、嵌套对象与数组结构；课时内容按课程云 LessonContent / Scene / Criterion 校验。
-import { LEVELS } from 'quanttide-course'
+// 校验深度：顶层对象、版本、五类集合存在性，以及每类元素的必填字段、字段类型、
+// 嵌套对象与数组结构；学年字典校验结构（唯一 key、有序字段），课程 level 只校验为字符串，
+// 字典外学年（含空值）不判整份载荷非法（归尾降级）；课时内容按课程云 LessonContent / Scene / Criterion 校验。
 import {
   ContentError,
   SUPPORTED_CONTENT_VERSION,
@@ -78,7 +78,16 @@ function expectEnum<T extends string>(
 
 const COHORT_STATUSES = ['recruiting', 'running', 'closed'] as const
 const LESSON_STATUSES = ['draft', 'published'] as const
-const DIFFICULTIES = ['入门', '进阶', '实训'] as const
+
+/** 学年字典项：返回校验过的 key（由调用方查重） */
+function validateLevel(raw: unknown, path: string): string {
+  const level = expectObj(raw, path)
+  const key = expectString(level, 'key', path)
+  if (key === '') fail(`内容载荷字段不合法：${path}.key 不应为空`)
+  optionalString(level, 'label', path)
+  expectNumber(level, 'sortOrder', path)
+  return key
+}
 
 function validateCourse(raw: unknown, path: string): void {
   const course = expectObj(raw, path)
@@ -86,8 +95,7 @@ function validateCourse(raw: unknown, path: string): void {
   optionalString(course, 'sourceCourseId', path)
   expectString(course, 'name', path)
   expectString(course, 'slug', path)
-  expectEnum(course, 'track', LEVELS, path)
-  expectEnum(course, 'level', DIFFICULTIES, path)
+  expectString(course, 'level', path)
   expectString(course, 'audience', path)
   expectString(course, 'description', path)
   expectStringArray(course, 'modules', path)
@@ -274,11 +282,19 @@ export function parseContent(body: unknown): Content {
   if (body.version !== SUPPORTED_CONTENT_VERSION) {
     fail(`内容版本 ${body.version} 与本端不兼容（本端支持 ${SUPPORTED_CONTENT_VERSION}）`)
   }
-  for (const key of ['courses', 'cohorts', 'examples', 'lessons'] as const) {
+  for (const key of ['levels', 'courses', 'cohorts', 'examples', 'lessons'] as const) {
     if (!Array.isArray(body[key])) {
       fail(`内容载荷缺 ${key}`)
     }
   }
+  const levelKeys = new Set<string>()
+  expectArray(body.levels, 'levels').forEach((item, i) => {
+    const key = validateLevel(item, `levels[${i}]`)
+    if (levelKeys.has(key)) {
+      fail(`内容载荷字段不合法：levels 存在重复 key（${key}）`)
+    }
+    levelKeys.add(key)
+  })
   expectArray(body.courses, 'courses').forEach((item, i) => validateCourse(item, `courses[${i}]`))
   expectArray(body.cohorts, 'cohorts').forEach((item, i) => validateCohort(item, `cohorts[${i}]`))
   expectArray(body.examples, 'examples').forEach((item, i) =>

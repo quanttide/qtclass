@@ -9,7 +9,7 @@
 | 同一门课异名 | `vibe-coding` 同一门课；对外显示名统一 **AI编程**（课程云与 Lite 已用；Studio 目录同步）；`data/profile` 作为研发档案保留概念词「氛围编程/vibe coding」与历史表述，展示名以课程云 `title` 为准 |
 | 同一门课异键 | 统一键 **`production-internship`**（`prod` 退出）；唯一键取路由短名（slug 式），显示名取 `title`/`name` 展示字段 |
 | 内容外键 | `lessons` / `cohorts` / `examples` 的 `course` 一律绑定**课程键**，不再用中文课名 |
-| `level` 撞名 | 保留 `level` 为标准字段不更名；明确映射：qtclass `track`（通识/学科/领域/职业）对应课程云 `Course.level`（段），qtclass `level` 语义为难度（入门/实训/进阶） |
+| `level` 撞名 | 2026-12-23 学年模型定案（取代 2026-12-15 的旧映射）：`level` 只表示学年（课程云后台可维护的字典，初装 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`），`Course.level` 存字典 `key`；难度 `difficulty` 与 qtclass `track`（旧段位 通识/学科/领域/职业）一并退场 |
 | 展示/编排元数据 | `icon` `badge` `badgeClass` `meta` `track` `audience` `summary` `modules` 归**应用侧侧车**，不进课程云 `Course` |
 | `online` / `status` | 归**应用侧侧车**（`online`），课程云不补字段 |
 | 微专业选择标记 | 归**应用侧侧车**（课程云 Program 已裁剪） |

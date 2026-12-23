@@ -1,6 +1,6 @@
 # qtclass 状态报告
 
-> 更新日期：2026-12-22
+> 更新日期：2026-12-23
 > 仓库：quanttide/qtclass
 > 最新 commit：见 `git log`
 > 版本记录：`src/studio/CHANGELOG.md`、`src/lite/CHANGELOG.md`、`src/site/CHANGELOG.md`、`src/provider/CHANGELOG.md`
@@ -13,7 +13,14 @@
 | Lite (`src/lite`) | v0.6.2 | 已发布（正式版） |
 | Site (`src/site`) | v0.2.1 | 已发布（正式版） |
 | Provider (`src/provider`) | v0.5.0 | 已发布（正式版）；契约冻结 |
-| CLI | — | 无 |
+| CLI | — | 无（`content validate` 已同步 `/content` v4） |
+
+## 未发版改动（2026-12-23，待定版）
+
+- Provider `0.6.0` 线：`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典（课程云 `GET /levels`，按 `sortOrder` 升序），`track` / `difficulty` 退场；字典缺失/畸形按契约报错，字典外学年允许透传
+- Lite `0.7.0` 线：内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签；解耦 `quanttide-course` 的 `Level` / `LEVELS`
+- CLI：`content validate` 同步版本 4 与五类集合（`levels` 新增，已下线的 `tasks` / `taskProgress` 残留清除）
+- 验收：`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿；版本号与预发布/正式定版由用户决定
 
 ### Studio
 

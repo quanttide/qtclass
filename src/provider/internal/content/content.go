@@ -16,7 +16,8 @@ import (
 
 // ContentVersion 内容载荷契约版本。
 // Lite 按它判断自己能否渲染：版本不认识时页面给提示，不猜字段。
-const ContentVersion = 3
+// v4：课程只留一个 level（学年字典 key）+ levels 学年字典，去 track / difficulty。
+const ContentVersion = 4
 
 // lessonStatusPublished 是课程云课时上架状态；只有该状态才进课堂。
 const lessonStatusPublished = "published"
@@ -63,13 +64,20 @@ type studioPayload struct {
 	Courses []studioCourse `json:"courses"`
 }
 
+// liteLevel 是下发给 Lite 的学年字典项：Lite 按 sortOrder 分组，
+// 分组标题取 label ?? key；未知学年（字典外 key 或空值）不判载荷非法，归尾降级。
+type liteLevel struct {
+	Key       string `json:"key"`
+	Label     string `json:"label,omitempty"`
+	SortOrder int    `json:"sortOrder"`
+}
+
 type liteCoursePayload struct {
 	ID             string   `json:"id"`
 	SourceCourseID string   `json:"sourceCourseId,omitempty"`
 	Name           string   `json:"name"`
 	Slug           string   `json:"slug"`
-	Track          string   `json:"track"`
-	Level          string   `json:"level"`
+	Level          string   `json:"level"` // 学年字典 key；空值表示未指定学年
 	Audience       string   `json:"audience"`
 	Description    string   `json:"description"`
 	Summary        string   `json:"summary"` // 兼容旧 Lite 的别名，值与 Description 相同
@@ -116,6 +124,7 @@ type liteExample struct {
 
 type litePayload struct {
 	Version  int                 `json:"version"`
+	Levels   []liteLevel         `json:"levels"`
 	Courses  []liteCoursePayload `json:"courses"`
 	Cohorts  json.RawMessage     `json:"cohorts"`
 	Examples []liteExample       `json:"examples"`
@@ -268,9 +277,13 @@ func examplesOfCourses(courses []cloudCourse) []liteExample {
 	return out
 }
 
-// Content 组装 Lite 内容载荷：课程 / 班级 / 示例 / 课时一次下发，version 固定 3。
+// Content 组装 Lite 内容载荷：学年字典 / 课程 / 班级 / 示例 / 课时一次下发，version 固定 4。
 func (a *aggregate) Content() ([]byte, error) {
 	rawCohorts, err := a.cohortsPayload()
+	if err != nil {
+		return nil, err
+	}
+	levels, err := a.cloud.Levels(context.Background())
 	if err != nil {
 		return nil, err
 	}
@@ -279,6 +292,11 @@ func (a *aggregate) Content() ([]byte, error) {
 		return nil, err
 	}
 	examples := examplesOfCourses(courses)
+
+	liteLevels := make([]liteLevel, 0, len(levels))
+	for _, lv := range levels {
+		liteLevels = append(liteLevels, liteLevel{Key: lv.Key, Label: lv.Label, SortOrder: lv.SortOrder})
+	}
 
 	liteCourses := []liteCoursePayload{}
 	keyOfCourseID := map[string]string{}
@@ -297,7 +315,7 @@ func (a *aggregate) Content() ([]byte, error) {
 			mods = []string{}
 		}
 		liteCourses = append(liteCourses, liteCoursePayload{
-			ID: key, SourceCourseID: c.ID, Name: name, Slug: key, Track: c.Level, Level: c.Difficulty,
+			ID: key, SourceCourseID: c.ID, Name: name, Slug: key, Level: c.Level,
 			Audience: c.Audience, Description: c.Description, Summary: c.Description, Modules: mods, Online: c.Online,
 		})
 	}
@@ -355,6 +373,7 @@ func (a *aggregate) Content() ([]byte, error) {
 
 	return json.Marshal(litePayload{
 		Version:  ContentVersion,
+		Levels:   liteLevels,
 		Courses:  liteCourses,
 		Cohorts:  json.RawMessage(rawCohorts),
 		Examples: examples,

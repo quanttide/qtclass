@@ -3,7 +3,7 @@
 #
 # 验什么：
 #   1. provider 构建并用合成夹具起服务（GET /healthz、GET /content）
-#   2. /content 载荷：version=3、五类集合齐全、课时非空
+#   2. /content 载荷：version=4、五类集合齐全（含 levels 学年字典）、课时非空
 #   3. 跨域形态：OPTIONS 预检 204 且回显 Origin（浏览器壳能直接取）
 #   4. lite 以该 provider 为内容源构建，静态壳不含课程数据
 #   5. 无头浏览器渲染：课堂页出现 provider 给的课程名，课程主页出现 provider 给的课时标题
@@ -91,16 +91,18 @@ if python3 - "$TMP/content.json" << 'PY'
 import json, sys
 
 data = json.load(open(sys.argv[1]))
-assert data.get("version") == 3, f"version={data.get('version')}"
-for key in ("courses", "cohorts", "examples", "lessons"):
+assert data.get("version") == 4, f"version={data.get('version')}"
+for key in ("levels", "courses", "cohorts", "examples", "lessons"):
     assert isinstance(data.get(key), list) and data[key], f"{key} 缺失或为空"
 for gone in ("tasks", "taskProgress"):
     assert gone not in data, f"{gone} 应已随众包任务面下线"
-print(f"  version={data['version']} courses={len(data['courses'])} cohorts={len(data['cohorts'])} "
+for gone in ("track", "difficulty"):
+    assert f'"{gone}":' not in open(sys.argv[1]).read(), f"{gone} 应已随学年模型退场"
+print(f"  version={data['version']} levels={len(data['levels'])} courses={len(data['courses'])} cohorts={len(data['cohorts'])} "
       f"examples={len(data['examples'])} lessons={len(data['lessons'])}")
 PY
 then
-  pass "四类内容齐全且 version=3"
+  pass "五类内容齐全且 version=4"
 else
   fail "/content 载荷不合契约"
 fi
@@ -125,7 +127,7 @@ step "lite 构建"
 if [ ! -d "$REPO_ROOT/src/lite/node_modules" ]; then
   (cd "$REPO_ROOT/src/lite" && npm ci)
 fi
-(cd "$REPO_ROOT/src/lite" && VITE_QTCLASS_API_BASE_URL="http://localhost:$PORT" npm run build > "$TMP/build.log" 2>&1)
+(cd "$REPO_ROOT/src/lite" && QTCLASS_API_BASE_URL="http://localhost:$PORT" npm run build > "$TMP/build.log" 2>&1)
 if [ -f "$REPO_ROOT/src/lite/dist/index.html" ]; then
   pass "构建产物就位"
 else
@@ -152,7 +154,7 @@ done
 if [ -z "$CHROME" ]; then
   echo "  SKIP  未装 chrome，渲染断言跳过"
 else
-  (cd "$REPO_ROOT/src/lite" && ./node_modules/.bin/vite preview --port "$LITE_PORT" --strictPort > "$TMP/preview.log" 2>&1) &
+  (cd "$REPO_ROOT/src/lite" && exec ./node_modules/.bin/vite preview --port "$LITE_PORT" --strictPort > "$TMP/preview.log" 2>&1) &
   PREVIEW_PID=$!
   if wait_for_http "http://localhost:$LITE_PORT/"; then
     pass "静态壳服务可用"

@@ -58,7 +58,7 @@ qtclass provider 通过 `<API_BASE>/qtcloud-course` 读取，不直接访问课�
 | qtclass 端点 | 课程云来源 | 学习云来源 |
 |---|---|---|
 | `GET /courses` | `/courses` + `/lessons`（含展示与编排字段） | — |
-| `GET /content` | `/courses` + `/lessons`（含展示投影与 `examples`）+ `/lessons/{id}/scenes` + `/lessons/{id}/criteria` | `/classes` |
+| `GET /content` | `/courses` + `/levels` + `/lessons`（含展示投影与 `examples`）+ `/lessons/{id}/scenes` + `/lessons/{id}/criteria` | `/classes` |
 | `GET /cohorts` | — | `/classes`（原样下发） |
 
 众包上游 `qtcloud-crowd` 不再接入：原 `GET /tasks` 与 `/content` 的 `tasks` / `taskProgress` 随 Lite 实践页一起下线。
@@ -109,7 +109,8 @@ qtclass provider 聚合课程云与学习云，服务 Studio / Lite / Site，保
 | 数据 | 归属 | 存放 | 谁写 |
 |------|------|------|------|
 | Course / Lesson / Scene / Criterion | 课程云 | OSS `qtcloud-course-provider` | 课程云写入面，`role=admin` |
-| 课程展示与编排元数据（icon / badge / difficulty / audience / modules / stages） | 课程云 | `Course` 实体（`courses.json`） | 课程云写入面，`role=admin` |
+| 课程展示与编排元数据（icon / badge / badgeClass / audience / modules / stages） | 课程云 | `Course` 实体（`courses.json`） | 课程云写入面，`role=admin` |
+| 学年字典（`level` 取值与顺序；`Course.level` 存其 `key`） | 课程云 | `levels.json`（`GET /levels`） | 课程云写入面，`role=admin` |
 | 课程示例（title / action / url / note） | 课程云 | `Course.examples`（`courses.json`） | 课程云写入面，`role=admin` |
 | 课时展示投影（liteId / kicker / phase / lede / steps / tip / foot / type / duration） | 课程云 | `Lesson` 实体（`lessons.json`） | 课程云写入面，`role=admin` |
 | 课时顺序（课程蓝图摊平 → `/lessons` 返回顺序 → `sortOrder`） | 课程云 | 课程蓝图 `Blueprint` | 课程云写入面（`PUT /courses/{id}/blueprint`），`role=admin` |
@@ -125,7 +126,7 @@ qtclass provider 聚合课程云与学习云，服务 Studio / Lite / Site，保
 
 - **课程内容** → 课程云写入面（`POST/PUT/DELETE`，`role=admin`）：外键校验、Criterion 标题唯一（409）、ETag 条件写（412）。
 - **上架状态（`Course.online` / `Lesson.status`）** → 课程云写入面（`PUT /courses/{id}` / `PUT /lessons/{id}`，`role=admin`）。
-- **课程/课时展示投影与示例（icon / badge / difficulty / modules / stages、liteId / kicker / phase / lede / steps / tip / foot / type / duration、examples）** → 走课程云写入面（`PUT /courses/{id}` / `PUT /lessons/{id}`，`role=admin`）。课时顺序取课程蓝图摊平的 `/lessons` 返回顺序，provider 原样下发为 `sortOrder`；调序改蓝图（`PUT /courses/{id}/blueprint`），`stages` 只是 Studio 阶段编排、不承担顺序。
+- **课程/课时展示投影与示例（icon / badge / badgeClass / audience / modules / stages、liteId / kicker / phase / lede / steps / tip / foot / type / duration、examples）** → 走课程云写入面（`PUT /courses/{id}` / `PUT /lessons/{id}`，`role=admin`）。学年字典走课程云 `POST/PUT/DELETE /levels`（`role=admin`；被课程引用的字典项禁删禁停用）。课时顺序取课程蓝图摊平的 `/lessons` 返回顺序，provider 原样下发为 `sortOrder`；调序改蓝图（`PUT /courses/{id}/blueprint`），`stages` 只是 Studio 阶段编排、不承担顺序。
 - **任务** → 已下线：qtclass 不再读 qtcloud-crowd，`GET /tasks` 不再存在，`/content` 也不再带 `tasks` / `taskProgress`。
 - **班级状态与字段（含展示投影）** → `PUT /admin/cohorts/{id}`（需 `role=admin`）：透传令牌更新学习云 Class；三态只进不退、逐级迁移由学习云守卫。
 - **报名** → qtclass `POST /enroll` 代理学习云报名，落学习云 `Enrollment`（同班同人幂等）。
@@ -149,25 +150,25 @@ qtclass 对内容**只读不写**，也不存副本——破坏了就会出现�
 
 ```mermaid
 flowchart TD
-    REQ["GET /content"] --> CLOUD["课程云 /courses + /lessons"]
+    REQ["GET /content"] --> CLOUD["课程云 /courses + /lessons + /levels"]
     CLOUD --> G1{"Course.online = true"}
     G1 -- "未上架" --> DROP1["不进课堂"]
     G1 -- "上架" --> G2{"Lesson.status = published"}
     G2 -- "draft 等" --> DROP2["不下发，深链也取不到"]
-    G2 -- "published" --> OUT["/content 载荷 · courses · cohorts · lessons · examples"]
+    G2 -- "published" --> OUT["/content 载荷 · levels · courses · cohorts · lessons · examples"]
 ```
 
-- **`/content`（Lite 学员面）**：下发课程云 `Course.online=true` 的课程（及其 `examples`）与 `Lesson.status=published` 的课时；展示投影随课程云实体一起下发，无投影时使用字段缺省值；`cohorts` 取自学习云 `GET /classes`。
+- **`/content`（Lite 学员面）**：下发课程云 `Course.online=true` 的课程（及其 `examples`）、`Lesson.status=published` 的课时与 `/levels` 学年字典；展示投影随课程云实体一起下发，无投影时使用字段缺省值；`cohorts` 取自学习云 `GET /classes`。
 - **`/courses`（Studio 目录）**：只下发课程云 `Course.online=true` 的课程，与学员面同一上架口径；`stages` / `icon` / `badge` / `badgeClass` / `meta.modules` 直接取课程云实体字段，缺省时客户端兜底。未上架课程在 Studio 与 Lite 都不展示。
 
 键约束不是靠约定，是有测试拦着的：
 
-- qtclass `internal/content/consistency_test.go`：合成夹具里课程 `stages[].lessonIds` 必须落在本课程课时集内，课时 `courseId`、场景/验收引用与学习云导出 `learn/classes.json` 的 `course` 键必须在课程云键集内。
+- qtclass `internal/content/consistency_test.go`：合成夹具里课程 `stages[].lessonIds` 必须落在本课程课时集内，课时 `courseId`、场景/验收引用与学习云导出 `learn/classes.json` 的 `course` 键必须在课程云键集内；学年字典 `key` 唯一，课程 `level`（非空时）必须在字典键集内。
 
 ## 七、边界
 
 - qtclass 不直读课程云的 OSS 桶，只走 API；qtclass 也不再有自有桶或侧车文件（**禁止侧车**，见 `src/provider/AGENTS.md`）。
-- qtcloud-course 不依赖 qtclass；上架状态与展示投影（`Course.online` / `Lesson.status` / `icon` / `badge` / `difficulty` / `modules` / `stages` / `examples` / `liteId` / `steps` 等）都由课程云持有，课堂与 Studio 都从这里读取；
+- qtcloud-course 不依赖 qtclass；上架状态与展示投影（`Course.online` / `Lesson.status` / `Course.level` / `levels` 学年字典 / `icon` / `badge` / `badgeClass` / `modules` / `stages` / `examples` / `liteId` / `steps` 等）都由课程云持有，课堂与 Studio 都从这里读取；
 - qtcloud-learn 持有班级核心字段与展示投影（`signup` / `note` / `sections`）与报名；qtclass 原样透传。
 - 课程简介以课程云 `Course.description` 为准；`/content` 同时下发 `description` 与兼容旧 Lite 的 `summary`（值相同）。
 - 课时正文以课程云 `LessonContent / Scene / Criterion` 为正本；课堂展示用的 `steps[].blocks` 随课程云 `Lesson.steps` 下发，空时回退为课件提示。

@@ -10,16 +10,9 @@ use serde::Deserialize;
 use serde_json::Value;
 
 /// 当前支持的 `/content` 契约版本（对齐 qtclass-provider `content.ContentVersion`）。
-pub const SUPPORTED_CONTENT_VERSION: u64 = 3;
+pub const SUPPORTED_CONTENT_VERSION: u64 = 4;
 
-const COLLECTIONS: [&str; 6] = [
-    "courses",
-    "cohorts",
-    "examples",
-    "lessons",
-    "tasks",
-    "taskProgress",
-];
+const COLLECTIONS: [&str; 5] = ["levels", "courses", "cohorts", "examples", "lessons"];
 
 /// 校验通过后的载荷摘要。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +22,14 @@ pub struct Summary {
     pub lessons: usize,
     pub scenes: usize,
     pub criteria: usize,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ClassroomLevel {
+    key: String,
+    #[serde(default)]
+    label: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -105,6 +106,13 @@ pub fn validate_value(value: &Value) -> Result<Summary, Vec<String>> {
         }
     }
 
+    let level_items = root
+        .get("levels")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or(&[]);
+    validate_levels(level_items, &mut errors);
+
     let course_items = root
         .get("courses")
         .and_then(Value::as_array)
@@ -145,6 +153,45 @@ pub fn validate_value(value: &Value) -> Result<Summary, Vec<String>> {
     }
 }
 
+fn validate_levels(items: &[Value], errors: &mut Vec<String>) {
+    let mut keys = HashSet::new();
+    for (index, raw) in items.iter().enumerate() {
+        match serde_json::from_value::<ClassroomLevel>(raw.clone()) {
+            Ok(level) => {
+                if level.key.is_empty() {
+                    errors.push(format!(
+                        "内容载荷字段不合法：levels[{}].key 不应为空",
+                        index
+                    ));
+                    continue;
+                }
+                if !keys.insert(level.key.clone()) {
+                    errors.push(format!(
+                        "内容载荷字段不合法：levels 存在重复 key（{}）",
+                        level.key
+                    ));
+                }
+                if level.label.as_deref() == Some("") {
+                    errors.push(format!(
+                        "内容载荷字段不合法：levels[{}].label 不应为空串",
+                        index
+                    ));
+                }
+                if raw.get("sortOrder").and_then(Value::as_i64).is_none() {
+                    errors.push(format!(
+                        "内容载荷字段不合法：levels[{}].sortOrder 应为整数",
+                        index
+                    ));
+                }
+            }
+            Err(e) => errors.push(format!(
+                "内容载荷字段不合法：levels[{}] 不符合学年字典契约（{}）",
+                index, e
+            )),
+        }
+    }
+}
+
 fn validate_courses(items: &[Value], errors: &mut Vec<String>) -> HashSet<String> {
     let mut slugs = HashSet::new();
     for (index, raw) in items.iter().enumerate() {
@@ -159,6 +206,13 @@ fn validate_courses(items: &[Value], errors: &mut Vec<String>) -> HashSet<String
                 if course.slug.is_empty() {
                     errors.push(format!(
                         "内容载荷字段不合法：courses[{}].slug 不应为空",
+                        index
+                    ));
+                }
+                // 学年字典 key（空值表示未指定学年）；字典外学年允许（页面降级归尾）
+                if raw.get("level").and_then(Value::as_str).is_none() {
+                    errors.push(format!(
+                        "内容载荷字段不合法：courses[{}].level 应为字符串",
                         index
                     ));
                 }
@@ -272,8 +326,12 @@ mod tests {
 
     fn valid_payload() -> Value {
         json!({
-            "version": 3,
-            "courses": [{"id": "prod", "slug": "prod"}],
+            "version": 4,
+            "levels": [
+                {"key": "大二", "sortOrder": 2},
+                {"key": "大一", "label": "第一学年", "sortOrder": 1}
+            ],
+            "courses": [{"id": "prod", "slug": "prod", "level": "大一"}],
             "cohorts": [],
             "examples": [],
             "lessons": [{
@@ -302,9 +360,7 @@ mod tests {
                     "title": "标准",
                     "description": "判定"
                 }]
-            }],
-            "tasks": [],
-            "taskProgress": []
+            }]
         })
     }
 
@@ -314,7 +370,7 @@ mod tests {
         assert_eq!(
             summary,
             Summary {
-                version: 3,
+                version: 4,
                 courses: 1,
                 lessons: 1,
                 scenes: 1,
@@ -334,9 +390,39 @@ mod tests {
     #[test]
     fn rejects_missing_collection() {
         let mut payload = valid_payload();
-        payload.as_object_mut().unwrap().remove("tasks");
+        payload.as_object_mut().unwrap().remove("levels");
         let errors = validate_value(&payload).unwrap_err();
-        assert!(errors.iter().any(|e| e.contains("缺集合 tasks")));
+        assert!(errors.iter().any(|e| e.contains("缺集合 levels")));
+    }
+
+    #[test]
+    fn rejects_duplicate_level_key() {
+        let mut payload = valid_payload();
+        payload["levels"][0]["key"] = json!("大一");
+        let errors = validate_value(&payload).unwrap_err();
+        assert!(errors.iter().any(|e| e.contains("重复 key")));
+    }
+
+    #[test]
+    fn rejects_malformed_level() {
+        let mut payload = valid_payload();
+        payload["levels"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("sortOrder");
+        let errors = validate_value(&payload).unwrap_err();
+        assert!(errors.iter().any(|e| e.contains("levels[0]")));
+    }
+
+    #[test]
+    fn rejects_missing_course_level() {
+        let mut payload = valid_payload();
+        payload["courses"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("level");
+        let errors = validate_value(&payload).unwrap_err();
+        assert!(errors.iter().any(|e| e.contains("courses[0]")));
     }
 
     #[test]

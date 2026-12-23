@@ -42,14 +42,15 @@ afterEach(() => {
 })
 
 describe('课程页只放课程信息（班级元素已迁到学习页）', () => {
-  it('课程卡只留课名、简介、分级与上线状态', async () => {
+  it('课程卡只留课名、简介与上线状态（旧级别标签已退场）', async () => {
     stubApi({})
     render(<App />)
 
     const card = await screen.findByRole('link', { name: '示例编程 课程主页' })
     expect(within(card).getByRole('heading', { level: 3, name: '示例编程' })).toBeInTheDocument()
     expect(within(card).getByText('已上线')).toBeInTheDocument()
-    expect(within(card).getByText('入门')).toBeInTheDocument()
+    // 旧标签不再出现在课程卡上，学年在分组标题里
+    expect(within(card).queryByText('入门')).toBeNull()
     // 班级行（期名、班级状态、限额）与「已报名」徒标都不在课程卡上
     expect(within(card).queryByText('已报名')).toBeNull()
     expect(within(card).queryByText('首期')).toBeNull()

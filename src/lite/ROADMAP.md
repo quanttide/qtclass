@@ -16,18 +16,18 @@
 
 ### Changed
 
-- [ ] 内容闸门支持 `version: 4`：`Course.level` 为学年、`Content.levels` 为学年字典（`key` / `label?` / `sortOrder`）
-- [ ] 课程页按学年字典顺序（`sortOrder`）分组，标题取字典 `label`；未知学年排尾降级
-- [ ] 课程主页只显示学年（字典 `label`），课程卡去掉难度标签
-- [ ] 解耦 `quanttide-course` 的 `Level` / `LEVELS` 依赖，类型收回本仓；SDK 等课程云与课堂稳定后再写
+- [x] 内容闸门支持 `version: 4`：`Course.level` 为学年、`Content.levels` 为学年字典（`key` / `label?` / `sortOrder`）
+- [x] 课程页按学年字典顺序（`sortOrder`）分组，标题取字典 `label`（缺省回退 key）；未知学年排尾降级
+- [x] 课程主页只显示学年（字典 `label`），课程卡去掉难度标签
+- [x] 解耦 `quanttide-course` 的 `Level` / `LEVELS` 依赖，类型收回本仓（`models/level.ts`）；SDK 等课程云与课堂稳定后再写
 
 ### Removed
 
-- [ ] `LEVELS` / `DIFFICULTIES` 枚举校验、`stageOf` / `tracksOf` 本地映射与段位/难度展示
+- [x] `LEVELS` / `DIFFICULTIES` 枚举校验、`stageOf` / `tracksOf` 本地映射与段位/难度展示
 
 ### Notes
 
-- 与 provider `0.6.0`、课程云 `provider/v0.3.0-rc` 预发布同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端
+- 与 provider `0.6.0`、课程云 `provider/v0.3.0` 同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端。进度（2026-12-23）：实现与联调已落地（`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿），版本号与正式定版由用户决定
 - 版本号按破坏性变更由用户定（拟 `0.7.0`）；验收：`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 过，课程页按学年分组（大一…研二）
 
 ## 课堂消费与实践领券（v0.6 线，规划中）
@@ -44,7 +44,7 @@
 
 ## 内容壳化（当前主线）
 
-本仓只留壳：页面、路由、样式、文案在这里，课程 / 班级 / 示例 / 课时四类数据由 qtclass-provider 的 `GET /content` 下发，带 `version`。
+本仓只留壳：页面、路由、样式、文案在这里，学年字典 / 课程 / 班级 / 示例 / 课时五类数据由 qtclass-provider 的 `GET /content` 下发，带 `version`。
 
 - [x] provider 内容端点：五类数据一次下发，`version` 闸门
 - [x] 壳化：内容服务 + ContentGate（骨架/失败重试）+ 未知块降级；测试夹具用合成数据（`tests/fixtures/sample-content/`），验「provider 数据形状 → lite 渲染」整条链路

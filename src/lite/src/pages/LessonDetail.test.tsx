@@ -67,13 +67,13 @@ describe('课时详情', () => {
     expect(screen.getByText('课时未找到')).toBeInTheDocument()
   })
 
-  it('通识四门加职业一门进课程主页，按分级展示并标已上线', () => {
+  it('大一四门加大四一门进课程主页，按学年展示并标已上线', () => {
     window.history.pushState({}, '', '/')
     render(<App />)
-    expect(screen.getByRole('heading', { level: 2, name: '通识课程 · 大一' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '大一' })).toBeInTheDocument()
     expect(screen.getAllByRole('link', { name: /课程主页/ })).toHaveLength(5)
     expect(screen.getAllByText('已上线')).toHaveLength(5)
-    expect(screen.getByRole('heading', { level: 2, name: '职业课程 · 大四' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '大四' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: '示例实习 课程主页' })).toHaveAttribute(
       'href',
       '/courses/demo-intern',

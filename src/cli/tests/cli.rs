@@ -34,8 +34,12 @@ fn start_mock_provider(body: String) -> String {
 
 fn valid_payload() -> String {
     serde_json::json!({
-        "version": 3,
-        "courses": [{"id": "prod", "slug": "prod"}],
+        "version": 4,
+        "levels": [
+            {"key": "大二", "sortOrder": 2},
+            {"key": "大一", "label": "第一学年", "sortOrder": 1}
+        ],
+        "courses": [{"id": "prod", "slug": "prod", "level": "大一"}],
         "cohorts": [],
         "examples": [],
         "lessons": [{
@@ -64,9 +68,7 @@ fn valid_payload() -> String {
                 "title": "标准",
                 "description": "判定"
             }]
-        }],
-        "tasks": [],
-        "taskProgress": []
+        }]
     })
     .to_string()
 }
@@ -93,7 +95,7 @@ fn content_validate_accepts_valid_payload() {
     );
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("契约通过"));
-    assert!(stdout.contains("v3"));
+    assert!(stdout.contains("v4"));
 }
 
 #[test]

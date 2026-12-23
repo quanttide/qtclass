@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { getCourse } from '../models/course'
+import { levelLabel } from '../models/level'
 import { publishedLessonsOf, type Lesson } from '../models/lesson'
 import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
 import { examplesOf } from '../models/example'
@@ -64,9 +65,7 @@ function CourseDetail() {
   return (
     <main>
       <header className="lessonHero">
-        <span className="lessonKicker">
-          {course.track} · {course.level}
-        </span>
+        {course.level && <span className="lessonKicker">{levelLabel(course.level)}</span>}
         <h1>{course.name}</h1>
         <p>{course.description}</p>
       </header>

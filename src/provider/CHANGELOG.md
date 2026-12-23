@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `/content` 升 `version: 4`（学年模型）：课程只留一个学年 `level`（学年字典 `key`，空表示未指定），新增 `levels` 学年字典（`key` / `label?` / `sortOrder`，取自课程云 `GET /levels` 并按 `sortOrder` 升序），`track` 与 `difficulty` 退场
+- 学年字典缺失/畸形按契约错误处理；字典外学年不判整份载荷非法，原样透传由 Lite 归尾降级
+
+### Removed
+
+- `/content` 不再下发 `track` 与 `difficulty`；不设 v3 兼容期
+
 ## [0.5.0] - 2026-12-22
 
 ### Changed

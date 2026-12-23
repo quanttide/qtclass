@@ -73,19 +73,26 @@ Studio 课程列表的数据源形态。课程与课时实体（含展示字段�
 GET /content
 ```
 
-Lite 页面的内容载荷——课程、班级、示例、课时四类一次拿全（`cohorts` 来自学习云 `GET /classes`）：
+Lite 页面的内容载荷——学年字典、课程、班级、示例、课时五类一次拿全（`levels` 来自课程云 `GET /levels`，`cohorts` 来自学习云 `GET /classes`）：
 
 ```json
 {
-  "version": 3,
+  "version": 4,
+  "levels": [
+    { "key": "大一", "sortOrder": 1 },
+    { "key": "大二", "sortOrder": 2 },
+    { "key": "大三", "sortOrder": 3 },
+    { "key": "大四", "sortOrder": 4 },
+    { "key": "研一", "sortOrder": 5 },
+    { "key": "研二", "sortOrder": 6 }
+  ],
   "courses": [
     {
       "id": "vibe-coding",
       "sourceCourseId": "<课程云 Course.id>",
       "name": "AI编程",
       "slug": "vibe-coding",
-      "track": "通识",
-      "level": "入门",
+      "level": "大一",
       "audience": "不会写代码、想把想法做成能玩的东西的人",
       "description": "借助 AI 助手的编程方式，零基础也能产出可用代码。",
       "summary": "借助 AI 助手的编程方式，零基础也能产出可用代码。",
@@ -153,8 +160,10 @@ Lite 页面的内容载荷——课程、班级、示例、课时四类一次拿
 
 字段说明：
 
-- `version`：内容载荷契约版本，当前 `3`；Lite 按它判断能否渲染，版本不认识时页面给提示，不猜字段；
+- `version`：内容载荷契约版本，当前 `4`；v4 为学年模型（课程单一学年 `level` + `levels` 学年字典，`track` / `difficulty` 退场，不设 v3 兼容期）；Lite 按它判断能否渲染，版本不认识时页面给提示，不猜字段；
+- `levels`：学年字典（课程云 `GET /levels` 的投影：`key` / `label?` / `sortOrder`，按 `sortOrder` 升序）；Lite 按它分组，分组标题取 `label ?? key`；字典外学年（含空值）不判载荷非法，由 Lite 归尾降级；
 - `courses` / `lessons`：按白名单装配（见下）；课堂课程/课时带自身 `id` 与课程云来源 `sourceCourseId` / `sourceLessonId`；
+- `courses[].level`：学年字典 `key`（取自课程云 `Course.level`），空值表示未指定学年；
 - `courses[].description`：课程简介，取自课程云 `Course.description`；`courses[].summary` 是兼容旧 Lite 的别名，值相同；
 - `cohorts`：学习云 `GET /classes` 的班级实体（核心字段与展示投影 `note` / `sections` 都来自学习云）原样下发；报名入口只有一条——学习云报名（`POST /enroll` → `POST /classes/{id}/enrollments`），外部报名链接 `signup` 已下线，云端班级数据里不再携带；
 - `examples`：课程云 `Course.examples` 实体的展示投影（装配时补上 `course` 键，只汇总已上架课程）。
@@ -162,7 +171,7 @@ Lite 页面的内容载荷——课程、班级、示例、课时四类一次拿
 
 组装规则（课堂货架白名单）：
 
-- 课程：课程云 `Course.online=true` 才下发；展示与编排字段（`level` → `track`、`difficulty` → `level`、`audience`、`modules`、`description` → `description`/`summary`）直接取自课程实体；
+- 课程：课程云 `Course.online=true` 才下发；展示与编排字段（`level` 学年、`audience`、`modules`、`description` → `description`/`summary`）直接取自课程实体（`track` / `difficulty` 已退场）；
 - 课时：课程云 `Lesson.status=published` 才下发——`draft` 课时不下发，列表与深链都取不到；
 - `lessons[].content / scenes / criteria` 为课程云课时内容（`LessonContent / Scene / Criterion`），场景与验收随课程云下发；
 - `lessons[].steps` 为课堂侧展示步骤（来自课程云 `Lesson.steps`，含 `blocks`），用于课堂 Lite 的分步正文与复制块；空时回退为课件提示；

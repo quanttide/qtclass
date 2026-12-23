@@ -1,0 +1,26 @@
+[
+  {
+    "key": "大一",
+    "sortOrder": 1
+  },
+  {
+    "key": "大二",
+    "sortOrder": 2
+  },
+  {
+    "key": "大三",
+    "sortOrder": 3
+  },
+  {
+    "key": "大四",
+    "sortOrder": 4
+  },
+  {
+    "key": "研一",
+    "sortOrder": 5
+  },
+  {
+    "key": "研二",
+    "sortOrder": 6
+  }
+]

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 内容契约升级 `/content` v4：新增 `levels` 学年字典（`key` / `label?` / `sortOrder`），课程只留一个学年 `level`（字典 `key`，空表示未指定），去 `track` / `difficulty`；课程页按 `levels.sortOrder` 分组，标题取 `label ?? key`，未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签
+
+### Removed
+
+- 解耦 `quanttide-course` 的 `Level` / `LEVELS`：删除 `Difficulty` / `track`、`stageOf` / `tracksOf` 与 `LEVELS` / `DIFFICULTIES` 枚举校验；字段类型收回本仓（`models/level.ts` / `models/course.ts`）
+
 ## [0.6.4] - 2026-12-23
 
 ### Reverted

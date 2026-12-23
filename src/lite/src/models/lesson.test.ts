@@ -20,7 +20,8 @@ function lessonOf(name: string, sortOrder?: number): Lesson {
 
 function install(lessons: Lesson[]): void {
   setContentForTest({
-    version: 3,
+    version: 4,
+    levels: [],
     courses: [],
     cohorts: [],
     examples: [],

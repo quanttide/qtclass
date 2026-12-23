@@ -16,12 +16,15 @@ def test_content_is_anonymous(http: requests.Session, prov: str) -> None:
 
 
 def test_content_contract(http: requests.Session, prov: str, content: dict) -> None:
-    """四类内容齐全、version=3、有招生中的班；众包任务面已下线（不再下发 tasks / taskProgress）。"""
-    assert content.get("version") == 3, f"version={content.get('version')}"
-    for key in ("courses", "cohorts", "examples", "lessons"):
+    """五类内容齐全、version=4、有招生中的班；众包任务面已下线，学年模型去 track / difficulty。"""
+    assert content.get("version") == 4, f"version={content.get('version')}"
+    for key in ("levels", "courses", "cohorts", "examples", "lessons"):
         assert isinstance(content.get(key), list) and content[key], f"{key} 缺失或为空"
     for gone in ("tasks", "taskProgress"):
         assert gone not in content, f"{gone} 应已随众包任务面下线"
+    assert all(isinstance(lv.get("key"), str) and lv.get("key") for lv in content["levels"]), "levels 字典缺 key"
+    assert all(isinstance(c.get("level"), str) for c in content["courses"]), "courses[].level 应为学年字符串"
+    assert all("track" not in c and "difficulty" not in c for c in content["courses"]), "courses 不应再带 track / difficulty"
     recruiting = [c for c in content["cohorts"] if c.get("status") == "recruiting"]
     assert recruiting, "没有招生中的班，报名场景无从谈起"
 

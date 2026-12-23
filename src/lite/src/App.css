@@ -913,8 +913,8 @@
   font-size: 0.76rem;
 }
 
-/* 分级标题：通识课程 · 大一 */
-.trackHead {
+/* 分组标题：学年（大一…研二）与「我的班」 */
+.groupHead {
   font-size: 0.94rem;
   font-weight: 800;
   color: #10356b;

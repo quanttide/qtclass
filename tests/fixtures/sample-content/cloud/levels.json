@@ -1,0 +1,38 @@
+[
+  {
+    "id": "大一",
+    "key": "大一",
+    "sortOrder": 1,
+    "enabled": true
+  },
+  {
+    "id": "大二",
+    "key": "大二",
+    "sortOrder": 2,
+    "enabled": true
+  },
+  {
+    "id": "大三",
+    "key": "大三",
+    "sortOrder": 3,
+    "enabled": true
+  },
+  {
+    "id": "大四",
+    "key": "大四",
+    "sortOrder": 4,
+    "enabled": true
+  },
+  {
+    "id": "研一",
+    "key": "研一",
+    "sortOrder": 5,
+    "enabled": true
+  },
+  {
+    "id": "研二",
+    "key": "研二",
+    "sortOrder": 6,
+    "enabled": true
+  }
+]

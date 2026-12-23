@@ -23,9 +23,26 @@ func TestSampleContent_KeyConsistency(t *testing.T) {
 		}
 	}
 
+	var levels []struct {
+		Key       string `json:"key"`
+		SortOrder int    `json:"sortOrder"`
+	}
+	read("cloud/levels.json", &levels)
+	levelKeys := make(map[string]bool, len(levels))
+	for i, lv := range levels {
+		if lv.Key == "" {
+			t.Fatalf("levels[%d] 缺 key", i)
+		}
+		if levelKeys[lv.Key] {
+			t.Fatalf("学年字典 key 重复: %s", lv.Key)
+		}
+		levelKeys[lv.Key] = true
+	}
+
 	var courses []struct {
 		ID     string `json:"id"`
 		Name   string `json:"name"`
+		Level  string `json:"level"`
 		Stages []struct {
 			ID        string   `json:"id"`
 			Name      string   `json:"name"`
@@ -46,6 +63,9 @@ func TestSampleContent_KeyConsistency(t *testing.T) {
 			t.Fatalf("课程键重复: %s", key)
 		}
 		courseKeys[key] = true
+		if c.Level != "" && !levelKeys[c.Level] {
+			t.Fatalf("课程 %s 的 level=%q 不在学年字典键集", c.ID, c.Level)
+		}
 	}
 
 	var lessons []struct {

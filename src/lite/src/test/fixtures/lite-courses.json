@@ -4,8 +4,7 @@
     "sourceCourseId": "demo-create",
     "name": "示例创意",
     "slug": "demo-create",
-    "track": "通识",
-    "level": "入门",
+    "level": "大一",
     "audience": "示例学员",
     "modules": [
       "示例模块一",
@@ -19,8 +18,7 @@
     "sourceCourseId": "demo-office",
     "name": "示例办公",
     "slug": "demo-office",
-    "track": "通识",
-    "level": "入门",
+    "level": "大一",
     "audience": "示例学员",
     "modules": [
       "示例模块一"
@@ -33,8 +31,7 @@
     "sourceCourseId": "demo-code",
     "name": "示例编程",
     "slug": "demo-code",
-    "track": "通识",
-    "level": "入门",
+    "level": "大一",
     "audience": "示例学员",
     "modules": [
       "示例模块一",
@@ -48,8 +45,7 @@
     "sourceCourseId": "demo-write",
     "name": "示例写作",
     "slug": "demo-write",
-    "track": "通识",
-    "level": "入门",
+    "level": "大一",
     "audience": "示例学员",
     "modules": [
       "示例模块一"
@@ -62,8 +58,7 @@
     "sourceCourseId": "demo-intern",
     "name": "示例实习",
     "slug": "demo-intern",
-    "track": "职业",
-    "level": "实训",
+    "level": "大四",
     "audience": "示例学员",
     "modules": [
       "示例模块一"
@@ -76,8 +71,7 @@
     "sourceCourseId": "demo-hidden",
     "name": "隐藏示例",
     "slug": "demo-hidden",
-    "track": "领域",
-    "level": "进阶",
+    "level": "大三",
     "audience": "示例学员",
     "modules": [
       "示例模块一"

@@ -69,7 +69,7 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 		t.Fatalf("Content: %v", err)
 	}
 	for _, want := range []string{
-		`"version":3`, `"courses":`, `"cohorts":`, `"examples":`, `"lessons":`,
+		`"version":4`, `"levels":`, `"courses":`, `"cohorts":`, `"examples":`, `"lessons":`,
 		`"sourceCourseId":"demo-create"`, `"sourceLessonId":"create-01-one"`,
 		`"content":{"id":"create-01-one","courseId":"demo-create","title":"示例创意第一课","description":"示例创意第一课描述","status":"published","criteria":["create-01-one-c1"]}`,
 		`"scenes":[{`, `"criteria":[{`,
@@ -77,6 +77,12 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 	} {
 		if !strings.Contains(string(body), want) {
 			t.Fatalf("content 载荷缺 %s", want)
+		}
+	}
+	// v4：课程只留一个学年 level，track / difficulty 退场
+	for _, gone := range []string{`"track":`, `"difficulty":`} {
+		if strings.Contains(string(body), gone) {
+			t.Fatalf("content 载荷不应再含 %s: %.400s", gone, body)
 		}
 	}
 	// 众包任务面已下线：载荷里不应再有 tasks / taskProgress
@@ -91,7 +97,8 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 func writeFixture(t *testing.T, dir string) {
 	t.Helper()
 	files := map[string]string{
-		"cloud/courses.json":  `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":true,"icon":"📁","difficulty":"入门","modules":["示例模块一"]}]`,
+		"cloud/courses.json":  `[{"id":"c1","title":"课程一","name":"c1","level":"大一","description":"简介","online":true,"icon":"📁","modules":["示例模块一"]}]`,
+		"cloud/levels.json":   `[{"key":"大二","sortOrder":2},{"key":"大一","sortOrder":1}]`,
 		"cloud/lessons.json":  `[{"title":"课时一","id":"l1","courseId":"c1","content":"","status":"published","liteId":"l1","description":"课时描述","kicker":"第 1 课","steps":[{"num":1,"title":"第一步","do":"","blocks":[]}]}]`,
 		"cloud/scenes.json":   `[{"id":"s1","lessonId":"l1","title":"场景一","slug":"s1","body":"场景正文","choices":[],"sortOrder":1}]`,
 		"cloud/criteria.json": `[{"id":"c1","lessonId":"l1","title":"完成","description":"完成课时"}]`,
@@ -155,7 +162,7 @@ func TestAggregate_EntitiesFromCloud(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
 	path := filepath.Join(dir, "cloud", "courses.json")
-	newCloud := `[{"id":"c1","title":"云上标题","name":"c1","level":"通识","description":"简介","online":true}]`
+	newCloud := `[{"id":"c1","title":"云上标题","name":"c1","level":"大一","description":"简介","online":true}]`
 	if err := os.WriteFile(path, []byte(newCloud), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -180,7 +187,10 @@ func TestAggregate_EntitiesFromCloud(t *testing.T) {
 func TestHTTPCloud_StaleFallback(t *testing.T) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /courses", func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = w.Write([]byte(`[{"id":"c1","title":"课","name":"c1","level":"通识"}]`))
+		_, _ = w.Write([]byte(`[{"id":"c1","title":"课","name":"c1","level":"大一"}]`))
+	})
+	mux.HandleFunc("GET /levels", func(w http.ResponseWriter, _ *http.Request) {
+		_, _ = w.Write([]byte(`[{"key":"大二","sortOrder":2},{"key":"大一","sortOrder":1}]`))
 	})
 	mux.HandleFunc("GET /lessons", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`[{"title":"课1","id":"l1","courseId":"c1","content":""}]`))
@@ -192,19 +202,33 @@ func TestHTTPCloud_StaleFallback(t *testing.T) {
 	if err != nil || len(courses) != 1 || len(lessons) != 1 {
 		t.Fatalf("Load = (%d, %d, %v)", len(courses), len(lessons), err)
 	}
+	levels, err := cloud.Levels(context.Background())
+	if err != nil || len(levels) != 2 {
+		t.Fatalf("Levels = (%d, %v)", len(levels), err)
+	}
+	if levels[0].Key != "大一" || levels[1].Key != "大二" {
+		t.Fatalf("levels 应按 sortOrder 升序，got %v", []string{levels[0].Key, levels[1].Key})
+	}
 
 	// 过期 + 上游挂了 → 用上一份好的
 	srv.Close()
 	cloud.fetchedAt = time.Now().Add(-2 * cloudCacheTTL)
+	cloud.levelsFetchedAt = time.Now().Add(-2 * cloudCacheTTL)
 	courses, lessons, err = cloud.Load(context.Background())
 	if err != nil || len(courses) != 1 || len(lessons) != 1 {
 		t.Fatalf("stale Load = (%d, %d, %v)", len(courses), len(lessons), err)
+	}
+	if levels, err := cloud.Levels(context.Background()); err != nil || len(levels) != 2 {
+		t.Fatalf("stale Levels = (%d, %v)", len(levels), err)
 	}
 
 	// 从没成功过 + 上游挂了 → 报错
 	dead := NewHTTPCloud("http://127.0.0.1:1")
 	if _, _, err := dead.Load(context.Background()); err == nil {
 		t.Fatal("无缓存时上游不可用应报错")
+	}
+	if _, err := dead.Levels(context.Background()); err == nil {
+		t.Fatal("无缓存时学年字典上游不可用应报错")
 	}
 }
 
@@ -231,7 +255,7 @@ func TestAggregate_OfflineCourseHiddenFromBoth(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
 	path := filepath.Join(dir, "cloud", "courses.json")
-	fresh := `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":false}]`
+	fresh := `[{"id":"c1","title":"课程一","name":"c1","level":"大一","description":"简介","online":false}]`
 	if err := os.WriteFile(path, []byte(fresh), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -257,9 +281,9 @@ func TestAggregate_StudioOnlyOnlineCourses(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
 	cloud := filepath.Join(dir, "cloud", "courses.json")
-	all := `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":true},` +
-		`{"id":"c2","title":"课程二","name":"c2","level":"通识","description":"未上架","online":false},` +
-		`{"id":"c3","title":"课程三","name":"c3","level":"通识","description":"无展示元数据","online":true}]`
+	all := `[{"id":"c1","title":"课程一","name":"c1","level":"大一","description":"简介","online":true},` +
+		`{"id":"c2","title":"课程二","name":"c2","level":"大一","description":"未上架","online":false},` +
+		`{"id":"c3","title":"课程三","name":"c3","level":"大一","description":"无展示元数据","online":true}]`
 	if err := os.WriteFile(cloud, []byte(all), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -299,7 +323,7 @@ func TestAggregate_PublishedLessonIncluded(t *testing.T) {
 func TestAggregate_LessonSortOrderFollowsCourseCloud(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
-	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":true,` +
+	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"大一","description":"简介","online":true,` +
 		`"stages":[{"id":"s1","name":"阶段","lessonIds":["ghost-lesson","l1"]}]}]`
 	if err := os.WriteFile(filepath.Join(dir, "cloud", "courses.json"), []byte(courses), 0o644); err != nil {
 		t.Fatal(err)
@@ -334,9 +358,9 @@ func TestAggregate_ExamplesFromCloud(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
 	cloud := filepath.Join(dir, "cloud", "courses.json")
-	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"通识","description":"简介","online":true,"examples":[` +
+	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"大一","description":"简介","online":true,"examples":[` +
 		`{"title":"上线示例","action":"试玩","url":"https://example.com/a","note":"示例说明"}]},` +
-		`{"id":"c2","title":"课程二","name":"c2","level":"通识","description":"未上架","online":false,"examples":[` +
+		`{"id":"c2","title":"课程二","name":"c2","level":"大一","description":"未上架","online":false,"examples":[` +
 		`{"title":"未上架示例","action":"试玩","url":"https://example.com/b","note":"不应下发"}]}]`
 	if err := os.WriteFile(cloud, []byte(courses), 0o644); err != nil {
 		t.Fatal(err)
@@ -350,6 +374,54 @@ func TestAggregate_ExamplesFromCloud(t *testing.T) {
 	}
 	if strings.Contains(string(body), "未上架示例") {
 		t.Fatalf("未上架课程的示例不应下发: %.400s", body)
+	}
+}
+
+// 学年字典随课程云下发：按 sortOrder 排序，label / sortOrder 原样透传；
+// 字典外学年（含空值）不判整份载荷非法，原样下发由 lite 归尾降级。
+func TestAggregate_LevelsProjectionAndUnknownLevel(t *testing.T) {
+	dir := t.TempDir()
+	writeFixture(t, dir)
+	levels := `[{"key":"大二","label":"二年级","sortOrder":2},{"key":"大一","sortOrder":1}]`
+	if err := os.WriteFile(filepath.Join(dir, "cloud", "levels.json"), []byte(levels), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	courses := `[{"id":"c1","title":"课程一","name":"c1","level":"研一","description":"简介","online":true},` +
+		`{"id":"c2","title":"课程二","name":"c2","level":"","description":"未指定学年","online":true}]`
+	if err := os.WriteFile(filepath.Join(dir, "cloud", "courses.json"), []byte(courses), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var payload litePayload
+	if err := json.Unmarshal(body, &payload); err != nil {
+		t.Fatal(err)
+	}
+	if len(payload.Levels) != 2 {
+		t.Fatalf("levels = %+v", payload.Levels)
+	}
+	if payload.Levels[0].Key != "大一" || payload.Levels[0].Label != "" || payload.Levels[0].SortOrder != 1 {
+		t.Fatalf("levels[0] = %+v", payload.Levels[0])
+	}
+	if payload.Levels[1].Key != "大二" || payload.Levels[1].Label != "二年级" || payload.Levels[1].SortOrder != 2 {
+		t.Fatalf("levels[1] = %+v", payload.Levels[1])
+	}
+	if len(payload.Courses) != 2 || payload.Courses[0].Level != "研一" || payload.Courses[1].Level != "" {
+		t.Fatalf("未知/空学年应原样透传: %+v", payload.Courses)
+	}
+}
+
+// 学年字典缺失按契约错误处理，不给半份载荷。
+func TestAggregate_LevelsMissingFails(t *testing.T) {
+	dir := t.TempDir()
+	writeFixture(t, dir)
+	if err := os.Remove(filepath.Join(dir, "cloud", "levels.json")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := NewDirSource(dir, &fakeLearning{}).Content(); err == nil {
+		t.Fatal("缺学年字典时 Content 应报错")
 	}
 }
 

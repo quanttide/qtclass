@@ -34,9 +34,10 @@ describe('内容服务', () => {
     expect(() => currentContent()).toThrow(/尚未装载/)
   })
 
-  it('一次拿全四类数据', async () => {
+  it('一次拿全五类数据（含学年字典）', async () => {
     stubFetch(testContent)
     const content = await loadContent()
+    expect(content.levels.length).toBe(testContent.levels.length)
     expect(content.courses.length).toBe(testContent.courses.length)
     expect(content.lessons.length).toBe(testContent.lessons.length)
     expect(content.cohorts.length).toBe(testContent.cohorts.length)
@@ -54,6 +55,32 @@ describe('内容服务', () => {
     delete rest.lessons
     stubFetch(rest)
     await expect(reloadContent()).rejects.toThrow(/缺 lessons/)
+  })
+
+  it('缺 levels 学年字典：抛 ContentError 并点名', async () => {
+    const rest: Record<string, unknown> = { ...testContent }
+    delete rest.levels
+    stubFetch(rest)
+    await expect(reloadContent()).rejects.toThrow(/缺 levels/)
+  })
+
+  it('levels 字典项结构不合法或 key 重复：抛 ContentError', async () => {
+    stubFetch({
+      ...testContent,
+      levels: [{ key: '大一', sortOrder: 1 }, { key: '大一', sortOrder: 2 }],
+    })
+    await expect(reloadContent()).rejects.toThrow(/重复 key/)
+    stubFetch({ ...testContent, levels: [{ key: '大一' }] })
+    await expect(reloadContent()).rejects.toThrow(/sortOrder/)
+  })
+
+  it('字典外学年不判整份载荷非法（归尾降级由页面负责）', async () => {
+    stubFetch({
+      ...testContent,
+      courses: [{ ...testContent.courses[0], level: '研三' }],
+    })
+    const content = await reloadContent()
+    expect(content.courses[0].level).toBe('研三')
   })
 
   it('网关 504：带状态码抛出，闸门据此提示「正在唤醒」', async () => {

@@ -33,7 +33,7 @@ src/
 
 ## 数据面
 
-契约静态先行：页面只认 `models/lesson.ts` 等模型的形状，数据源当前由 provider `GET /content` 下发（课程 / 班级 / 示例 / 课时四类）；provider 版本升级时页面不动。提交通道未开放，课时详情只读。
+契约静态先行：页面只认 `models/lesson.ts` 等模型的形状，数据源当前由 provider `GET /content` 下发（学年字典 / 课程 / 班级 / 示例 / 课时五类，`version: 4`）；provider 版本升级时页面不动。提交通道未开放，课时详情只读。
 
 **实践页已下线**：原货架（任务书、两把尺筛选、任务详情、评语页）与任务模型整体移除，`/practice`、`/tasks/:slug`、`/feedback` 重定向回课程页。任务书归 `qtcloud-crowd`，当前不再进入课堂；需要回到课堂时走课程云的课时（如生产实习阶段二）。
 

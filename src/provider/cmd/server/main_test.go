@@ -150,6 +150,7 @@ func TestContent(t *testing.T) {
 	}
 	var payload struct {
 		Version  int               `json:"version"`
+		Levels   []json.RawMessage `json:"levels"`
 		Courses  []json.RawMessage `json:"courses"`
 		Cohorts  []json.RawMessage `json:"cohorts"`
 		Examples []json.RawMessage `json:"examples"`
@@ -158,16 +159,22 @@ func TestContent(t *testing.T) {
 	if err := json.Unmarshal(body, &payload); err != nil {
 		t.Fatalf("payload is not valid JSON: %v", err)
 	}
-	if payload.Version != 3 {
+	if payload.Version != 4 {
 		t.Fatalf("version = %d", payload.Version)
 	}
-	// 四类集合一次给全，缺一类页面就少一块
+	// 五类集合一次给全，缺一类页面就少一块
 	for name, n := range map[string]int{
-		"courses": len(payload.Courses), "cohorts": len(payload.Cohorts),
+		"levels": len(payload.Levels), "courses": len(payload.Courses), "cohorts": len(payload.Cohorts),
 		"examples": len(payload.Examples), "lessons": len(payload.Lessons),
 	} {
 		if n == 0 {
 			t.Fatalf("content.%s is empty", name)
+		}
+	}
+	// 学年模型：课程只留一个 level（学年），track / difficulty 退场
+	for _, gone := range []string{`"track":`, `"difficulty":`} {
+		if strings.Contains(string(body), gone) {
+			t.Fatalf("content 载荷不应再含 %s", gone)
 		}
 	}
 	// 众包任务面已下线：/content 不再下发 tasks / taskProgress

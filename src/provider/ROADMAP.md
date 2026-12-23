@@ -15,7 +15,7 @@
 | `0.5.0-rc.1` | 已发布（2026-12-22） | 自 `0.5.0-beta.4` 晋级发布候选，无代码变更 |
 | `0.5.0` | 已发布（2026-12-22） | 正式版：自 rc.1 定版，无代码变更；契约冻结，此后非破坏性归 `0.5.x`、破坏性归 `0.6.0` |
 | `0.5.x` | 规划中 · 条件项 | 支付回调白名单（待 qtcloud-pay F3/T5）与业务拍板后立项的条件项：报名校验余额/订单、课堂扣费校验学习云状态、价格进 `/content`（`version` 升级）、支付配置启动必填 |
-| `0.6.0` | 规划中（正式发布） | 学年模型：课程云 `provider/v0.3.0` 后，`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典、去 `track`/`difficulty`；与 lite 同窗切换。预发布清单见 [TODO.md](TODO.md) |
+| `0.6.0` | 实现已完成 · 待预发布/定版 | 学年模型：课程云 `provider/v0.3.0` 后，`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典、去 `track`/`difficulty`；与 lite 同窗切换。预发布清单见 [TODO.md](TODO.md) |
 
 原 `0.4.5` 非破坏性线未单独定版，全部改动并入 `0.5.0` 线；当前 `0.5.0` 已定版，剩余条件项改挂 `0.5.x`，原实践领券条目挂起（见下）。
 
@@ -25,16 +25,17 @@
 
 ### Changed
 
-- [ ] `/content` 升 `version: 4`：课程项 `level` 改为学年（取课程云 `Course.level`），新增 `levels` 学年字典（`key` / `label?` / `sortOrder`），`track` 与难度的 `level` 语义一并退场
-- [ ] provider 读取层：`cloudCourse` 去 `Difficulty`；`liteCoursePayload` 去 `Track`，`Level` 取 `c.Level`；学年字典透传自课程云
+- [x] `/content` 升 `version: 4`：课程项 `level` 改为学年（取课程云 `Course.level`），新增 `levels` 学年字典（`key` / `label?` / `sortOrder`，按 `sortOrder` 升序），`track` 与难度的 `level` 语义一并退场
+- [x] provider 读取层：`cloudCourse` 去 `Difficulty`；`liteCoursePayload` 去 `Track`，`Level` 取 `c.Level`；学年字典透传自课程云 `GET /levels`
 
 ### Removed
 
-- [ ] `/content` 不再下发 `track` 与难度；不设 `/content` v3 兼容期（旧 lite 内容闸门与 lite 同步升级）
+- [x] `/content` 不再下发 `track` 与难度；不设 `/content` v3 兼容期（旧 lite 内容闸门与 lite 同步升级）
 
 ### Notes
 
 - 上游依赖：课程云 `provider/v0.3.0`（`Course.level` 改学年、`difficulty` 下线、学年字典后台可维护、`高级微观` / `高级宏观` / `高级计量` 同批上架，`level: 研一`）
+- 进度（2026-12-23）：实现与联调已落地（`go test ./...`、`./tests/provider-lite-e2e.sh` 全绿）；预发布与正式定版由用户决定（未设版本号）
 - `GET /courses`（Studio 投影）不受影响：`badge` / `badgeClass` 仍直读课程云
 - 版本号：`0.5.0` 契约冻结后，破坏性归 `0.6.0`（沿用本仓分线口径）；正式定版由用户决定
 - 验收：`go test ./...`、`./tests/provider-lite-e2e.sh` 过；`/content` 回读为 v4、课程 `level` 为学年且无 `track`/`difficulty`，`levels` 按 `sortOrder` 下发
