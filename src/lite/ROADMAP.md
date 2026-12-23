@@ -10,6 +10,26 @@
 - [ ] **真账号线上点一次报名**：报名已切学习云（provider `POST /enroll` 代理学习云 Enrollment）——仍需真实账号在 lite.class 点一次，报名链路才算闭环
 - [ ] **内容图片资产跟数据走**：课时 `hello-world` 的 `game-preview.png`（348 KB）还住本仓 `public/lessons/`，课程数据在课程云实体、JSON 引用 `/lessons/hello-world/game-preview.png`——图跟课程内容资产走课程云还是留仓，归属定后执行
 
+## 学年模型（内容契约 v4，正式发布计划）
+
+跟随课程云 `provider/v0.3.0` 与 provider `0.6.0`：内容契约 `/content` 升 v4，课程只留一个 `level`（学年），学段（通识/学科/领域/职业）与难度（入门/进阶/实训）整体退场；学年取值与展示顺序由课程云后台可维护的学年字典下发（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`）。预发布（alpha/beta/rc）清单见 [TODO.md](TODO.md)；正式发布与 provider `0.6.0` 同窗。
+
+### Changed
+
+- [ ] 内容闸门支持 `version: 4`：`Course.level` 为学年、`Content.levels` 为学年字典（`key` / `label?` / `sortOrder`）
+- [ ] 课程页按学年字典顺序（`sortOrder`）分组，标题取字典 `label`；未知学年排尾降级
+- [ ] 课程主页只显示学年（字典 `label`），课程卡去掉难度标签
+- [ ] 解耦 `quanttide-course` 的 `Level` / `LEVELS` 依赖，类型收回本仓；SDK 等课程云与课堂稳定后再写
+
+### Removed
+
+- [ ] `LEVELS` / `DIFFICULTIES` 枚举校验、`stageOf` / `tracksOf` 本地映射与段位/难度展示
+
+### Notes
+
+- 与 provider `0.6.0`、课程云 `provider/v0.3.0-rc` 预发布同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端
+- 版本号按破坏性变更由用户定（拟 `0.7.0`）；验收：`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 过，课程页按学年分组（大一…研二）
+
 ## 课堂消费与实践领券（v0.6 线，规划中）
 
 本批功能**继续 `0.6` 版本线，不升 `0.7`**，随 `lite/v0.6.x` 发布（首版 `lite/v0.6.2`）。依赖 provider `0.4.5` 的课堂扣费与实践发券协作；价格字段若随 provider `0.5.0` 进入 `/content` v4，本仓同步升级内容闸门，不另开版本线。学员端只做展示与操作，账务与定价全在服务端。
@@ -19,7 +39,7 @@
 - [x] 我的钱包：在「我的」页新增余额、消费流水与「我的代金券」入口（面值、状态 issued/used/expired、有效期）；未登录不展示
 - [ ] 实践领券（获取代金券）：任务详情展示奖励规则（面额/发放条件）；交付验收通过后展示已到账代金券与到账提醒（已先提供我的钱包查看；规则展示与到账提醒待接）
 - [ ] 开放决策：实践券是验收通过自动到账还是学员手动领取；若需手动领取，provider 增加领取端点后本仓再接
-- [ ] 内容闸门：若 provider `/content` 升 v4 携带价格/产品字段，校验与渲染同步升级
+- [ ] 内容闸门：`/content` v4 的学年模型升级见「学年模型」一节；价格/产品字段若立项，随之后的载荷版本同步升级
 - [x] 测试：mock provider 覆盖余额、扣费幂等、余额不足、代金券列表与状态展示
 
 ## 内容壳化（当前主线）

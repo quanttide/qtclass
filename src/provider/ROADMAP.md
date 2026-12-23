@@ -14,9 +14,30 @@
 | `0.5.0-beta.4` | 已发布（2026-12-22） | 统一 `AuthMiddleware`（本地 RS256 验签）、旧鉴权路径清理、`POST /orders` 服务端定价收敛、消费记录契约文档、`sortOrder` 修复与依赖收口 |
 | `0.5.0-rc.1` | 已发布（2026-12-22） | 自 `0.5.0-beta.4` 晋级发布候选，无代码变更 |
 | `0.5.0` | 已发布（2026-12-22） | 正式版：自 rc.1 定版，无代码变更；契约冻结，此后非破坏性归 `0.5.x`、破坏性归 `0.6.0` |
-| `0.5.x` | 规划中 · 条件项 | 支付回调白名单（待 qtcloud-pay F3/T5）与业务拍板后立项的条件项：报名校验余额/订单、课堂扣费校验学习云状态、价格进 `/content`（`version` v4）、支付配置启动必填 |
+| `0.5.x` | 规划中 · 条件项 | 支付回调白名单（待 qtcloud-pay F3/T5）与业务拍板后立项的条件项：报名校验余额/订单、课堂扣费校验学习云状态、价格进 `/content`（`version` 升级）、支付配置启动必填 |
+| `0.6.0` | 规划中（正式发布） | 学年模型：课程云 `provider/v0.3.0` 后，`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典、去 `track`/`difficulty`；与 lite 同窗切换。预发布清单见 [TODO.md](TODO.md) |
 
 原 `0.4.5` 非破坏性线未单独定版，全部改动并入 `0.5.0` 线；当前 `0.5.0` 已定版，剩余条件项改挂 `0.5.x`，原实践领券条目挂起（见下）。
+
+## [0.6.0] — 学年模型（正式发布计划）
+
+课程云 `provider/v0.3.0` 把 `Course.level` 从段位（通识/学科/领域/职业）改为学年，并删除 `difficulty`；学年取值与顺序改为课程云后台可维护的字典（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`）。本线做课堂侧投影收敛：`/content` 升 v4，课程只留一个学年 `level`，新增 `levels` 学年字典；预发布（alpha/beta/rc）清单见 [TODO.md](TODO.md)，随课程云 `provider/v0.3.0-rc` 预发布与 lite 同窗切换。
+
+### Changed
+
+- [ ] `/content` 升 `version: 4`：课程项 `level` 改为学年（取课程云 `Course.level`），新增 `levels` 学年字典（`key` / `label?` / `sortOrder`），`track` 与难度的 `level` 语义一并退场
+- [ ] provider 读取层：`cloudCourse` 去 `Difficulty`；`liteCoursePayload` 去 `Track`，`Level` 取 `c.Level`；学年字典透传自课程云
+
+### Removed
+
+- [ ] `/content` 不再下发 `track` 与难度；不设 `/content` v3 兼容期（旧 lite 内容闸门与 lite 同步升级）
+
+### Notes
+
+- 上游依赖：课程云 `provider/v0.3.0`（`Course.level` 改学年、`difficulty` 下线、学年字典后台可维护、`高级微观` / `高级宏观` / `高级计量` 同批上架，`level: 研一`）
+- `GET /courses`（Studio 投影）不受影响：`badge` / `badgeClass` 仍直读课程云
+- 版本号：`0.5.0` 契约冻结后，破坏性归 `0.6.0`（沿用本仓分线口径）；正式定版由用户决定
+- 验收：`go test ./...`、`./tests/provider-lite-e2e.sh` 过；`/content` 回读为 v4、课程 `level` 为学年且无 `track`/`difficulty`，`levels` 按 `sortOrder` 下发
 
 ## v0.1：模型定义进契约（不铺接口）
 
@@ -132,7 +153,7 @@
 - [ ] 支付渠道异步回调白名单路由：不走用户 JWT 鉴权，不暴露 `X-Admin-Token`（依赖 qtcloud-pay F3/T5；pay 尚无回调端点，待上游交付）
 - [ ] 若报名需校验余额或订单：`POST /enroll` 增加付费/额度门槛，改变既有免费报名语义
 - [ ] 若课堂扣费改为校验报名 / 班级进行中 / 课时进度：接入学习云状态校验，未满足条件的课时访问语义调整
-- [ ] 若价格或支付字段进入 `/content`：载荷升级 `version`（如 v3 → v4），Lite 版本闸门同步升级
+- [ ] 若价格或支付字段进入 `/content`：载荷升级 `version`（`v4` 已由 `0.6.0` 学年模型占用，本项若立项随下一载荷版本升级），Lite 版本闸门同步升级
 - [ ] 若部分支付配置改为启动必填（未配置即失败）：既有部署补环境变量
 
 ### 待重定（原实践领券，挂起）

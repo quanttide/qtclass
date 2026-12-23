@@ -1,0 +1,36 @@
+# TODO — qtclass-lite
+
+可直接动手的细节，包内改动，有类型检查、测试或视觉验证兜底。需与人对齐的事项见 [ROADMAP.md](ROADMAP.md)。
+
+## 学年模型预发布（0.7.0 线）
+
+预发布计划；正式发布范围与验收见 ROADMAP「学年模型（内容契约 v4，正式发布计划）」。上游是课程云 `provider/v0.3.0` 与 provider `0.6.0` 的 `/content` v4（课程单一 `level` = 学年、`levels` 学年字典、无 `track`/`difficulty`）。
+
+### 0.7.0-alpha.1 — 模型、校验、渲染
+
+- [ ] 解耦 SDK：删除对 `quanttide-course` 的 `Level` / `LEVELS` 依赖（`models` 内类型收回本仓，`CourseId` / `CourseKey` 先留本仓）；`react-quanttide-course` 组件依赖的处置另定
+- [ ] `models/course.ts`：删 `Difficulty` 与 `track`，`level: string`（学年 key）；字段注释改为学年
+- [ ] `models/content.ts`：`Content.version` 支持 4；新增 `levels` 学年字典（`key` / `label?` / `sortOrder`）
+- [ ] `services/contentValidation.ts`：删 `LEVELS` / `DIFFICULTIES` 枚举校验；校验 `levels` 字典结构（唯一 key、有序字段）与 `course.level` 非空字符串；未知学年 key 不判整份载荷非法（归尾降级）
+- [ ] `pages/Classroom.tsx`：删 `stageOf` / `tracksOf` 与 `LEVELS` import；按 `levels.sortOrder` 分组，标题用 `label ?? key`；组内保持 `/content` 顺序
+- [ ] `pages/CourseDetail.tsx`：`{course.track} · {course.level}` 改为只显示学年（字典 `label`）
+- [ ] 课程卡：去掉难度标签（`renderCard` 的 `<span>{course.level}</span>`）
+- [ ] 夹具：`src/lite/src/test/fixtures/lite-courses.json`、`tests/fixtures/sample-content/cloud/courses.json` 换学年 + 学年字典；补未知学年排尾用例
+- [ ] 单测：`Classroom.test.tsx`（按字典序分组、标题取 label、未知归尾）、`LessonDetail.test.tsx` 的标题断言、内容校验单测同步
+
+### 0.7.0-beta.1 — 组件链路
+
+- [ ] 对齐 provider `/content` v4 形状，`npm test`、`npm run build` 全过
+- [ ] `./tests/provider-lite-e2e.sh` 全绿（provider + lite 同栈）
+- [ ] 术语清理：`track` / 难度 / 段位（通识 / 学科 / 领域 / 职业）残留 grep 清零（含 README、docs、注释）
+
+### 0.7.0-rc.1 — 与课程云 / provider 预发布同窗
+
+- [ ] provider `0.6.0-rc` 与课程云 `provider/v0.3.0-rc` 上线后，同窗发布 lite `0.7.0-rc`
+- [ ] 线上回读课程页分组（大一…研二）与课程主页学年
+- [ ] 验收通过后由用户定版（不自主 tag 正式版）
+
+### 暂不做
+
+- 不兼容 `/content` v3：不设双字段/兼容期
+- 不重写 SDK：等课程云与课堂稳定后再封装 `quanttide-course-toolkit`
