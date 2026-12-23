@@ -4,9 +4,11 @@
 
 ## 学年模型预发布（0.7.0 线）
 
-预发布计划；正式发布范围与验收见 ROADMAP「学年模型（内容契约 v4，正式发布计划）」。上游是课程云 `provider/v0.3.0` 与 provider `0.6.0` 的 `/content` v4（课程单一 `level` = 学年、`levels` 学年字典、无 `track`/`difficulty`）。
+预发布计划；正式发布范围与验收见 ROADMAP「学年模型（内容契约 v4，正式发布计划）」。上游课程云 `provider/v0.3.0` 已于 2026-12-23 正式发布（`/levels` 学年字典已上线）；provider `0.6.0` 的 `/content` v4（课程单一 `level` = 学年、`levels` 学年字典、无 `track`/`difficulty`）待实现，与 lite 同窗切换。
 
-### 0.7.0-alpha.1 — 模型、校验、渲染
+### 0.7.0-alpha.1 — 模型、校验、渲染（可开工）
+
+先按 `/content` v4 契约与夹具实现，待 provider `0.6.0-alpha.1` 产出后对齐联调。
 
 - [ ] 解耦 SDK：删除对 `quanttide-course` 的 `Level` / `LEVELS` 依赖（`models` 内类型收回本仓，`CourseId` / `CourseKey` 先留本仓）；`react-quanttide-course` 组件依赖的处置另定
 - [ ] `models/course.ts`：删 `Difficulty` 与 `track`，`level: string`（学年 key）；字段注释改为学年
@@ -24,11 +26,13 @@
 - [ ] `./tests/provider-lite-e2e.sh` 全绿（provider + lite 同栈）
 - [ ] 术语清理：`track` / 难度 / 段位（通识 / 学科 / 领域 / 职业）残留 grep 清零（含 README、docs、注释）
 
-### 0.7.0-rc.1 — 与课程云 / provider 预发布同窗
+### 0.7.0-rc.1 — 与 provider 同窗预发布
 
-- [ ] provider `0.6.0-rc` 与课程云 `provider/v0.3.0-rc` 上线后，同窗发布 lite `0.7.0-rc`
+进入条件：provider `0.6.0` 产出并可同窗发布（上游课程云 `0.3.0` 已就绪）。
+
+- [ ] 同窗发布 provider `0.6.0-rc` 与 lite `0.7.0-rc`
 - [ ] 线上回读课程页分组（大一…研二）与课程主页学年
-- [ ] 验收通过后由用户定版（不自主 tag 正式版）
+- [ ] 验收通过后由用户定版 `0.6.0` / `0.7.0`（不自主 tag 正式版）
 
 ### 暂不做
 

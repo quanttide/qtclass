@@ -4,9 +4,11 @@
 
 ## 学年模型预发布（0.6.0 线）
 
-预发布计划；正式发布范围与验收见 ROADMAP「学年模型（正式发布计划）」。上游是课程云 `provider/v0.3.0`（`Course.level` 改学年、`difficulty` 下线、学年字典后台可维护，初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`）；课程云 `provider/v0.3.0-rc` 预发布上线后，课堂（provider + lite）同一发布窗口切换。
+预发布计划；正式发布范围与验收见 ROADMAP「学年模型（正式发布计划）」。上游是课程云 `provider/v0.3.0`：2026-12-23 已正式发布（`Course.level` 改学年、`difficulty` 下线、学年字典 `GET /levels` 已上线，初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`；跳过 rc）。课堂（provider + lite）在同一发布窗口切换 `/content` v4。
 
-### 0.6.0-alpha.1 — 契约与投影
+### 0.6.0-alpha.1 — 契约与投影（可开工）
+
+上游 `/levels` 已上线（2026-12-23），可直接读取真实响应核对字段形状；单测与 e2e 仍用夹具。
 
 - [ ] `internal/content/cloud.go`：删 `cloudCourse.Difficulty`；`Level` 按学年字符串读取
 - [ ] 学年字典读取：从课程云取学年字典（`key` / `label?` / `sortOrder`，接口随课程云 `v0.3.0` 契约），`/content` 下发 `levels`；字典结构缺失或畸形按契约错误处理
@@ -21,11 +23,13 @@
 - [ ] provider-lite e2e：`./tests/provider-lite-e2e.sh`（夹具换 v4 载荷）全绿
 - [ ] 回归确认：`GET /courses`（Studio 投影）不受影响（`badge` / `badgeClass` 仍直读课程云）
 
-### 0.6.0-rc.1 — 与课程云预发布同窗
+### 0.6.0-rc.1 — 与 lite 同窗预发布
 
-- [ ] 课程云 `provider/v0.3.0-rc` 上线后，同一窗口发布 provider `0.6.0-rc` 与 lite 学年模型（预发布）
+进入条件：上游课程云 `provider/v0.3.0` 已发布（2026-12-23 已满足）。
+
+- [ ] 同一窗口发布 provider `0.6.0-rc` 与 lite `0.7.0-rc`（预发布）
 - [ ] 回读 `/content` 确认 `version: 4`、课程 `level` 为学年、`levels` 按 `sortOrder`、无 `track`/`difficulty`
-- [ ] 验收通过后由用户定版 `0.6.0`（遵循仓库规则：不自主 tag 正式版）
+- [ ] 验收通过后由用户定版 `0.6.0` / `0.7.0`（遵循仓库规则：不自主 tag 正式版）
 
 ### 暂不做
 

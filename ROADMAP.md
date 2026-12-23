@@ -14,9 +14,10 @@
 
 ## 跨 scope 主线：学年模型（内容契约 v4）
 
-上游课程云 `provider/v0.3.0` 把 `Course.level` 从段位（通识/学科/领域/职业）改为学年、删除 `difficulty`，学年取值与顺序改由课程云后台可维护的字典承担（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`；`高级微观` / `高级宏观` / `高级计量` 同批上架，`level: 研一`）。课堂侧 provider 与 lite 同窗切换 `/content` v4：
+上游课程云 `provider/v0.3.0` 已于 2026-12-23 正式发布（跳过 rc）：`Course.level` 从段位（通识/学科/领域/职业）改为学年、`difficulty` 下线、学年字典 `GET /levels` 已上线（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`；`高级微观` / `高级宏观` / `高级计量` 同批上架，`level: 研一`）；课程云 `lite/v0.2.0`、`studio/v0.2.0`、`cli/v0.3.0` 已同步学年模型。课堂侧 provider 与 lite 同窗切换 `/content` v4（不设 v3 兼容期）：
 
-- Provider：正式发布计划见 [ROADMAP](src/provider/ROADMAP.md) 的「[0.6.0] — 学年模型（正式发布计划）」；预发布（alpha / beta / rc）清单见 [TODO](src/provider/TODO.md)
-- Lite：正式发布计划见 [ROADMAP](src/lite/ROADMAP.md) 的「学年模型（内容契约 v4，正式发布计划）」；预发布清单见 [TODO](src/lite/TODO.md)
-- 切换约束：课程云 `provider/v0.3.0-rc` 预发布上线后，provider 与 lite 同窗切 `/content` v4；旧课堂对 `/content` 版本与 `track` 枚举均 fail-closed，不能单端切换
+- Provider：`0.6.0`（`/content` v4：课程单一 `level` = 学年 + `levels` 学年字典，去 `track` / `difficulty`）；正式计划见 [ROADMAP](src/provider/ROADMAP.md)，预发布清单见 [TODO](src/provider/TODO.md)
+- Lite：`0.7.0`（内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾）；正式计划见 [ROADMAP](src/lite/ROADMAP.md)，预发布清单见 [TODO](src/lite/TODO.md)
+- 切换约束：两端同窗切换（旧 lite 对 `/content` 版本与 `track` 枚举 fail-closed），不能单端推进
+- 执行顺序：① provider `0.6.0-alpha.1` 契约与投影（上游 `/levels` 已可用，可开工）→ ② lite `0.7.0-alpha.1` 模型、校验、渲染 → ③ `beta.1` 联调（`go test ./...`、`npm test`、`./tests/provider-lite-e2e.sh`）→ ④ `rc.1` 同窗预发布与线上回读 → ⑤ 用户定版 `0.6.0` / `0.7.0`
 - SDK：等课程云与课堂稳定后再重写 `quanttide-course-toolkit`（`typescript/v0.2.0`、`packages/go/v0.2.0`）
