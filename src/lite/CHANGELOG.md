@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
 ### Changed
 
 - 内容契约升级 `/content` v4：新增 `levels` 学年字典（`key` / `label?` / `sortOrder`），课程只留一个学年 `level`（字典 `key`，空表示未指定），去 `track` / `difficulty`；课程页按 `levels.sortOrder` 分组，标题取 `label ?? key`，未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签

@@ -10,17 +10,17 @@
 | Scope | 最新版本 | 状态 |
 |------|---------|------|
 | Studio (`src/studio`) | v0.3.2-alpha.2 | 已发布（预发布版） |
-| Lite (`src/lite`) | v0.6.2 | 已发布（正式版） |
+| Lite (`src/lite`) | v0.7.0 | 已发布（正式版） |
 | Site (`src/site`) | v0.2.1 | 已发布（正式版） |
-| Provider (`src/provider`) | v0.5.0 | 已发布（正式版）；契约冻结 |
+| Provider (`src/provider`) | v0.6.0 | 已发布（正式版）；`/content` v4 |
 | CLI | — | 无（`content validate` 已同步 `/content` v4） |
 
-## 未发版改动（2026-12-23，待定版）
+## 本轮发布（2026-12-23）
 
-- Provider `0.6.0` 线：`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典（课程云 `GET /levels`，按 `sortOrder` 升序），`track` / `difficulty` 退场；字典缺失/畸形按契约报错，字典外学年允许透传
-- Lite `0.7.0` 线：内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签；解耦 `quanttide-course` 的 `Level` / `LEVELS`
+- Provider `v0.6.0`：`/content` 升 v4——课程单一 `level`（学年）+ `levels` 学年字典（课程云 `GET /levels`，按 `sortOrder` 升序），`track` / `difficulty` 退场；字典缺失/畸形按契约报错，字典外学年允许透传
+- Lite `v0.7.0`：内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签；解耦 `quanttide-course` 的 `Level` / `LEVELS`
 - CLI：`content validate` 同步版本 4 与五类集合（`levels` 新增，已下线的 `tasks` / `taskProgress` 残留清除）
-- 验收：`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿；版本号与预发布/正式定版由用户决定
+- 验收：`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿；用户定版 `provider/v0.6.0` 与 `lite/v0.7.0` 同窗正式发布（跳过 rc）
 
 ### Studio
 
@@ -28,7 +28,7 @@ Flutter 课堂管理 + 互动播放器。数据经 provider（`QTCLASS_API_BASE_
 
 ### Lite
 
-学员面（React + Vite），匿名读课程与课节、登录后报名与学习；v0.6.2-beta.2 起报名入口收敛为学习云报名（下线外部 `signup` 展示），「实践」页与任务面已下线；v0.6.2-rc.1 起课程页分级固定按 通识 → 学科 → 领域 → 职业 铺开；v0.6.2-rc.2 起管理员账号的学习页只显本人报名（不再把学习云全员名单当我的班）；部署 `lite.class.quanttide.com`。
+学员面（React + Vite），匿名读课程与课节、登录后报名与学习；v0.6.2-beta.2 起报名入口收敛为学习云报名（下线外部 `signup` 展示），「实践」页与任务面已下线；v0.7.0 起内容契约 `/content` v4，课程页按学年字典（大一…研二）分组、未知学年归尾；v0.6.2-rc.2 起管理员账号的学习页只显本人报名（不再把学习云全员名单当我的班）；部署 `lite.class.quanttide.com`。
 
 ### Site
 
@@ -36,4 +36,4 @@ Flutter 课堂管理 + 互动播放器。数据经 provider（`QTCLASS_API_BASE_
 
 ### Provider
 
-数据面（Go，FC 部署）：聚合课程云 `qtcloud-course`（课程 / 课时 / 示例）与学习云 `qtcloud-learn`（班级含展示投影与报名），身份转发 `qtcloud-auth`；无自有存储（无侧车），众包任务面已下线；上线 `api.quanttide.com/qtclass`。上游两云已转正式版（课程云 `provider/v0.2.5`、学习云 `provider/v0.1.0`）；本服务 `v0.5.0` 正式版契约冻结。
+数据面（Go，FC 部署）：聚合课程云 `qtcloud-course`（课程 / 课时 / 示例）与学习云 `qtcloud-learn`（班级含展示投影与报名），身份转发 `qtcloud-auth`；无自有存储（无侧车），众包任务面已下线；上线 `api.quanttide.com/qtclass`。上游两云已转正式版（课程云 `provider/v0.3.0`、学习云 `provider/v0.1.0`）；本服务 `v0.6.0` 起 `/content` 升 v4（学年模型，读课程云 `/levels` 学年字典）。

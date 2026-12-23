@@ -6,8 +6,8 @@
 
 | Scope | 目录 | 规划 | 待办 / 预发布 | 当前版本 |
 |:------|:-----|:-----|:-------------|:---------|
-| Provider | `src/provider` | [ROADMAP](src/provider/ROADMAP.md) | [TODO](src/provider/TODO.md) | `provider/v0.5.0` 正式版（契约冻结）；`0.6.0` 实现已完成（待预发布/定版） |
-| Lite | `src/lite` | [ROADMAP](src/lite/ROADMAP.md) | [TODO](src/lite/TODO.md) | `lite/v0.6.4`；学年模型实现已完成（待预发布/定版） |
+| Provider | `src/provider` | [ROADMAP](src/provider/ROADMAP.md) | [TODO](src/provider/TODO.md) | `provider/v0.6.0` 已发布（2026-12-23） |
+| Lite | `src/lite` | [ROADMAP](src/lite/ROADMAP.md) | [TODO](src/lite/TODO.md) | `lite/v0.7.0` 已发布（2026-12-23） |
 | Site | `src/site` | [ROADMAP](src/site/ROADMAP.md) | [TODO](src/site/TODO.md) | `site/v0.2.1` |
 | Studio | `src/studio` | [ROADMAP](src/studio/ROADMAP.md) | [TODO](src/studio/TODO.md) | `studio/v0.3.2-alpha.2` |
 | CLI | `src/cli` | [ROADMAP](src/cli/ROADMAP.md) | — | 无 |
@@ -20,5 +20,5 @@
 - Lite：`0.7.0`（内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾）；正式计划见 [ROADMAP](src/lite/ROADMAP.md)，预发布清单见 [TODO](src/lite/TODO.md)
 - 切换约束：两端同窗切换（旧 lite 对 `/content` 版本与 `track` 枚举 fail-closed），不能单端推进
 - 执行顺序：① provider `0.6.0-alpha.1` 契约与投影（上游 `/levels` 已可用，可开工）→ ② lite `0.7.0-alpha.1` 模型、校验、渲染 → ③ `beta.1` 联调（`go test ./...`、`npm test`、`./tests/provider-lite-e2e.sh`）→ ④ `rc.1` 同窗预发布与线上回读 → ⑤ 用户定版 `0.6.0` / `0.7.0`
-- 进度（2026-12-23）：provider 与 lite 的 `/content` v4 实现及联调已落地（`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，去掉已下线的 `tasks` / `taskProgress` 残留）；版本号与预发布/定版待用户定
+- 进度（2026-12-23）：provider 与 lite 的 `/content` v4 实现与联调全绿，已由用户定版同窗正式发布 `provider/v0.6.0` / `lite/v0.7.0`（跳过 rc）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，去掉已下线的 `tasks` / `taskProgress` 残留）；SDK 重写待课堂稳定后启动
 - SDK：等课程云与课堂稳定后再重写 `quanttide-course-toolkit`（`typescript/v0.2.0`、`packages/go/v0.2.0`）

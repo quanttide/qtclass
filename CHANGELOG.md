@@ -6,7 +6,7 @@
 
 ### 变更
 
-- 学年模型落地（未发版）：provider `/content` 升 v4（`levels` 学年字典 + 课程单一学年 `level`，去 `track` / `difficulty`）、lite 内容闸门 v4 与学年分组/未知学年归尾、qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，清除已下线的 `tasks` / `taskProgress`）；`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿，版本号与发版待定
+- 本轮发版：provider/v0.6.0 与 lite/v0.7.0 正式版（学年模型：`/content` 升 v4，`levels` 学年字典 + 课程单一学年 `level`，去 `track` / `difficulty`；lite 按学年字典分组、未知学年归尾；同窗发布，跳过 rc）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，清除已下线的 `tasks` / `taskProgress`）
 - 本轮发版：provider/v0.5.0 与 lite/v0.6.2 正式版（自 rc 定版，无代码变更；provider 0.5.0 契约冻结，剩余条件项改挂 0.5.x）
 - 本轮发版：lite/v0.6.2-rc.2（修管理员账号学习页把学习云全员名单当「我的班」导致大量重复）
 - 本轮发版：provider/v0.5.0-rc.1（自 `0.5.0-beta.4` 晋级发布候选，无代码变更）、lite/v0.6.2-rc.1（课程页分级固定按段位顺序铺开）

@@ -2,7 +2,7 @@
 
 学员面，任务系统。形态为 Web（不发小程序），与 site 同构部署，`lite/*` tag → `lite.class.quanttide.com`。**v0.1 里的角色 = 实践侧静态探针**——数据模型的两笔已在本仓落笔（任务的两把尺、五状态机），继续静态喂契约：不接服务端、不开提交通道，契约定型前立了通道也是白立。
 
-现状：**v0.6.2 已发布**（当前版本线 `0.6`）——内容壳化（五类数据由 provider `GET /content` 下发）、登录与注册（登录态统一走 `react-quanttide-auth`）、课程页报名（写 provider 报名记录）都已上线。**v0.6.2-beta.1 起实践页与任务面已下线**：底部三页签（课程 / 学习 / 我的），原任务书、两把尺筛选、任务详情与评语页整体移除（`/practice`、`/tasks/:slug`、`/feedback` 重定向回课程页），provider 也不再聚合众包任务；库存侧在 `qtcloud-crowd` lite。
+现状：**v0.7.0 已发布**（当前版本线 `0.7`）——内容壳化（五类数据由 provider `GET /content` 下发）、登录与注册（登录态统一走 `react-quanttide-auth`）、课程页报名（写 provider 报名记录）都已上线。**v0.6.2-beta.1 起实践页与任务面已下线**：底部三页签（课程 / 学习 / 我的），原任务书、两把尺筛选、任务详情与评语页整体移除（`/practice`、`/tasks/:slug`、`/feedback` 重定向回课程页），provider 也不再聚合众包任务；库存侧在 `qtcloud-crowd` lite。
 
 ## 优先（未完成，2026-12-09）
 
@@ -10,9 +10,9 @@
 - [ ] **真账号线上点一次报名**：报名已切学习云（provider `POST /enroll` 代理学习云 Enrollment）——仍需真实账号在 lite.class 点一次，报名链路才算闭环
 - [ ] **内容图片资产跟数据走**：课时 `hello-world` 的 `game-preview.png`（348 KB）还住本仓 `public/lessons/`，课程数据在课程云实体、JSON 引用 `/lessons/hello-world/game-preview.png`——图跟课程内容资产走课程云还是留仓，归属定后执行
 
-## 学年模型（内容契约 v4，正式发布计划）
+## 学年模型（内容契约 v4，2026-12-23 已发布）
 
-跟随课程云 `provider/v0.3.0` 与 provider `0.6.0`：内容契约 `/content` 升 v4，课程只留一个 `level`（学年），学段（通识/学科/领域/职业）与难度（入门/进阶/实训）整体退场；学年取值与展示顺序由课程云后台可维护的学年字典下发（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`）。预发布（alpha/beta/rc）清单见 [TODO.md](TODO.md)；正式发布与 provider `0.6.0` 同窗。
+跟随课程云 `provider/v0.3.0` 与 provider `0.6.0`：内容契约 `/content` 升 v4，课程只留一个 `level`（学年），学段（通识/学科/领域/职业）与难度（入门/进阶/实训）整体退场；学年取值与展示顺序由课程云后台可维护的学年字典下发（初始 `大一 → 大二 → 大三 → 大四 → 研一 → 研二`）。发布清单见 [TODO.md](TODO.md)；与 provider `0.6.0` 同窗正式发布（跳过 rc）。
 
 ### Changed
 
@@ -27,8 +27,8 @@
 
 ### Notes
 
-- 与 provider `0.6.0`、课程云 `provider/v0.3.0` 同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端。进度（2026-12-23）：实现与联调已落地（`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿），版本号与正式定版由用户决定
-- 版本号按破坏性变更由用户定（拟 `0.7.0`）；验收：`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 过，课程页按学年分组（大一…研二）
+- 与 provider `0.6.0`、课程云 `provider/v0.3.0` 同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端。进度（2026-12-23）：实现与联调已落地（`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿）；用户定版 `0.7.0`，与 provider `0.6.0` 同窗正式发布（跳过 rc）
+- 版本号按破坏性变更由用户定（`0.7.0`）；验收：`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 过，课程页按学年分组（大一…研二）
 
 ## 课堂消费与实践领券（v0.6 线，规划中）
 
