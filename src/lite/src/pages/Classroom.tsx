@@ -6,54 +6,15 @@ import { LEVELS } from 'quanttide-course'
 import { allCourses, type Course } from '../models/course'
 import { coursePath, ROUTE_PATHS } from '../routes'
 
-/** 分级年级：默认按段位（通识大一 → 学科大二 → 领域大三 → 职业大四） */
+/** 分级年级：通识大一 → 学科大二 → 领域大三 → 职业大四 */
 const stageOf: Record<string, string> = { 通识: '大一', 学科: '大二', 领域: '大三', 职业: '大四' }
 
-/**
- * 课程级年级：段位决定不了时按课程定。
- * 软件工程是领域课，但教学序列上紧跟计算机科学导论、排在学生大二这一年，
- * 所以它单独成一组「领域课程 · 大二」，不跟着领域段位去大三。
- */
-const stageByCourse: Record<string, string> = { 'software-engineering': '大二' }
-
-/** 年级先后：组与组之间先按年级排 */
-const STAGE_ORDER = ['大一', '大二', '大三', '大四']
-
-function stageOfCourse(course: Course): string {
-  return stageByCourse[course.slug] ?? stageOf[course.track] ?? ''
-}
-
-interface CourseGroup {
-  stage: string
-  track: string
-  courses: Course[]
-}
-
-/**
- * 分组 = 段位 + 年级两维：段位定顺序（通识 → 学科 → 领域 → 职业），
- * 同段位跨年级时各自成组（如领域下「大二」的软件工程与「大三」的交互设计），组间先按年级先后排。
- * 不跟随 /content 里课程的先后。
- */
-function groupsOf(list: Course[]): CourseGroup[] {
-  const groups = new Map<string, CourseGroup>()
-  for (const course of list.filter((item) => item.online)) {
-    const stage = stageOfCourse(course)
-    const key = `${stage}|${course.track}`
-    const group = groups.get(key) ?? { stage, track: course.track, courses: [] }
-    group.courses.push(course)
-    groups.set(key, group)
-  }
-  const stageIndex = (value: string) => {
-    const i = STAGE_ORDER.indexOf(value)
-    return i < 0 ? STAGE_ORDER.length : i
-  }
-  const trackIndex = (value: string) => {
-    const i = LEVELS.indexOf(value as (typeof LEVELS)[number])
-    return i < 0 ? LEVELS.length : i
-  }
-  return [...groups.values()].sort(
-    (a, b) => stageIndex(a.stage) - stageIndex(b.stage) || trackIndex(a.track) - trackIndex(b.track),
-  )
+/** 页面上的分级顺序固定按段位（通识 → 学科 → 领域 → 职业），不跟随 /content 里课程的先后 */
+function tracksOf(list: Course[]): string[] {
+  const present = new Set(list.filter((course) => course.online).map((course) => course.track))
+  const known = LEVELS.filter((level) => present.has(level))
+  const rest = [...present].filter((level) => !LEVELS.includes(level))
+  return [...known, ...rest]
 }
 
 function renderCard(course: Course) {
@@ -90,22 +51,24 @@ function Classroom() {
           </Link>
         </div>
 
-        {groupsOf(courses).map((group) => (
-          <div key={`${group.stage}|${group.track}`}>
+        {tracksOf(courses).map((track) => (
+          <div key={track}>
             <h2 className="trackHead">
-              {group.track}课程{group.stage ? ` · ${group.stage}` : ''}
+              {track}课程{stageOf[track] ? ` · ${stageOf[track]}` : ''}
             </h2>
             <div className="learnGrid">
-              {group.courses.map((course) => (
-                <Link
-                  key={course.name}
-                  to={coursePath(course.slug)}
-                  className="learnCard"
-                  aria-label={`${course.name} 课程主页`}
-                >
-                  {renderCard(course)}
-                </Link>
-              ))}
+              {courses
+                .filter((course) => course.online && course.track === track)
+                .map((course) => (
+                  <Link
+                    key={course.name}
+                    to={coursePath(course.slug)}
+                    className="learnCard"
+                    aria-label={`${course.name} 课程主页`}
+                  >
+                    {renderCard(course)}
+                  </Link>
+                ))}
             </div>
           </div>
         ))}
