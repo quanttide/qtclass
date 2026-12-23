@@ -20,5 +20,5 @@
 - Lite：`0.7.0`（内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾）；正式计划见 [ROADMAP](src/lite/ROADMAP.md)，预发布清单见 [TODO](src/lite/TODO.md)
 - 切换约束：两端同窗切换（旧 lite 对 `/content` 版本与 `track` 枚举 fail-closed），不能单端推进
 - 执行顺序：① provider `0.6.0-alpha.1` 契约与投影（上游 `/levels` 已可用，可开工）→ ② lite `0.7.0-alpha.1` 模型、校验、渲染 → ③ `beta.1` 联调（`go test ./...`、`npm test`、`./tests/provider-lite-e2e.sh`）→ ④ `rc.1` 同窗预发布与线上回读 → ⑤ 用户定版 `0.6.0` / `0.7.0`
-- 进度（2026-12-23）：provider 与 lite 的 `/content` v4 实现与联调全绿，已由用户定版同窗正式发布 `provider/v0.6.0` / `lite/v0.7.0`（跳过 rc）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，去掉已下线的 `tasks` / `taskProgress` 残留）；SDK 重写待课堂稳定后启动
+- 进度（2026-12-23）：provider 与 lite 的 `/content` v4 实现与联调全绿，已由用户定版同窗正式发布 `provider/v0.6.0` / `lite/v0.7.0`（跳过 rc）；线上回读通过（`/content` version 4、`levels` 六项、`高级微观/宏观/计量` level 研一；Lite 分组 大一…研一）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，去掉已下线的 `tasks` / `taskProgress` 残留）；SDK 重写待课堂稳定后启动
 - SDK：等课程云与课堂稳定后再重写 `quanttide-course-toolkit`（`typescript/v0.2.0`、`packages/go/v0.2.0`）

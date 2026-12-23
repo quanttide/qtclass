@@ -27,7 +27,7 @@
 
 ### Notes
 
-- 与 provider `0.6.0`、课程云 `provider/v0.3.0` 同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端。进度（2026-12-23）：实现与联调已落地（`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿）；用户定版 `0.7.0`，与 provider `0.6.0` 同窗正式发布（跳过 rc）
+- 与 provider `0.6.0`、课程云 `provider/v0.3.0` 同窗切换；旧 lite 对 `/content` 版本与 `track` 枚举皆 fail-closed，不能单独切换任何一端。进度（2026-12-23）：实现与联调已落地（`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿）；用户定版 `0.7.0`，与 provider `0.6.0` 同窗正式发布（跳过 rc）；线上回读课程页分组 大一…研一正常
 - 版本号按破坏性变更由用户定（`0.7.0`）；验收：`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 过，课程页按学年分组（大一…研二）
 
 ## 课堂消费与实践领券（v0.6 线，规划中）

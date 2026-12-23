@@ -35,7 +35,7 @@
 ### Notes
 
 - 上游依赖：课程云 `provider/v0.3.0`（`Course.level` 改学年、`difficulty` 下线、学年字典后台可维护、`高级微观` / `高级宏观` / `高级计量` 同批上架，`level: 研一`）
-- 进度（2026-12-23）：实现与联调已落地（`go test ./...`、`./tests/provider-lite-e2e.sh` 全绿）；用户定版 `0.6.0`，与 lite `0.7.0` 同窗正式发布（跳过 rc）
+- 进度（2026-12-23）：实现与联调已落地（`go test ./...`、`./tests/provider-lite-e2e.sh` 全绿）；用户定版 `0.6.0`，与 lite `0.7.0` 同窗正式发布（跳过 rc）；线上回读 `/content` 为 v4、`levels` 六项、`高级微观/宏观/计量` level 研一、无 `track`/`difficulty`
 - `GET /courses`（Studio 投影）不受影响：`badge` / `badgeClass` 仍直读课程云
 - 版本号：`0.5.0` 契约冻结后，破坏性归 `0.6.0`（沿用本仓分线口径）；用户定版 `0.6.0`（跳过 rc，与 lite `0.7.0` 同窗发布）
 - 验收：`go test ./...`、`./tests/provider-lite-e2e.sh` 过；`/content` 回读为 v4、课程 `level` 为学年且无 `track`/`difficulty`，`levels` 按 `sortOrder` 下发

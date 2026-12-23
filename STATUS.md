@@ -21,6 +21,7 @@
 - Lite `v0.7.0`：内容闸门 v4、按 `levels.sortOrder` 分组、标题 `label ?? key`、未知学年归尾降级；课程主页只显示学年，课程卡去掉旧级别标签；解耦 `quanttide-course` 的 `Level` / `LEVELS`
 - CLI：`content validate` 同步版本 4 与五类集合（`levels` 新增，已下线的 `tasks` / `taskProgress` 残留清除）
 - 验收：`go test ./...`、`npm test`、`npm run build`、`./tests/provider-lite-e2e.sh` 全绿；用户定版 `provider/v0.6.0` 与 `lite/v0.7.0` 同窗正式发布（跳过 rc）
+- 上线回读（2026-12-23）：线上 `/content` 为 `version: 4`，`levels` 六项（大一…研二），`高级微观/宏观/计量` 的 `level` 为研一；Lite 课程页分组 大一 / 大二 / 大三 / 大四 / 研一，无加载错误
 
 ### Studio
 
