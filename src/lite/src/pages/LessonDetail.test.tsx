@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup } from '@testing-library/react'
+import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import { installContent } from '../test/content'
@@ -14,6 +14,24 @@ describe('课时详情', () => {
     render(<App />)
     const link = screen.getByRole('link', { name: '示例创意 课程主页' })
     expect(link).toHaveAttribute('href', '/courses/demo-create')
+  })
+
+  it('课时页的课程目录入口直达所属课程，下一课后仍指向同一课程', async () => {
+    window.history.pushState({}, '', '/lessons/create-01-one')
+    render(<App />)
+    expect(screen.getByRole('link', { name: /课程目录/ })).toHaveAttribute(
+      'href',
+      '/courses/demo-create',
+    )
+
+    fireEvent.click(screen.getByRole('link', { name: /下一课/ }))
+    expect(
+      await screen.findByRole('heading', { level: 1, name: '示例创意第二课' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /课程目录/ })).toHaveAttribute(
+      'href',
+      '/courses/demo-create',
+    )
   })
 
   it('课时详情渲染页眉、分步正文与各类展示块', () => {
