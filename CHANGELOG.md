@@ -6,6 +6,7 @@
 
 ### 变更
 
+- 本轮发版：lite/v0.7.2（修复加载内容时页面框架不渲染：`ContentGate` 收窄到只包内容区，顶栏与底部导航随首屏渲染，骨架 / 失败重试只占内容区；顶栏返回在内容未装载时守卫）
 - 本轮发版：lite/v0.7.1（学员端新增「常见问题」只读页：我的页入口 `/mine/faqs`，直连支持域公开读口 `GET /qtcloud-support/faqs`，只展示问题、答案与适用条件，空列表/失败重试，未登录可见；构建注入 `QTCLOUD_SUPPORT_API_BASE_URL`，缺省生产）
 - 本轮发版：provider/v0.6.0 与 lite/v0.7.0 正式版（学年模型：`/content` 升 v4，`levels` 学年字典 + 课程单一学年 `level`，去 `track` / `difficulty`；lite 按学年字典分组、未知学年归尾；同窗发布，跳过 rc）；qtclass-cli `content validate` 同步 v4（五类集合含 `levels`，清除已下线的 `tasks` / `taskProgress`）
 - 本轮发版：provider/v0.5.0 与 lite/v0.6.2 正式版（自 rc 定版，无代码变更；provider 0.5.0 契约冻结，剩余条件项改挂 0.5.x）

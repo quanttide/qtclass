@@ -10,13 +10,15 @@
 | Scope | 最新版本 | 状态 |
 |------|---------|------|
 | Studio (`src/studio`) | v0.3.2-alpha.2 | 已发布（预发布版） |
-| Lite (`src/lite`) | v0.7.1 | 已发布（正式版） |
+| Lite (`src/lite`) | v0.7.2 | 已发布（正式版） |
 | Site (`src/site`) | v0.2.1 | 已发布（正式版） |
 | Provider (`src/provider`) | v0.6.0 | 已发布（正式版）；`/content` v4 |
 | CLI | — | 无（`content validate` 已同步 `/content` v4） |
 
 ## 最近发布（2026-12-24）
 
+- Lite `v0.7.2`（patch）：加载内容时保留页面外壳——`ContentGate` 从包住整个 `.liteApp` 收窄到只包 `<main>` 路由内容，顶栏 AppBar 与底部 TabBar 随首屏渲染，骨架 / 失败重试只占内容区；顶栏「返回」在内容未装载时用 `hasContent()` 守卫（深链直达课时不再因 `currentContent()` 抛错）
+- 验收：`npm run lint`、`npm test`（120 通过）、`npm run build`、`./tests/provider-lite-e2e.sh`（12/12）全绿
 - Lite `v0.7.1`（patch）：学员端新增「常见问题」只读页——「我的」页入口 `/mine/faqs`（压入页，未登录可见），直连支持域公开读口 `GET /qtcloud-support/faqs`，只展示问题、答案与适用条件，不露 `basis` / `sources` / `confidence`；空列表指去意见反馈，失败可重试；构建注入 `QTCLOUD_SUPPORT_API_BASE_URL`（缺省生产）
 - 验收：`npm run lint`、`npm test`（119 通过）、`npm run build`、`./tests/provider-lite-e2e.sh`（12/12）全绿
 
@@ -34,7 +36,7 @@ Flutter 课堂管理 + 互动播放器。数据经 provider（`QTCLASS_API_BASE_
 
 ### Lite
 
-学员面（React + Vite），匿名读课程与课节、登录后报名与学习；v0.6.2-beta.2 起报名入口收敛为学习云报名（下线外部 `signup` 展示），「实践」页与任务面已下线；v0.7.0 起内容契约 `/content` v4，课程页按学年字典（大一…研二）分组、未知学年归尾；v0.7.1 起「我的」页新增「常见问题」只读入口（读支持域已上架问答）；v0.6.2-rc.2 起管理员账号的学习页只显本人报名（不再把学习云全员名单当我的班）；部署 `lite.class.quanttide.com`。
+学员面（React + Vite），匿名读课程与课节、登录后报名与学习；v0.6.2-beta.2 起报名入口收敛为学习云报名（下线外部 `signup` 展示），「实践」页与任务面已下线；v0.7.0 起内容契约 `/content` v4，课程页按学年字典（大一…研二）分组、未知学年归尾；v0.7.1 起「我的」页新增「常见问题」只读入口（读支持域已上架问答）；v0.7.2 起内容加载期间保留顶栏与底部导航，骨架只占内容区；v0.6.2-rc.2 起管理员账号的学习页只显本人报名（不再把学习云全员名单当我的班）；部署 `lite.class.quanttide.com`。
 
 ### Site
 

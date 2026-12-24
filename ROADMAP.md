@@ -7,7 +7,7 @@
 | Scope | 目录 | 规划 | 待办 / 预发布 | 当前版本 |
 |:------|:-----|:-----|:-------------|:---------|
 | Provider | `src/provider` | [ROADMAP](src/provider/ROADMAP.md) | [TODO](src/provider/TODO.md) | `provider/v0.6.0` 已发布（2026-12-23） |
-| Lite | `src/lite` | [ROADMAP](src/lite/ROADMAP.md) | [TODO](src/lite/TODO.md) | `lite/v0.7.1` 已发布（2026-12-24） |
+| Lite | `src/lite` | [ROADMAP](src/lite/ROADMAP.md) | [TODO](src/lite/TODO.md) | `lite/v0.7.2` 已发布（2026-12-24） |
 | Site | `src/site` | [ROADMAP](src/site/ROADMAP.md) | [TODO](src/site/TODO.md) | `site/v0.2.1` |
 | Studio | `src/studio` | [ROADMAP](src/studio/ROADMAP.md) | [TODO](src/studio/TODO.md) | `studio/v0.3.2-alpha.2` |
 | CLI | `src/cli` | [ROADMAP](src/cli/ROADMAP.md) | — | 无 |
