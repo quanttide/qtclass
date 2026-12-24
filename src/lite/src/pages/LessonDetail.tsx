@@ -200,6 +200,10 @@ function LessonDetail() {
   return (
     <main>
       <header className="lessonHero">
+        {/* 新增：返回所属课程页面 */}
+        <Link to={ROUTE_PATHS.course(lesson.course)} className="liteLink" style={{ marginBottom: '0.8rem' }}>
+          ‹ 返回课程
+        </Link>
         {lesson.phase && <p className="lessonPhase">{lesson.phase}</p>}
         {lesson.kicker && <span className="lessonKicker">{lesson.kicker}</span>}
         <h1>{lesson.content.title}</h1>
@@ -252,3 +256,4 @@ function LessonDetail() {
 }
 
 export default LessonDetail
+
