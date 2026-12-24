@@ -1210,3 +1210,50 @@
   background: var(--accent);
   transition: width 0.2s ease-out;
 }
+
+/* 常见问题：问题、答案与适用条件（只读，来自支持域已上架问答） */
+.faqList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.faqQuestion {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.faqAnswer {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.94rem;
+  line-height: 1.7;
+}
+
+.faqConditions {
+  list-style: none;
+  margin: 0.7rem 0 0;
+  padding: 0.7rem 0 0;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.faqCondition {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.faqCondition strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.faqCondition span {
+  color: var(--ink-soft);
+}

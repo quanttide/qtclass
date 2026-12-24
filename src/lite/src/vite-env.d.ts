@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly QTCLASS_API_BASE_URL?: string
   readonly QTCLOUD_LEARN_API_BASE_URL?: string
   readonly QTCLOUD_OPERATION_API_BASE_URL?: string
+  readonly QTCLOUD_SUPPORT_API_BASE_URL?: string
 }
 
 interface ImportMeta {

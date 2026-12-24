@@ -173,6 +173,12 @@ describe('我的页（未登录）', () => {
     wrap(<Mine />)
     expect(screen.getByRole('link', { name: '意见反馈' })).toHaveAttribute('href', '/mine/feedback')
   })
+
+  it('常见问题入口指向 /mine/faqs（未登录也可见）', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    wrap(<Mine />)
+    expect(screen.getByRole('link', { name: '常见问题' })).toHaveAttribute('href', '/mine/faqs')
+  })
 })
 
 describe('我的页（我报的班）', () => {

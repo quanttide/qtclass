@@ -43,6 +43,8 @@ jobs:
           QTCLASS_API_BASE_URL: ${{ vars.QTCLASS_API_BASE_URL }}
           # 意见反馈默认走生产网关，需要覆盖时设 repo var
           QTCLOUD_OPERATION_API_BASE_URL: ${{ vars.QTCLOUD_OPERATION_API_BASE_URL }}
+          # 常见问题读支持域公开读口，未设走默认生产网关
+          QTCLOUD_SUPPORT_API_BASE_URL: ${{ vars.QTCLOUD_SUPPORT_API_BASE_URL }}
 
       - name: Setup ossutil
         uses: manyuanrong/setup-ossutil@v3.0

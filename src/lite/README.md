@@ -44,3 +44,7 @@ src/
 ## 意见反馈
 
 「我的」页给「意见反馈」入口：登录后写一段原话，经 `POST https://api.quanttide.com/qtcloud-operation/feedbacks` 存进产品运营云，带 `business=qtclass`、`product=qtclass`。地址默认生产网关，需要指别处时设 `QTCLOUD_OPERATION_API_BASE_URL`。
+
+## 常见问题
+
+「我的」页给「常见问题」入口（未登录可见）：只读展示支持域问答档案的已上架条目，数据源是 `GET https://api.quanttide.com/qtcloud-support/faqs`（公开读口，不带令牌）。页面只展示问题、答案与适用条件，不展示档案内部依据、来源与置信。地址默认支持域生产网关，需要指别处时设 `QTCLOUD_SUPPORT_API_BASE_URL`。

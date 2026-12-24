@@ -10,6 +10,7 @@ export const ROUTE_PATHS = {
   lessonItem: '/lessons/:name',
   courseItem: '/courses/:slug',
   mineFeedback: '/mine/feedback',
+  mineFaqs: '/mine/faqs',
 } as const
 
 // 底部导航三个页签（顺序即导航顺序：课程、学习、我的）
@@ -21,7 +22,7 @@ export const TABS = [
 
 export type TabIcon = (typeof TABS)[number]['icon']
 
-// 页签根路径显示底部导航；个人信息、钱包、意见反馈、课时详情、课程主页为压入页，按微信惯例隐藏页签
+// 页签根路径显示底部导航；个人信息、钱包、意见反馈、常见问题、课时详情、课程主页为压入页，按微信惯例隐藏页签
 const TAB_PATHS: string[] = [
   ROUTE_PATHS.classroom,
   ROUTE_PATHS.learning,

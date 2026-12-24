@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach, beforeEach } from 'vitest'
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from './App'
@@ -7,7 +7,13 @@ import { installContent } from './test/content'
 // 冒烟：三个页签与压入页必须渲染可用。白屏（坏 import、渲染期崩溃、内容定位失败）会在这里失败
 // 实践页与任务面已下线：旧地址 /practice、/tasks/:slug、/feedback 一律重定向回课程页
 describe('页面渲染冒烟', () => {
-  beforeEach(installContent)
+  beforeEach(() => {
+    installContent()
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('[]', { status: 200, headers: { 'Content-Type': 'application/json' } })),
+    )
+  })
   const routes = [
     { path: '/', text: '示例创意' },
     { path: '/learning', text: '我的班' },
@@ -23,6 +29,14 @@ describe('页面渲染冒烟', () => {
       expect(screen.getAllByText(text).length).toBeGreaterThan(0)
     })
   }
+
+  it('常见问题压入页：先骨架，装载后出空列表', async () => {
+    window.history.pushState({}, '', '/mine/faqs')
+    render(<App />)
+    expect(screen.getByText('常见问题加载中…')).toBeInTheDocument()
+    expect(await screen.findByText('暂无常见问题')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: '主导航' })).toBeNull()
+  })
 
   it('未知路径重定向到课程页', () => {
     window.history.pushState({}, '', '/whatever')
@@ -86,4 +100,7 @@ describe('课堂页卡片骨架', () => {
   })
 })
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- 「我的」页新增「常见问题」入口（`/mine/faqs`，压入页，未登录可见）：只读展示支持域问答档案已上架条目，直连公开读口 `GET https://api.quanttide.com/qtcloud-support/faqs`（无需令牌，支持域已开跨域），学员侧只展示问题、答案与适用条件，不透出 `basis` / `sources` / `confidence`；空列表给「暂无常见问题」并指去意见反馈，失败可重试；构建注入 `QTCLOUD_SUPPORT_API_BASE_URL` 可覆盖网关（缺省生产）
+
 ## [0.7.0] - 2026-12-23
 
 ### Changed
