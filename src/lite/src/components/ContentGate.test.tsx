@@ -1,6 +1,6 @@
 // 闸门与降级：内容没到时给骨架、失败给提示可重试、块类型不认识时不整页崩
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import { testContent } from '../test/content'
@@ -16,12 +16,23 @@ describe('内容闸门', () => {
     vi.unstubAllGlobals()
   })
 
-  it('装载中给骨架，不给白屏', () => {
+  it('装载中保留页面外壳，只挡内容区，不给白屏', () => {
     // 永不 resolve 的请求：一直停在装载中
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
-    window.history.pushState({}, '', '/classroom')
+    window.history.pushState({}, '', '/')
+    render(<App />)
+    expect(screen.getByRole('heading', { name: '量潮课堂' })).toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: '主导航' })).toBeInTheDocument()
+    expect(screen.getByRole('main')).toHaveTextContent('正在加载课程内容…')
+  })
+
+  it('装载中深链直达课时：顶栏返回仍可用，退回课程页', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})))
+    window.history.pushState({}, '', '/lessons/code-01-first')
     render(<App />)
     expect(screen.getByText('正在加载课程内容…')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '返回' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/'))
   })
 
   it('网关 504 提示正在唤醒，点重试后恢复', async () => {

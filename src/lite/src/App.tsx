@@ -40,22 +40,22 @@ export function AppRoutes() {
 const swrConfig = { provider: () => new Map() }
 
 // 外壳：微信式顶栏 + 页签根页底部导航；课时详情与反馈为压入页
-// 内容全部来自 qtclass-provider，ContentGate 装载完才渲染页面（骨架 → 失败可重试）
+// 外壳先渲染，ContentGate 只挡内容区（骨架 → 失败可重试），加载期间页面框架不消失
 function App() {
   return (
     <SWRConfig value={swrConfig}>
       <AuthProvider>
         <BrowserRouter>
           <EnrollmentProvider>
-            <ContentGate>
-              <div className="liteApp">
-                <AppBar />
-                <main className="liteMain">
+            <div className="liteApp">
+              <AppBar />
+              <main className="liteMain">
+                <ContentGate>
                   <AppRoutes />
-                </main>
-                <TabBar />
-              </div>
-            </ContentGate>
+                </ContentGate>
+              </main>
+              <TabBar />
+            </div>
           </EnrollmentProvider>
         </BrowserRouter>
       </AuthProvider>
