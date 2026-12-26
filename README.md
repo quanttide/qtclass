@@ -44,7 +44,7 @@ qtclass/
 └── tests/                  # 端到端场景（起真栈跑），见 tests/README.md
 ```
 
-各端包内另有自己的 `ROADMAP.md`；根目录 `CHANGELOG.md` 记跨端收口，`STATUS.md` 是状态快照。
+各端规划在 provider plan（`GET /repos/qtclass/scopes/<scope>/plans`）；根目录 `CHANGELOG.md` 记跨端收口，`STATUS.md` 是状态快照。
 
 ## 开发与测试
 

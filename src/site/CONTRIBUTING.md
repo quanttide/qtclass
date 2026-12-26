@@ -1,6 +1,6 @@
 # CONTRIBUTING
 
-qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。项目介绍见 [README.md](./README.md)，待办与路标见 [TODO.md](./TODO.md)、[ROADMAP.md](./ROADMAP.md)。
+qtclass 站点包（`apps/qtclass/src/site`）的文件规范与维护规范。项目介绍见 [README.md](./README.md)，待办与路标见 provider plan（`GET /repos/qtclass/scopes/site/versions/v0.2.2/plan`）。
 
 ## 文件规范
 
@@ -101,8 +101,8 @@ git push
 一个改动从交回到上线走四步，每步把一道关：
 
 1. **交回前三绿**（交付方）：`npm run build && npm run lint && npm test`。仓库没有 PR CI，这三条不自动跑，交回前必须本地全绿。
-2. **审 diff 对单**（审方，AI 或维护者）：对照 `TODO.md` 清单逐条核，重点两条——`git diff --stat` 不得出现 `data/learning/` 与 `tasks/`（上游副本与待迁内容），新逻辑必须带测试；同时本地实跑三绿。
-3. **本地预览走查**（需求方，merge 前）：交付方起 `npm run dev`，需求方对着 `TODO.md` 验收清单逐条过页面。没过不 merge，改完重来第 1、2 步。
+2. **审 diff 对单**（审方，AI 或维护者）：对照 provider plan（site v0.2.2）清单逐条核，重点两条——`git diff --stat` 不得出现 `data/learning/` 与 `tasks/`（上游副本与待迁内容），新逻辑必须带测试；同时本地实跑三绿。
+3. **本地预览走查**（需求方，merge 前）：交付方起 `npm run dev`，需求方对着 provider plan 验收清单逐条过页面。没过不 merge，改完重来第 1、2 步。
 4. **merge → 切 tag → 线上复核**：merge main 不部署（部署由 `site/*` tag 触发，见下节）；打标签部署后开 `class.quanttide.com` 复核页面正常、入口 URL 返回 200，确认 CDN 入口页已是新版。
 
 ### 版本与发布
@@ -111,7 +111,7 @@ git push
 
 ### 待办与路标
 
-`TODO.md` 写可直接动手的细节，`ROADMAP.md` 写需与人对齐的层（跨仓取源、更换依赖、变更对外资源）。条目完成后从 TODO 删除；结论若仍有价值，并入 ROADMAP 的约束或 README，不留在已勾选的条目里。
+规划正本在 provider plan（`GET /repos/qtclass/scopes/site/plans`，当前 `v0.2.2`）；条目完成后从 plan 清掉，结论若仍有价值，并入 README 或 CONTRIBUTING，不留在已勾选的条目里。
 
 ### 内容红线
 

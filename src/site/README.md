@@ -67,4 +67,4 @@ src/
 
 ## 内容数据
 
-`data/` 下的 markdown 为上游内容的静态副本，页面经 `import.meta.glob` 扫描文件（根锚定路径 `/data/...`）并剥离 frontmatter。来源与同步方法的现状见 `TODO.md`、`ROADMAP.md`。
+`data/` 下的 markdown 为上游内容的静态副本，页面经 `import.meta.glob` 扫描文件（根锚定路径 `/data/...`）并剥离 frontmatter。来源与同步方法的现状见 provider plan（`GET /repos/qtclass/scopes/site/versions/v0.2.2/plan`）。

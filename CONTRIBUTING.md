@@ -1,6 +1,6 @@
 # 维护指南 — qtclass
 
-面向在本仓改代码、发版本的人（含 AI）。项目介绍见 [README.md](./README.md)，组件路线图见各 `src/*/ROADMAP.md`。
+面向在本仓改代码、发版本的人（含 AI）。项目介绍见 [README.md](./README.md)，组件路线图见 provider plan（`GET /repos/qtclass/scopes/<scope>/plans`）。
 
 ## 目录
 

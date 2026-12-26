@@ -1,6 +1,6 @@
 # CONTRIBUTING
 
-qtclass-provider 的目录约定、改动流程与发版口径。项目介绍与接口表见 [README.md](./README.md)，施工顺序见 [ROADMAP.md](./ROADMAP.md)。
+qtclass-provider 的目录约定、改动流程与发版口径。项目介绍与接口表见 [README.md](./README.md)，施工顺序见 provider plan（`GET /repos/qtclass/scopes/provider/versions/v0.6.1/plan`）。
 
 ## 目录职责
 

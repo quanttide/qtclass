@@ -107,4 +107,4 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 
 ## 路线与维护
 
-施工顺序与未完成项见 `ROADMAP.md`；本包的目录约定、加端点流程、发版口径见 `CONTRIBUTING.md`；云回归与账号支付的取舍见 `docs/dev-guide/`。
+施工顺序与未完成项见 provider plan（`GET /repos/qtclass/scopes/provider/versions/v0.6.1/plan`）；本包的目录约定、加端点流程、发版口径见 `CONTRIBUTING.md`；云回归与账号支付的取舍见 `docs/dev-guide/`。

@@ -4,7 +4,7 @@
 >
 > 已作废、未收录的一段：原「现状盘点」写于 provider 重写（beta.1，2026-12-08）之前——那时 provider 还聚合课程云 / 学习云，`internal/upstream/`、`internal/handler/proxy.go`、`docs/api-references/provider.md` 都在重写中删除，据此写的端点与文件清单不成立。
 >
-> 阶段划分与勾选进度见 [`ROADMAP.md`](../../ROADMAP.md)。
+> 阶段划分与勾选进度见 provider plan（`GET /repos/qtclass/scopes/provider/versions/v0.6.1/plan`）。
 >
 > 2026-12-19 实施核对（provider/v0.4.5-alpha.3 ↔ qtcloud-pay/v0.1.0-alpha.18 ↔ qtcloud-auth/v0.1.5-alpha.1）：身份校验仍沿用 `/userinfo` 回查（本地 RS256 `AuthMiddleware` 属破坏性变更，归 `0.5.0`）；支付对接已切换为 qtcloud-auth 服务账号：provider 配置 `QTCLOUD_PAY_API_BASE` 与 `QTCLOUD_AUTH_CLIENT_ID` / `QTCLOUD_AUTH_CLIENT_SECRET`，以 `client_credentials` 换取短期服务 JWT，调 pay 时用 `Authorization: Bearer`，pay 按 `scope=pay:provider` 映射 `provider` 角色；账户查建走幂等 `POST /customers/{customer_id}/account`；订单金额按 pay 当前契约为结构化 `money.Money`（整数分）；支付渠道异步回调（pay F3/T5）尚未接入。
 >
