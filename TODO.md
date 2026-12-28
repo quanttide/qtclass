@@ -14,7 +14,7 @@
 | 端位 | 已发布基线 | 目标正式版 | 预发布序列 | 当前状态 |
 |:--|:--|:--|:--|:--|
 | **provider** | 正式 `v0.6.0`；`v0.6.1-alpha.1..5`（客户端/3 路由/稳定视图/内部直连/content 头） | **`v0.6.1`：作品集成稳定接口** | `alpha.1✅→alpha.2✅→alpha.3✅→alpha.4✅→alpha.5✅ → beta.1 → rc.1 → v0.6.1` | 集成层 alpha.5 已上线并 FC 回读；下一步 lite alpha.2 |
-| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1`（services+重试） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅ → alpha.2（组件）→ alpha.3（分区+页面）→ beta.1 → rc.1 → v0.7.3` | **alpha.2 组件（当前）** |
+| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1..2`（services+重试 / 渲染器+卡片） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅→alpha.2✅ → alpha.3（分区+页面）→ beta.1 → rc.1 → v0.7.3` | 组件 alpha.2 已发 run `52314669285`；**alpha.3 接线（当前）** |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **3 条 qtclass 对外稳定路由**指向 qtclass FC（公网继承入口） | 发布收尾，**由 agent 自行改 `api-gateway/deploy.sh` 并在发布窗口 DeployApi 回读**，不构成功能阻塞 | 内部回源已用 learn FC 直连（alpha.4），功能不依赖网关登记 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 

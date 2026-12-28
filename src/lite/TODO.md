@@ -63,7 +63,8 @@ npm run build                 # tsc -b + vite build 通过
 ## `lite/v0.7.3-alpha.2`（✅ 已发布）：渲染组件
 
 > 实际落在 `src/components/portfolio/`：`PortfolioFrame.tsx`（html `fetchResolvedHtml` ≤3 跳 + 注入 `<base>` + 沙箱 srcDoc；image/video fetch→blob + 卸载 revoke；死链/无托管/失败占位+原始出处+key 重挂载重试）、`PortfolioCard.tsx`（两级 slug 走站内 `Link`，缺 slug 回退新标签外链）、`portfolioFrameUtils.ts`/`portfolioRoutes.ts`（纯函数独立文件）、配套 `.portfolio*` 样式（iframe `min(72dvh,640px)`/手机 `70dvh`）。
-> 测试：新增 15 个组件用例；全量 **23 files / 147 tests** 通过，`npm run lint` 干净、`tsc -b && vite build` 成功；版本 `0.7.3-alpha.2`（package.json + lock + CHANGELOG）。tag/CI 见提交记录。
+> 测试：新增 15 个组件用例；全量 **23 files / 147 tests** 通过，`npm run lint` 干净、`tsc -b && vite build` 成功；版本 `0.7.3-alpha.2`（package.json + lock + CHANGELOG）。
+> 发布：commit `0aecfd9`，tag `lite/v0.7.3-alpha.2`，Deploy Lite run `52314669285` success；线上 `https://lite.class.quanttide.com/` index 含 `0.7.3-alpha.2`、bundle `assets/index-B5-3Vl5u.js` 200。组件待 alpha.3 挂到学习 Tab/路由后在页面可见。
 
 ## `lite/v0.7.3-alpha.3`（候选）：学习 Tab 分区 + 页面/路由
 
