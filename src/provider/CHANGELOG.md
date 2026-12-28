@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.6.1-alpha.5] - 2026-12-28
+
+### Fixed
+
+- content 代理覆盖上游 `Content-Disposition` 时先剔除同名头，修复 FC 上游 `attachment` 被 `Add` 追加导致响应同时带 attachment/inline 的问题；新增“上游 attachment → 仅 inline”回归测试。
+
 ## [0.6.1-alpha.4] - 2026-12-28
 
 ### Changed

@@ -140,6 +140,7 @@ func TestPortfolioContent_StreamsAndInline(t *testing.T) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "public, max-age=30")
 		w.Header().Set("ETag", `"abc"`)
+		w.Header().Set("Content-Disposition", "attachment")
 		_, _ = w.Write([]byte(html))
 	})
 
@@ -159,8 +160,8 @@ func TestPortfolioContent_StreamsAndInline(t *testing.T) {
 	if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, "text/html") {
 		t.Fatalf("content-type = %q", ct)
 	}
-	if cd := rec.Header().Get("Content-Disposition"); cd != "inline" {
-		t.Fatalf("content-disposition = %q, want inline", cd)
+	if cd := rec.Header().Values("Content-Disposition"); len(cd) != 1 || cd[0] != "inline" {
+		t.Fatalf("content-disposition values = %v, want only [inline]", cd)
 	}
 	if etag := rec.Header().Get("ETag"); etag != `"abc"` {
 		t.Fatalf("etag = %q", etag)

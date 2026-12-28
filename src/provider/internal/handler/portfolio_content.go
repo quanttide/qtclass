@@ -37,10 +37,12 @@ func (h *PortfolioHandler) Content(w http.ResponseWriter, r *http.Request) {
 	defer body.Close()
 
 	// 透传上游响应头（含 Content-Type/Cache-Control/ETag/Last-Modified/Content-Range 等），
-	// 跳过逐跳头与可能引发下载的处置头，由 qtclass 统一声明 inline。
+	// 跳过逐跳头；Content-Disposition 先删除上游值（FC 默认域名可能给 attachment），
+	// 再由 qtclass 统一覆盖为 inline，避免出现两个/残留 attachment 头。
 	dst := w.Header()
 	for key, values := range header {
-		if hopByHopHeaders[http.CanonicalHeaderKey(key)] {
+		canonical := http.CanonicalHeaderKey(key)
+		if hopByHopHeaders[canonical] || canonical == "Content-Disposition" {
 			continue
 		}
 		for _, v := range values {
