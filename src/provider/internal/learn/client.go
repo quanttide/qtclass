@@ -76,6 +76,24 @@ type Learner struct {
 	UserID string `json:"user_id,omitempty"`
 }
 
+// Portfolio 是学习云学员作品（LearnArtifact）的只读投影，字段对齐学习云
+// `/artifacts` 与 `/learners/{l}/portfolios/{w}` 的公开 JSON。
+// 学习云当前不下发 learner_slug：学员 slug 由调用路由持有，这里不造字段。
+type Portfolio struct {
+	ID          string `json:"id"`
+	LearnerID   string `json:"learner_id"`
+	ClassID     string `json:"class_id"`
+	ClassName   string `json:"class_name,omitempty"`
+	Title       string `json:"title"`
+	Note        string `json:"note"`
+	State       string `json:"state"`
+	Slug        string `json:"slug,omitempty"`
+	HostedURL   string `json:"hosted_url,omitempty"`
+	ContentKind string `json:"content_kind,omitempty"`
+	EntryPath   string `json:"entry_path,omitempty"`
+	LinkStatus  string `json:"link_status,omitempty"`
+}
+
 // APIError 是学习云返回的非 2xx 响应。
 type APIError struct {
 	StatusCode  int
@@ -105,6 +123,10 @@ type Client struct {
 	learners   []Learner
 	learnersAt time.Time
 	learnersOK bool
+
+	portfolios   []Portfolio
+	portfoliosAt time.Time
+	portfoliosOK bool
 }
 
 // New 创建学习云客户端。baseURL 为 <API_BASE>/qtcloud-learn。
@@ -183,6 +205,56 @@ func (c *Client) ListLearners(ctx context.Context) ([]Learner, error) {
 	}
 	c.learners, c.learnersAt, c.learnersOK = rows, time.Now(), true
 	return rows, nil
+}
+
+// ListPortfolios 读取学习云全部学员作品（GET /artifacts）：成功缓存 60 秒，
+// 失败时给上一份好的，从未成功才报错。与 ListClasses 共用同一把锁，模式保持一致。
+func (c *Client) ListPortfolios(ctx context.Context) ([]Portfolio, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.portfoliosOK && time.Since(c.portfoliosAt) < c.ttl {
+		return c.portfolios, nil
+	}
+	var rows []Portfolio
+	if err := c.do(ctx, upstream.Request{Method: http.MethodGet, Path: "/artifacts"}, &rows); err != nil {
+		if c.portfoliosOK {
+			return c.portfolios, nil
+		}
+		return nil, err
+	}
+	if rows == nil {
+		rows = []Portfolio{}
+	}
+	c.portfolios, c.portfoliosAt, c.portfoliosOK = rows, time.Now(), true
+	return rows, nil
+}
+
+// GetPortfolio 读取单件作品公开档案（GET /learners/{learnerSlug}/portfolios/{workSlug}）。
+// 404 经 mapAPIError 透传；本方法不缓存（档案读取量小且需反映学习云最新托管字段）。
+func (c *Client) GetPortfolio(ctx context.Context, learnerSlug, workSlug string) (Portfolio, error) {
+	var row Portfolio
+	path := "/learners/" + url.PathEscape(learnerSlug) + "/portfolios/" + url.PathEscape(workSlug)
+	if err := c.do(ctx, upstream.Request{Method: http.MethodGet, Path: path}, &row); err != nil {
+		return Portfolio{}, err
+	}
+	return row, nil
+}
+
+// ContentPath 构造作品内容端点相对路径并逐段转义，保留分隔斜杠：
+// /learners/{learnerSlug}/portfolios/{workSlug}/content/{relPath...}。
+// relPath 可为多段（如 assets/logo.svg），空段按 index.html 由上游默认处理。
+func ContentPath(learnerSlug, workSlug, relPath string) string {
+	parts := []string{"learners", url.PathEscape(learnerSlug), "portfolios", url.PathEscape(workSlug), "content"}
+	clean := strings.Trim(relPath, "/")
+	if clean != "" {
+		for _, seg := range strings.Split(clean, "/") {
+			if seg == "" || seg == "." {
+				continue
+			}
+			parts = append(parts, url.PathEscape(seg))
+		}
+	}
+	return "/" + strings.Join(parts, "/")
 }
 
 type enrollEnvelope struct {

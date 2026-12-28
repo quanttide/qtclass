@@ -6,6 +6,7 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -156,5 +157,91 @@ func TestListClassesDecodesDisplayProjection(t *testing.T) {
 	}
 	if row.Note != "招生备注" || len(row.Sections) != 1 || len(row.Sections[0].Items) != 2 {
 		t.Fatalf("note/sections = %q %+v", row.Note, row.Sections)
+	}
+}
+
+func TestListPortfoliosCacheAndStaleFallback(t *testing.T) {
+	var calls int32
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/artifacts" {
+			http.NotFound(w, r)
+			return
+		}
+		n := atomic.AddInt32(&calls, 1)
+		if n > 1 {
+			w.WriteHeader(http.StatusInternalServerError)
+			return
+		}
+		_, _ = w.Write([]byte(`[{"id":"a1","learner_id":"learner-01","class_id":"ai-programming-1","class_name":"AI编程班",
+			"title":"连连看","note":"小游戏","state":"已完成","slug":"lianliankan-onet",
+			"hosted_url":"https://up.example/content/index.html","content_kind":"html","entry_path":"index.html","link_status":"unknown"}]`))
+	}))
+	t.Cleanup(up.Close)
+
+	c := New(up.URL)
+	rows, err := c.ListPortfolios(context.Background())
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("ListPortfolios = %+v, err=%v", rows, err)
+	}
+	got := rows[0]
+	if got.Slug != "lianliankan-onet" || got.ContentKind != "html" || got.ClassName != "AI编程班" ||
+		got.HostedURL != "https://up.example/content/index.html" || got.EntryPath != "index.html" {
+		t.Fatalf("portfolio decode = %+v", got)
+	}
+	if _, err := c.ListPortfolios(context.Background()); err != nil {
+		t.Fatalf("cached ListPortfolios: %v", err)
+	}
+	if got := atomic.LoadInt32(&calls); got != 1 {
+		t.Fatalf("calls = %d, want 1（60s 缓存）", got)
+	}
+
+	c.ttl = 0
+	rows, err = c.ListPortfolios(context.Background())
+	if err != nil || len(rows) != 1 || rows[0].ID != "a1" {
+		t.Fatalf("stale fallback = %+v, err=%v", rows, err)
+	}
+	if got := atomic.LoadInt32(&calls); got != 2 {
+		t.Fatalf("calls = %d, want 2", got)
+	}
+}
+
+func TestGetPortfolioNotFound(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		want := "/learners/lijiehan/portfolios/missing"
+		if r.Method != http.MethodGet || r.URL.Path != want {
+			http.NotFound(w, r)
+			return
+		}
+		w.WriteHeader(http.StatusNotFound)
+		_, _ = w.Write([]byte(`{"error":{"code":"portfolio_not_found","message":"not found"}}`))
+	}))
+	t.Cleanup(up.Close)
+
+	_, err := New(up.URL).GetPortfolio(context.Background(), "lijiehan", "missing")
+	var apiErr *APIError
+	if !errors.As(err, &apiErr) || apiErr.StatusCode != http.StatusNotFound {
+		t.Fatalf("err = %v, want APIError 404", err)
+	}
+}
+
+func TestContentPathEscapesSegments(t *testing.T) {
+	cases := []struct {
+		name, learner, work, rel, want string
+	}{
+		{"默认入口", "lijiehan", "lianliankan-onet", "", "/learners/lijiehan/portfolios/lianliankan-onet/content"},
+		{"多段资源", "li yue", "show not tell", "assets/a b.svg",
+			"/learners/li%20yue/portfolios/show%20not%20tell/content/assets/a%20b.svg"},
+		{"清理空段与点", "kza", "stall", "/assets/./x.js",
+			"/learners/kza/portfolios/stall/content/assets/x.js"},
+		{"中文转义", "学员", "作品", "目 录/文件.html",
+			"/learners/" + url.PathEscape("学员") + "/portfolios/" + url.PathEscape("作品") +
+				"/content/" + url.PathEscape("目 录") + "/" + url.PathEscape("文件.html")},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ContentPath(tc.learner, tc.work, tc.rel); got != tc.want {
+				t.Fatalf("ContentPath = %q, want %q", got, tc.want)
+			}
+		})
 	}
 }
