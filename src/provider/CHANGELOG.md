@@ -2,6 +2,27 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-28
+
+### Added（相对正式基线 `v0.6.0`）
+
+- 学员作品稳定集成层（跨服务继承的 qtclass 契约）：
+  - `GET /portfolios`：公开作品列表，支持过滤/分页，稳定视图剔除内部 `note`、保留 `url`，含 `learner_slug/learner_name/class_name/content_kind/link_status`。
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}`：两级作品档案，含 `hosted_url`、`content_kind`、`entry_path`。
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`：内容流式代理，透传 `Content-Type/Cache-Control/ETag`、`Content-Disposition: inline` 与 CORS。
+- `internal/learn` 客户端：`Portfolio` DTO、`ListPortfolios`（首选学习云 `/portfolios`，404 回退 `/artifacts`；60s 缓存 + 失败陈旧降级）、`GetPortfolio`（404 透传）、`OpenContent`（独立长超时、流式不整读）。
+- 回源与网关解耦：`QTCLASS_LEARN_API_BASE_URL` 直连学习云 FC；未配置时派生 `<QTCLASS_API_BASE_URL>/qtcloud-learn`。
+- 公网网关登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（平台仓 `4fd9250`），公网回读 200。
+
+### 验证
+
+- `gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 全绿（8 包）。
+- 线上 qtclass FC：`/portfolios` 17 条均带 slug 且无 note；档案 200；content 200 且与学习云上游字节一致。
+
+### 已知非阻塞
+
+- 多级 content 路由未登记公网网关（内容按档案内绝对 `hosted_url` 直取）；FC 默认域名 attachment 由前端 srcdoc/blob 绕行，根治留平台域名批次。
+
 ## [0.6.1-beta.1] - 2026-12-28
 
 ### Added

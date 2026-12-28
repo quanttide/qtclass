@@ -126,11 +126,12 @@ go build ./...
 - [ ] 网关配套（跨仓生产，**单独授权**）：`categories/quanttide-platform/scripts/api-gateway/deploy.sh` qtclass 段登记 3 条路由（`/qtclass/portfolios`、`/qtclass/learners/{l}/portfolios/{w}`、`.../content/{path...}`）并 `DeployApi` RELEASE；多级 `{path...}` 不支持时内容走 FC 直连/独立域名。
 - [ ] 网关就绪后回读 `https://api.quanttide.com/qtclass/portfolios` 200；更新 `docs/api-references/provider.md`（文档单独提交）。
 
-## `provider/v0.6.1`：正式发布
+## `provider/v0.6.1`（✅ 已发布正式版，2026-12-28 用户发令跳过 RC）
 
-- [ ] 用户发令：CHANGELOG 出 `## [0.6.1] - <日期>`（Added 三条作品只读代理 + portfolio 客户端；无存储/无 Gitea 凭据/不改既有契约）。
+- [x] 用户 2026-12-28 直接发令正式版（跳过 rc.1）：CHANGELOG 出 `## [0.6.1] - 2026-12-28`（汇总 alpha.1..5 + beta.1：三条作品只读代理 + portfolio 客户端；无存储/无 Gitea 凭据/不改既有契约）。
 - [ ] 提交推送 `quanttide/qtclass`；打并一条一推 tag `provider/v0.6.1`，确认 deploy workflow/FC 成功。
-- [ ] 发布后直连 FC 回读三路由，记录 FC request id/耗时；按 `repo-family-push` 更新 parent/根仓 submodule 指针（推送需授权）。
+- [ ] 发布后直连 FC 与公网网关回读；parent/根仓 submodule 指针按仓库发布纪律处理（指针推送需另授权）。
+- 发布证据（commit/run/回读）发布后回填。
 
 **版本完成判据**：G2 全量门禁绿 + `provider/v0.6.1` CI 成功 + 线上回读通过；网关可作为独立配套发布，不阻塞 provider 正式（lite 可直连学习云降级）。
 
