@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.7.3-beta.1] - 2026-12-28
+
+### Changed
+
+- 进入 beta：功能闭环经 390×844 手机视口真浏览器回归（线上 `lite/v0.7.3-alpha.3` 页面）：
+  - `/learning` 学员作品分区（6 卡 + 查看全部）、`/learning/works` 17 件无横向溢出、TabBar 隐藏
+  - 班级筛选写 URL；`连连看 ONET` iframe `srcdoc` 47831 字节可玩、内容文档标题一致
+  - 图片作品 `四格漫画 · 展示，而非告知` 载入（1800×1540）
+  - 深链 `/learning/works/lijiehan/lianliankan-onet` 刷新不白屏；滚到底部最后一张作品卡与 TabBar 间隙 80px
+  - 首次 `/portfolios` 502 时出现段内错误卡与「重新加载」，重试后 17 件恢复
+- 版本号 `0.7.3-beta.1`（package.json + lock），无功能代码改动
+
 ## [0.7.3-alpha.3] - 2026-12-28
 
 ### Added

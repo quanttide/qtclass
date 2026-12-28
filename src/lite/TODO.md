@@ -77,12 +77,12 @@ npm run build                 # tsc -b + vite build 通过
 
 # Beta → RC → 正式（晋级与发布动作）
 
-## `lite/v0.7.3-beta.1`：闭环 + 窄屏真浏览器
+## `lite/v0.7.3-beta.1`（✅ 已发布）：闭环 + 窄屏真浏览器
 
-- [ ] 用户发令后：`package.json` 版本改 `0.7.3-beta.1`、CHANGELOG 新增 `[0.7.3-beta.1]`，打并推 `lite/v0.7.3-beta.1`（一条一推），监控 `deploy-lite.yml`。
-- [ ] 样式：复用既有 CSS 变量加作品网格/卡片/详情，桌面多列、≤560px 单列；Learning 内嵌分区在 Tab 页避让底部 TabBar。
-- [ ] `npm run preview` + 浏览器 390×844 实测：`/learning` 作品分区 → 查看全部 → 班级筛选 → `lianliankan-onet` 可玩 → 一件图片作品可见 → 返回；深链 `/learning/works/lijiehan/lianliankan-onet` 刷新不白屏；模拟 502/弱网验证重试与错误卡；无横向溢出，截图留档。
-- **Beta 出口**：功能闭环、真浏览器通过、无阻塞缺陷。
+- [x] 版本 `0.7.3-beta.1`（package.json + lock）+ CHANGELOG 条目，打并推 `lite/v0.7.3-beta.1`，监控 `deploy-lite.yml`。
+- [x] 样式：作品网格/卡片/详情与 `.portfolio*` 样式已就位；≤560px 单列，Tab 页滚到底时最后作品卡与 TabBar 间隙 80px（`.liteMain` 底部留白 5rem 生效）。
+- [x] 390×844 真浏览器线上实测（页面为 alpha.3 线上 bundle）：`/learning` 作品分区（6 卡 + 查看全部）→ `/learning/works` 17 卡 → 班级筛选 `AI编程班`（11 卡）→ `连连看 ONET` 可玩（`srcdoc` 47831、文档标题一致）→ 类型 `图片` 4 卡 → `四格漫画 · 展示，而非告知` 图片载入（1800×1540）→ 返回链正常；深链 `/learning/works/lijiehan/lianliankan-onet` 刷新不白屏；首次 `/portfolios` 502 出错误卡与「重新加载」，重试恢复 17 卡；全程无横向溢出；截图留档 `data/report/hermes/assets/2026-12-28-qtclass-lite-beta1/`。
+- **Beta 出口**：功能闭环、真浏览器通过、无阻塞缺陷 ✅
 
 ## `lite/v0.7.3-rc.1`：冻结 + 全量回归
 
