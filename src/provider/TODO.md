@@ -2,7 +2,8 @@
 
 > ✅ **2026-12-28 最终方向（用户拍板）：作品集成层必须做、继续完成 `v0.6.1`。** qtclass 以本 provider 作为稳定门面，
 > 把学习云/Gitea 的易变实现挡在内部，对外提供跨服务可继承的 `/portfolios`、两级档案与 content 契约；lite/studio/cli/其他服务只认 qtclass 接口。
-> `provider/v0.6.1-alpha.1`（`internal/learn` 客户端 + 单测，run `52299592074`）已发布；**当前批 = `alpha.2`：对齐 learn beta.1 契约 + 内容流式 + 3 条路由**。
+> `provider/v0.6.1-alpha.1`（`internal/learn` 客户端 + 单测，run `52299592074`）、`alpha.2`（3 路由+流式，run `52306059196`）已发布；
+> **当前批 = `alpha.3`：稳定视图剔除内部 `note`、补 `url`，并记录网关未登记导致的线上回退现状。** 网关 qtclass/learn 路由仍需授权。
 > 下文按预发布版本组织；alpha/beta 完成门禁绿后默认发版回读，rc/正式、网关生产变更与 submodule 推送需用户发令。
 
 ## 版本线
@@ -86,9 +87,14 @@ go build ./...
 
 本地起服务（`QTCLASS_API_BASE`/LearnBase 指向学习云或其 FC）curl：`/portfolios` 200 含 `learner_slug/name`；档案 200；`.../content/index.html` 200 `content-type: text/html` 且 `Content-Disposition: inline`；未知 slug 为 qtclass 404 错误体。全绿后提交、一条一推 tag `provider/v0.6.1-alpha.2`，盯 Deploy Provider 并对 qtclass FC 回读。
 
-## `provider/v0.6.1-alpha.3`（候选，按需）
+## `provider/v0.6.1-alpha.3`（当前批）：稳定视图修复 + 网关联调阻塞记录
 
-- 仅当 alpha.2 同源联调暴露契约/流式/超时问题时启用：修 `QTCLASS_LEARN_CONTENT_TIMEOUT`、FC timeout 对齐、大文件流式、错误码口径；不新增范围。
+- [x] 稳定契约与内部 DTO 解耦：handler 新增 `portfolioView`（无 `note`、有 `url`），`List/Get` 统一映射；测试覆盖“旧 `/artifacts` 含 note 也不外泄”。
+- [x] `learn.Portfolio` 补 `URL`、`Note` 改 `omitempty`；全量测试绿。
+- [ ] **网关联调（阻塞，需授权）**：provider 经 `QTCLASS_API_BASE_URL=https://api.quanttide.com` 访问 learn 的 `/portfolios` 与 content，因网关缺这两条 learn 路由而 404；需在 `api-gateway/deploy.sh` 补 qtclass 3 条稳定路由（优先，外部入口）与 learn `/portfolios`、content 路由（provider 上游入口），执行 DeployApi 后回读：
+  - `https://api.quanttide.com/qtclass/portfolios` 200（qtclass 稳定契约、无 note）
+  - `https://api.quanttide.com/qtclass/learners/lijiehan/portfolios/lianliankan-onet/content/index.html` 200 `inline`
+  - qtclass FC 直连 content 经网关上游打通（当前 FC 直连 qtclass 的 content handler 仍会因上游网关 404 返回 404）。
 
 ---
 

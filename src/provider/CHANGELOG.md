@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.6.1-alpha.3] - 2026-12-28
+
+### Fixed
+
+- 稳定契约视图与内部 DTO 解耦：`GET /portfolios`、档案不再直接序列化 `learn.Portfolio`，新增不含内部 `note` 的 `portfolioView`，修复上游回退 `/artifacts` 全量投影时内部备注可能从 qtclass 接口泄漏的问题
+- `learn.Portfolio` 补 `url` 字段（lite 无站内 slug 时回退原始出处所需），`note` 改 `omitempty`
+- 新增“剔除 note 且保留 url”的 handler 测试；全量 `go test ./...` 通过
+
+> 线上说明：alpha.2 已部署（run `52306059196`，镜像切到 alpha.2），FC 直连 `/portfolios` 与档案 200；
+> 但网关尚未登记 learn 的 `/portfolios` 与 content 路由，provider 经网关访问上游这两个路径得到 404，
+> 故线上列表暂回退 `/artifacts`、content 代理暂 404；待网关 qtclass/learn 路由授权登记后端到端打通（不影响本修复的代码正确性）。
+
 ## [0.6.1-alpha.2] - 2026-12-28
 
 ### Added

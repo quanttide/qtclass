@@ -88,8 +88,9 @@ type Portfolio struct {
 	ClassID     string `json:"class_id"`
 	ClassName   string `json:"class_name,omitempty"`
 	Title       string `json:"title"`
-	Note        string `json:"note"`
+	Note        string `json:"note,omitempty"`
 	State       string `json:"state"`
+	URL         string `json:"url"`
 	Slug        string `json:"slug,omitempty"`
 	HostedURL   string `json:"hosted_url,omitempty"`
 	ContentKind string `json:"content_kind,omitempty"`

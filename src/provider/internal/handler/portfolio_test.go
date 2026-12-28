@@ -63,6 +63,26 @@ func TestPortfolioList_InvalidLimit(t *testing.T) {
 	}
 }
 
+func TestPortfolioList_StripsInternalNoteAndKeepsURL(t *testing.T) {
+	h, _ := newPortfolioHandlerWithMock(t, func(w http.ResponseWriter, _ *http.Request) {
+		// 模拟旧 /artifacts 全量投影（含内部 note 与 url），验证 qtclass 稳定视图剔除 note。
+		_, _ = w.Write([]byte(`[
+			{"id":"a1","learner_id":"learner-01","class_id":"c1","title":"连连看","note":"内部备注SECRET","state":"已完成","url":"https://example.com/src","slug":"w1"}
+		]`))
+	})
+	rec := perform(h.List, http.MethodGet, "/portfolios")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", rec.Code, rec.Body.String())
+	}
+	body := rec.Body.String()
+	if strings.Contains(body, "内部备注SECRET") || strings.Contains(body, `"note"`) {
+		t.Fatalf("internal note leaked through stable view: %s", body)
+	}
+	if !strings.Contains(body, `"url":"https://example.com/src"`) {
+		t.Fatalf("url missing for lite fallback: %s", body)
+	}
+}
+
 func TestPortfolioList_UpstreamErrorMaps502(t *testing.T) {
 	h, _ := newPortfolioHandlerWithMock(t, func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusInternalServerError)

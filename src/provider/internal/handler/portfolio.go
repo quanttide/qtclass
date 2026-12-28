@@ -17,6 +17,52 @@ const (
 	maxPortfolioListLimit     = 500
 )
 
+// portfolioView 是 qtclass 对外冻结的作品契约：与内部 learn.Portfolio 解耦，
+// 刻意不含 Note（内部备注）等字段，避免上游 /artifacts 全量投影泄漏到稳定接口。
+type portfolioView struct {
+	ID          string `json:"id"`
+	LearnerID   string `json:"learner_id"`
+	LearnerSlug string `json:"learner_slug,omitempty"`
+	LearnerName string `json:"learner_name,omitempty"`
+	ClassID     string `json:"class_id"`
+	ClassName   string `json:"class_name,omitempty"`
+	Title       string `json:"title"`
+	State       string `json:"state"`
+	URL         string `json:"url"`
+	Slug        string `json:"slug,omitempty"`
+	HostedURL   string `json:"hosted_url,omitempty"`
+	ContentKind string `json:"content_kind,omitempty"`
+	EntryPath   string `json:"entry_path,omitempty"`
+	LinkStatus  string `json:"link_status,omitempty"`
+}
+
+func toPortfolioView(p learn.Portfolio) portfolioView {
+	return portfolioView{
+		ID:          p.ID,
+		LearnerID:   p.LearnerID,
+		LearnerSlug: p.LearnerSlug,
+		LearnerName: p.LearnerName,
+		ClassID:     p.ClassID,
+		ClassName:   p.ClassName,
+		Title:       p.Title,
+		State:       p.State,
+		URL:         p.URL,
+		Slug:        p.Slug,
+		HostedURL:   p.HostedURL,
+		ContentKind: p.ContentKind,
+		EntryPath:   p.EntryPath,
+		LinkStatus:  p.LinkStatus,
+	}
+}
+
+func toPortfolioViews(rows []learn.Portfolio) []portfolioView {
+	out := make([]portfolioView, 0, len(rows))
+	for _, p := range rows {
+		out = append(out, toPortfolioView(p))
+	}
+	return out
+}
+
 // PortfolioHandler 聚合学习云作品读面。
 type PortfolioHandler struct {
 	Learn *learn.Client
@@ -52,7 +98,7 @@ func (h *PortfolioHandler) List(w http.ResponseWriter, r *http.Request) {
 		writePortfolioReadError(w, err)
 		return
 	}
-	httpx.WriteJSON(w, http.StatusOK, rows)
+	httpx.WriteJSON(w, http.StatusOK, toPortfolioViews(rows))
 }
 
 // Get GET /learners/{learnerSlug}/portfolios/{workSlug}：单件作品档案。
@@ -64,7 +110,7 @@ func (h *PortfolioHandler) Get(w http.ResponseWriter, r *http.Request) {
 		writePortfolioReadError(w, err)
 		return
 	}
-	httpx.WriteJSON(w, http.StatusOK, row)
+	httpx.WriteJSON(w, http.StatusOK, toPortfolioView(row))
 }
 
 // writePortfolioReadError 把学习云错误映射为 qtclass 稳定错误码（扁平 {"error": code}），
