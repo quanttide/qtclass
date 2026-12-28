@@ -14,7 +14,8 @@ import (
 // 众包云（qtcloud-crowd）已不再接入：任务面随 Lite 实践页一并下线。
 type Config struct {
 	Addr             string // 监听地址，默认 ":8080"
-	APIBaseURL       string // API 网关基址（QTCLASS_API_BASE_URL），派生身份云 / 课程云 / 学习云
+	APIBaseURL       string // API 网关基址（QTCLASS_API_BASE_URL），派生身份云 / 课程云
+	LearnBaseURL     string // 学习云内部回源基址（QTCLASS_LEARN_API_BASE_URL）；为空则由 APIBaseURL 派生 /qtcloud-learn（公网网关）
 	ContentDir       string // 本地夹具目录（QTCLASS_CONTENT_DIR）：开发与 e2e 直读，为空全走上游 HTTP
 	CourseDir        string // 课程云导出目录（QTCLASS_COURSE_DIR）：本地直读 courses.json / lessons.json；为空时用 ContentDir/cloud
 	PayBaseURL       string // 支付云基址（QTCLOUD_PAY_API_BASE）：留空则支付代理不可用
@@ -29,6 +30,7 @@ func Load() *Config {
 	return &Config{
 		Addr:             qtconfig.OS().String("LISTEN_ADDR", ":8080"),
 		APIBaseURL:       qtconfig.OS().String("QTCLASS_API_BASE_URL", "https://api.quanttide.com"),
+		LearnBaseURL:     qtconfig.OS().String("QTCLASS_LEARN_API_BASE_URL", ""),
 		ContentDir:       qtconfig.OS().String("QTCLASS_CONTENT_DIR", ""),
 		CourseDir:        qtconfig.OS().String("QTCLASS_COURSE_DIR", ""),
 		PayBaseURL:       qtconfig.OS().String("QTCLOUD_PAY_API_BASE", ""),
@@ -65,5 +67,12 @@ func (c *Config) AuthJWKS() string {
 // CourseBase 课程云基址（内容实体上游，<base>/qtcloud-course）。
 func (c *Config) CourseBase() string { return strings.TrimRight(c.APIBaseURL, "/") + "/qtcloud-course" }
 
-// LearnBase 学习云基址（班级与报名上游，<base>/qtcloud-learn）。
-func (c *Config) LearnBase() string { return strings.TrimRight(c.APIBaseURL, "/") + "/qtcloud-learn" }
+// LearnBase 学习云回源基址（班级/报名/学员作品）：
+// 显式 QTCLASS_LEARN_API_BASE_URL 优先（生产指向学习云 FC 内部/直连地址，避免绕公网网关的逐条路由）；
+// 未配置时退回 <APIBaseURL>/qtcloud-learn（本地/测试走网关或 mock）。
+func (c *Config) LearnBase() string {
+	if base := strings.TrimSpace(c.LearnBaseURL); base != "" {
+		return strings.TrimRight(base, "/")
+	}
+	return strings.TrimRight(c.APIBaseURL, "/") + "/qtcloud-learn"
+}

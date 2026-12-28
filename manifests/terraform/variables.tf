@@ -22,9 +22,15 @@ variable "image" {
 }
 
 variable "api_base_url" {
-  description = "上游 API 网关基址（QTCLASS_API_BASE_URL）：课程云与学习云分别派生 /qtcloud-course、/qtcloud-learn"
+  description = "对外 API 网关基址（QTCLASS_API_BASE_URL）：派生身份云 / 课程云"
   type        = string
   default     = "https://api.quanttide.com"
+}
+
+variable "learn_api_base_url" {
+  description = "学习云服务间回源基址（QTCLASS_LEARN_API_BASE_URL）：生产直连学习云 FC，绕过公网网关逐条路由；留空退回 <api_base_url>/qtcloud-learn"
+  type        = string
+  default     = "https://qtcloudarn-prod-eqphqlhpoh.cn-hangzhou.fcapp.run"
 }
 
 variable "qtcloud_pay_api_base" {

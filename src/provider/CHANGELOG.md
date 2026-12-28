@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.6.1-alpha.4] - 2026-12-28
+
+### Changed
+
+- **服务间回源与公网网关解耦**：新增 `QTCLASS_LEARN_API_BASE_URL`（`Config.LearnBase`），生产 Terraform 注入学习云 FC 直连地址；qtclass provider 调学习云 `/portfolios` 与 content 不再绕公网 API 网关的逐条路由，修复线上因网关缺 learn `/portfolios`、content 路由导致的回退 `/artifacts` 与 content 404。未配置时仍派生 `<QTCLASS_API_BASE_URL>/qtcloud-learn`，本地/测试不变。
+- 新增 `LearnBase` 覆盖/默认派生单测；`gofmt/vet/go test ./...` 全绿；`terraform fmt` 通过。
+
 ## [0.6.1-alpha.3] - 2026-12-28
 
 ### Fixed

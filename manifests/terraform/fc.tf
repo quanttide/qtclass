@@ -46,10 +46,12 @@ resource "alicloud_fcv3_function" "this" {
 
   environment_variables = {
     QTCLASS_API_BASE_URL = var.api_base_url
+    # 学习云内部回源：直连学习云 FC，避免服务间调用绕公网网关的逐条路由（网关仅负责对外 qtclass 入口）
+    QTCLASS_LEARN_API_BASE_URL = var.learn_api_base_url
     # 支付代理（qtcloud-pay）：留空则支付路由返回 503，不影响既有接口
-    QTCLOUD_PAY_API_BASE        = var.qtcloud_pay_api_base
-    QTCLOUD_AUTH_CLIENT_ID      = var.qtcloud_auth_client_id
-    QTCLOUD_AUTH_CLIENT_SECRET  = var.qtcloud_auth_client_secret
+    QTCLOUD_PAY_API_BASE       = var.qtcloud_pay_api_base
+    QTCLOUD_AUTH_CLIENT_ID     = var.qtcloud_auth_client_id
+    QTCLOUD_AUTH_CLIENT_SECRET = var.qtcloud_auth_client_secret
   }
 
   tags = {

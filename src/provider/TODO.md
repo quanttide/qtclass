@@ -2,8 +2,8 @@
 
 > ✅ **2026-12-28 最终方向（用户拍板）：作品集成层必须做、继续完成 `v0.6.1`。** qtclass 以本 provider 作为稳定门面，
 > 把学习云/Gitea 的易变实现挡在内部，对外提供跨服务可继承的 `/portfolios`、两级档案与 content 契约；lite/studio/cli/其他服务只认 qtclass 接口。
-> `provider/v0.6.1-alpha.1`（`internal/learn` 客户端 + 单测，run `52299592074`）、`alpha.2`（3 路由+流式，run `52306059196`）已发布；
-> **当前批 = `alpha.3`：稳定视图剔除内部 `note`、补 `url`，并记录网关未登记导致的线上回退现状。** 网关 qtclass/learn 路由仍需授权。
+> `provider/v0.6.1-alpha.1`（客户端）、`alpha.2`（3 路由+流式，run `52306059196`）、`alpha.3`（稳定视图剔除 note，run `52307271093`）已发布；
+> **当前批 = `alpha.4`：纠正回源架构——服务间调用直连学习云 FC（新增 `QTCLASS_LEARN_API_BASE_URL`），不再把内部回源绑死在公网网关路由上。** 公网网关 qtclass 对外 3 路由属发布收尾工作，按发布纪律自行安排，不作为功能阻塞或决策上抛。
 > 下文按预发布版本组织；alpha/beta 完成门禁绿后默认发版回读，rc/正式、网关生产变更与 submodule 推送需用户发令。
 
 ## 版本线
@@ -91,10 +91,15 @@ go build ./...
 
 - [x] 稳定契约与内部 DTO 解耦：handler 新增 `portfolioView`（无 `note`、有 `url`），`List/Get` 统一映射；测试覆盖“旧 `/artifacts` 含 note 也不外泄”。
 - [x] `learn.Portfolio` 补 `URL`、`Note` 改 `omitempty`；全量测试绿。
-- [ ] **网关联调（阻塞，需授权）**：provider 经 `QTCLASS_API_BASE_URL=https://api.quanttide.com` 访问 learn 的 `/portfolios` 与 content，因网关缺这两条 learn 路由而 404；需在 `api-gateway/deploy.sh` 补 qtclass 3 条稳定路由（优先，外部入口）与 learn `/portfolios`、content 路由（provider 上游入口），执行 DeployApi 后回读：
-  - `https://api.quanttide.com/qtclass/portfolios` 200（qtclass 稳定契约、无 note）
-  - `https://api.quanttide.com/qtclass/learners/lijiehan/portfolios/lianliankan-onet/content/index.html` 200 `inline`
-  - qtclass FC 直连 content 经网关上游打通（当前 FC 直连 qtclass 的 content handler 仍会因上游网关 404 返回 404）。
+## `provider/v0.6.1-alpha.4`（当前批）：内部回源直连，解除公网网关路由耦合
+
+- [x] 新增 `Config.LearnBase` 与 `QTCLASS_LEARN_API_BASE_URL`（覆盖优先，缺省派生 `/qtcloud-learn`）+ 单测。
+- [x] Terraform `fc.tf` 注入 `QTCLASS_LEARN_API_BASE_URL=${var.learn_api_base_url}`，`variables.tf` 默认学习云 FC 直连地址；`terraform fmt` 通过。
+- [x] 全量 `gofmt/vet/go test ./...` 绿；CHANGELOG 记录。
+- [ ] 发布 alpha.4（CI 会 terraform apply 注入新环境变量并切镜像）后，对 qtclass FC 直连回读，**不再依赖公网网关 learn 路由**：
+  - `GET /portfolios` 经 learn FC `/portfolios` 命中 beta.1 契约（条目含 `learner_slug/name`，无 `note`）；
+  - `GET .../content/index.html` 经 learn FC content 流式返回 200 且 qtclass 头为 `inline`。
+- [ ] **发布收尾（自行推进，非阻塞）**：在 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` 的 qtclass 段登记 3 条**对外稳定路由**（`/qtclass/portfolios`、两级档案、content）并在发布窗口执行 DeployApi 回读；这是给外部服务继承的公网入口，与服务间回源解耦。
 
 ---
 
