@@ -2,7 +2,7 @@
 
 > ✅ **2026-12-28 最终方向（用户拍板）：`v0.6.1` 作品集成层必须完成。** qtclass provider 是面向课堂与跨服务的**稳定门面/防腐层**：
 > 学习云/Gitea 的字段、域名、内容实现可演进，但 qtclass 对外的 `/portfolios`、两级档案与 content 契约保持稳定，lite/studio/cli/其他服务统一继承。
-> 已发 `v0.6.1-alpha.1`（`internal/learn` 客户端，run `52299592074`）；当前批 `alpha.2`＝对齐 learn beta.1 契约、内容流式与 3 条路由（任务见 [`TODO.md`](TODO.md)）。
+> 已发 `v0.6.1-alpha.1..5`（客户端/3 路由/稳定视图/内部回源直连/content 头）与 **`v0.6.1-beta.1`**（闭环验收通过，三路由线上回读与内容字节比对一致）；下一步 `rc.1` 冻结回归。
 
 qtclass 数据面（`src/provider/`，Go 1.26，模块 `github.com/quanttide/qtclass-provider`）。当前正式版本 `v0.6.0`：
 聚合课程云 `/qtcloud-course`（课程/课时/示例、`/content` v4）与学习云 `/qtcloud-learn`（班级、报名、学员作品），

@@ -2,8 +2,8 @@
 
 > ✅ **2026-12-28 最终方向（用户拍板）：作品集成层必须做、继续完成 `v0.6.1`。** qtclass 以本 provider 作为稳定门面，
 > 把学习云/Gitea 的易变实现挡在内部，对外提供跨服务可继承的 `/portfolios`、两级档案与 content 契约；lite/studio/cli/其他服务只认 qtclass 接口。
-> `provider/v0.6.1-alpha.1`（客户端）、`alpha.2`（3 路由+流式，run `52306059196`）、`alpha.3`（稳定视图剔除 note，run `52307271093`）已发布；
-> **当前批 = `alpha.4`：纠正回源架构——服务间调用直连学习云 FC（新增 `QTCLASS_LEARN_API_BASE_URL`），不再把内部回源绑死在公网网关路由上。** 公网网关 qtclass 对外 3 路由属发布收尾工作，按发布纪律自行安排，不作为功能阻塞或决策上抛。
+> `provider/v0.6.1-alpha.1`（客户端）、`alpha.2`（3 路由+流式，run `52306059196`）、`alpha.3`（稳定视图剔除 note，run `52307271093`）、`alpha.4`（学习云 FC 内部回源直连，run `52309795645`）、`alpha.5`（content 头去重，run `52310661073`）已发布；
+> **`provider/v0.6.1-beta.1` 已发**：三路由闭环验收通过（go 全门禁绿、qtclass FC 回读与上游内容字节一致）、公网网关作品两路由已登记回读 200；下一步 `rc.1` 冻结全量回归。
 > 下文按预发布版本组织；alpha/beta 完成门禁绿后默认发版回读，rc/正式、网关生产变更与 submodule 推送需用户发令。
 
 ## 版本线
@@ -12,8 +12,9 @@
 |:--|:--|:--|:--|
 | `provider/v0.6.0` | 正式（已发布） | `/content` v4；聚合课程云+学习云+支付 | 线上基线 |
 | `provider/v0.6.1-alpha.1` | 预发布·已发 | portfolio DTO + 学习云只读客户端 + 单测 | run `52299592074` success |
-| `provider/v0.6.1-alpha.2` | 预发布·**当前批** | 对齐 learn beta.1（`/portfolios`+学员身份）+ 内容流式 + 3 条 HTTP 路由 + handler 测试 | 待开发 |
-| `provider/v0.6.1-beta.1` → `rc.1` → `v0.6.1` | 晋级/正式 | 闭环验收、回归、发布 | 未开始 |
+| `provider/v0.6.1-alpha.2..5` | 预发布·已发 | 3 路由/流式（run `52306059196`）、稳定视图（run `52307271093`）、内部直连（run `52309795645`）、content 头（run `52310661073`） | 全部线上回读通过 |
+| `provider/v0.6.1-beta.1` | 预发布·**已发** | 闭环验收 + 直连 FC 三路由回读 | 见下（已发布） |
+| `provider/v0.6.1-rc.1` → `v0.6.1` | 晋级/正式 | 冻结回归、发布 | 未开始 |
 | `provider/v0.6.2`（候选列车） | 正式线候选 | 登录学员作品 / 身份映射（R3） | 依赖账号体系 |
 
 **目标版本范围（整个 `v0.6.1` 列车）**：新增 3 条 qtclass 稳定作品只读路由与 `internal/learn` portfolio 集成客户端（含内容流式）；不改 `/content` v4、报名、支付、钱包；无自有存储、无 Gitea 凭据。
@@ -105,14 +106,17 @@ go build ./...
 
 # Beta → RC → 正式（晋级与发布动作）
 
-## `provider/v0.6.1-beta.1`：闭环 + 直连 FC 验收
+## `provider/v0.6.1-beta.1`（✅ 已发布）：闭环 + 直连 FC 验收
 
-- [ ] 用户发令后：CHANGELOG 折叠 alpha 条目为 `## [0.6.1-beta.1] - <日期>`，打并推 `provider/v0.6.1-beta.1`，监控 deploy。
-- [ ] 本地/预发验收（`QTCLASS_API_BASE_URL=https://api.quanttide.com go run ./cmd/server` 或直连 qtclass FC `http://qtclass-prod-gfsxhjdbjt.cn-hangzhou.fcapp.run`）：
-  - `GET /portfolios` 200，条数 = 学习云 `/artifacts` 中带 slug 的作品数；
-  - `GET /learners/lijiehan/portfolios/lianliankan-onet` 200，含 `hosted_url/content_kind`；
-  - `GET .../content/index.html` 200、`content-type: text/html`，正文含 `连连看`，字节与学习云上游一致。
-- **Beta 出口**：三路由闭环、`go test ./...` 全绿、无阻塞缺陷。
+- [x] CHANGELOG 折叠 alpha 条目到 `## [0.6.1-beta.1] - 2026-12-28`（alpha 明细保留在「Alpha 历史」），打并推 `provider/v0.6.1-beta.1`，监控 deploy。
+- [x] 线上 qtclass FC 直连验收（`http://qtclass-prod-gfsxhjdbjt.cn-hangzhou.fcapp.run`）：
+  - `GET /portfolios` 200，17 条均带 `slug`、无 `note`、含 `learner_slug`；
+  - `GET /learners/lijiehan/portfolios/lianliankan-onet` 200，含 `hosted_url`（学习云 FC 内容地址）与 `content_kind=html`；
+  - `GET .../content/index.html` 200、`content-type: text/html`、49418 字节，与学习云上游 `cmp` 一致，正文含「连连看」。
+  - 说明：FC 默认域名边缘层仍对 HTML 附加 `Content-Disposition: attachment`（provider 应用层已 `inline`，边缘覆盖无法由应用改）；lite 走 fetch+srcdoc 不受影响，平台自定义域名批次再根治。
+- [x] 门禁：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 全绿。
+- [x] 网关：`qtclass-portfolios`、`qtclass-portfolio-get` 已登记到 `api-gateway/deploy.sh`（平台仓 `4fd9250`）并公网回读 200；content 多级路径走档案 `hosted_url` 直取，不登记网关。
+- **Beta 出口**：三路由闭环、`go test ./...` 全绿、无阻塞缺陷 ✅
 
 ## `provider/v0.6.1-rc.1`：冻结 + 全量回归
 

@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [0.6.1-beta.1] - 2026-12-28
+
+### Added
+
+- 学员作品稳定读面进入 beta（收敛 `alpha.1`–`alpha.5`）：
+  - `GET /portfolios`：全量作品列表（公开只读），稳定视图剔除内部 `note`、保留 `url`；DTO 含 `learner_slug`/`learner_name`（上游 beta.1 起提供）
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}`：两级档案，返回 `hosted_url`/`content_kind`/`entry_path`/`link_status`
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`：内容流式代理（`io.Copy`、`Content-Type`/`Cache-Control`/`ETag` 透传、`Access-Control-Allow-Origin: *`）
+  - `internal/learn`：`Portfolio` DTO、`ListPortfolios`（首选 `/portfolios`，404 回退 `/artifacts`；60s 缓存 + 失败陈旧降级）、`GetPortfolio`（404 透传）、`OpenContent`（独立长超时、不整读）
+  - 回源与公网网关解耦：`QTCLASS_LEARN_API_BASE_URL`（`Config.LearnBase`）直连学习云 FC；未配置时派生 `<QTCLASS_API_BASE_URL>/qtcloud-learn`
+- 验收（2026-12-28，线上 qtclass FC 直连）：`/portfolios` 200、17 条均带 `slug` 且无 `note`；`/learners/lijiehan/portfolios/lianliankan-onet` 200 含 `hosted_url`/`content_kind`；`.../content/index.html` 200 `text/html`、49418 字节且与学习云上游 `cmp` 一致、正文含「连连看」；`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 全绿
+- 公网网关（平台仓 `4fd9250`）：已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`，公网回读 200；内容按档案内 `hosted_url` 直取（多级 `{path...}` 不走网关）
+
+## Alpha 历史（并入 0.6.1-beta.1）
+
 ## [0.6.1-alpha.5] - 2026-12-28
 
 ### Fixed
