@@ -21,7 +21,10 @@
 
 ---
 
-# `provider/v0.6.1-alpha.1`：portfolio 客户端 + 单测（✅ 已本地完成 `df087a9`，未打 tag/未推送）
+# `provider/v0.6.1-alpha.1`：portfolio 客户端 + 单测（✅ 已发布并验证）
+
+> 发布：tag `provider/v0.6.1-alpha.1`；Deploy Provider run `52299592074`（首次 Login to ACR 遇网络重置，`gh run rerun --failed` 后 success，Vet&Test 首跑即过）。
+> 线上：`https://api.quanttide.com/qtclass/healthz` 200；本批未挂 HTTP 路由，`GET /qtclass/portfolios` 仍 404 符合预期（路由在 alpha.2）。
 
 > 迭代上限：**只做 `internal/learn` 客户端与测试**，不挂 HTTP 路由、不改 `cmd/server`、不发版。完成判据＝下列勾选全绿 + 一次本地提交（不推送）。
 

@@ -22,7 +22,10 @@
 
 ---
 
-# `lite/v0.7.3-alpha.1`：数据服务 + 重试工具（✅ 已本地完成 `df087a9`，未打 tag/未推送）
+# `lite/v0.7.3-alpha.1`：数据服务 + 重试工具（✅ 已发布并验证）
+
+> 发布：tag `lite/v0.7.3-alpha.1`；Deploy Lite run `52299691169` success。
+> 线上 `https://lite.class.quanttide.com/` 200，新 bundle `assets/index-ZW_lg6Sc.js`（CI 注入环境变量，哈希与本地不同）。本批 services 尚未被页面引用，tree-shaking 后线上包无新页面行为，符合 alpha.1 边界。
 
 > 迭代上限：**只做 `src/services` 与单测**，不写组件/页面、不改路由、不发版。完成判据＝勾选全绿 + 本地提交（不推送）。
 
