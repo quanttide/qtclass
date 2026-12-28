@@ -3,22 +3,24 @@
 > 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**预发布版本**为一级组织：
 > 当前只把 **`v0.7.3-alpha.1`** 写成可执行细单；后续 `alpha.N` 为候选批次（范围+验收），`beta/rc/正式` 列晋级与发布动作。
 >
-> **目标正式版 `v0.7.3` 已确认**（当前线上为 `v0.7.2`）；但 `-alpha.N` 号、`package.json`/CHANGELOG 版本节、tag、部署/推送均需用户发令。
-> 已发 alpha 不覆盖、不重打，新批次递增 `alpha.N+1`；预发布 tag 会触发真实 CI，未发令前只本地写码测试。
+> **目标正式版 `v0.7.3` 已确认**（当前线上为 `v0.7.2`）。2026-12-28 起：**alpha/beta 预发布批次完成本地门禁后默认发布并验证，不再逐批请示**；
+> `rc/正式 tag`、生产 terraform/CDN 变更、submodule 推送仍需用户发令。已发 alpha 不覆盖不重打，新批次递增 `alpha.N+1`。
+> 作品线**直连学习云**，不依赖 qtclass provider 代理（见仓根 [`../../TODO.md`](../../TODO.md) 方向调整）。
 
 ## 版本线
 
 | 版本 | 性质 | 主题 | 状态 |
 |:--|:--|:--|:--|
 | `lite/v0.7.2` | 正式（已发布） | ContentGate 保外壳；FAQ；课时/报名/钱包主链（约 120 测试） | 线上基线 |
-| `lite/v0.7.3-alpha.1` | 预发布·当前批 | `services/portfolios` + `contentFetch` 重试 + 单测 | **待开发** |
+| `lite/v0.7.3-alpha.1` | 预发布 | `services/portfolios` + `contentFetch` 重试 + 单测 | **已发布**（run 52299691169） |
 | `lite/v0.7.3-alpha.2` | 预发布·候选批 | `PortfolioFrame`/`PortfolioCard` 组件 + 测试 | 候选 |
 | `lite/v0.7.3-alpha.3` | 预发布·候选批 | 学习 Tab 分区 + Gallery/Detail 页面/路由 + 页面测试 | 候选 |
 | `lite/v0.7.3-beta.1 → rc.1 → v0.7.3` | 晋级/正式 | 真浏览器、回归、发布 | 未开始 |
 | `lite/v0.7.4`（候选列车） | 正式线候选 | 登录学员「我的作品」（R3） | 依赖账号体系 |
 
 **目标版本范围（整个 `v0.7.3` 列车）**：在现有三 Tab 外壳下，于「学习」Tab 内部新增「学员作品」分区、Gallery 与 Detail 两个压入页；移植学习云已验证的重试/`srcdoc`/blob 模式。**不加底部 Tab、不改三 Tab 语义、不接 Gitea。**
-**数据基址**：默认 qtclass 同源 `/qtclass`（依赖 provider `v0.6.1`）；网关未就绪时用构建注入 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云降级（CORS/重试已具备）。
+
+**数据基址（2026-12-28 改为直连）**：作品列表/档案/内容**直连 qtcloud-learn**，使用 `services/content.ts` 的 `LEARN_API_BASE_URL`（构建注入 `QTCLOUD_LEARN_API_BASE_URL`，否则由 `QTCLASS_API_BASE_URL` origin 推导 `/qtcloud-learn`，默认 `https://api.quanttide.com/qtcloud-learn`）。**不再依赖 qtclass provider `v0.6.1` 代理层（该列车已停止）。** `/portfolios` 未在网关登记时回退 `/artifacts`+`/learners` join；内容 `hosted_url` 为学习云 FC 直连绝对地址（CORS `*`），srcdoc/blob 渲染。
 
 ---
 
@@ -84,7 +86,7 @@ npm run build                 # tsc -b + vite build 通过
 ## `lite/v0.7.3-rc.1`：冻结 + 全量回归
 
 - [ ] 发 `rc.1`，只修阻塞缺陷（必要时 `rc.2`）；全量 `npm run lint && npm test && npm run build`；跑仓 `tests/provider-lite-e2e.sh`（若覆盖 lite）。
-- [ ] 与 provider 列车对齐：优先 qtclass 同源 `/qtclass`（provider `v0.6.1-rc` 就绪）；网关未批则用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云。
+- [ ] 与学习云直连对齐：列表/档案/内容全部走 `LEARN_API_BASE_URL`（学习云 CORS `*`）；网关 `/portfolios` 未登记时按 404 回退旧 join，内容走 FC 直连；不再要求 qtclass provider `v0.6.1-rc`。
 - [ ] 线上预发/CDN 回读 + 真机复验；CHANGELOG/文档对齐。
 
 ## `lite/v0.7.3`：正式发布

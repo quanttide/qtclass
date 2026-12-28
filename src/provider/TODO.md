@@ -1,4 +1,13 @@
-# qtclass-provider TODO（按预发布版本组织）
+# qtclass-provider TODO
+
+> ⚠️ **2026-12-28 方向调整：学员作品代理列车 `v0.6.1` 停止。** 作品能力直连 qtcloud-learn（学习云已提供公开 `/portfolios`、档案、内容端点与 CORS），
+> qtclass lite 不再需要本 provider 的作品转发层。已发布的 `provider/v0.6.1-alpha.1`（仅 `internal/learn` 客户端 + 单测，**无 HTTP 路由、无线上行为**）
+> 保留为备用参考，**不挂路由、不发 `v0.6.1-beta/rc/正式`**。本文件以下内容作为“原代理方案存档”保留；provider 现行计划以
+> [`ROADMAP.md`](ROADMAP.md) 的课程/支付/身份主链为准，未来若确有服务端聚合硬需求再重启作品层并另立版本。
+
+---
+
+# （存档）`v0.6.1` 作品代理列车
 
 > 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**预发布版本**为一级组织：
 > 当前只把 **`v0.6.1-alpha.1`** 写成可执行细单；后续 `alpha.N` 为候选批次（范围+验收），`beta/rc/正式` 只列晋级与发布动作。

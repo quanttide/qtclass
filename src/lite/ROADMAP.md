@@ -3,21 +3,21 @@
 qtclass 学员端（`src/lite/`，React 19 + Vite + TypeScript + react-router-dom 7 + SWR）。当前版本 `v0.7.2`：
 微信式外壳「课程 / 学习 / 我的」三 Tab，`ContentGate` 内容闸门、报名/课时进度/钱包/FAQ 已上线，约 120 测试。
 下一版建议 `v0.7.3`：在「**学习**」Tab（该 Tab 对应学习云）内部新增「**学员作品**」分区与作品档案压入页，
-调用链 `Learning 分区 → PortfolioGallery/Detail → qtclass provider /portfolios（或直连 qtcloud-learn 降级）→ 学习云内容端点`。
-页面/服务结构见 [README.md](README.md)。
+调用链 `Learning 分区 → PortfolioGallery/Detail → services/portfolios.ts 直连 qtcloud-learn（CORS *）→ 学习云内容端点`。
+**2026-12-28 起不再经 qtclass provider 作品代理（该 `v0.6.1` 列车已停止）**；页面/服务结构见 [README.md](README.md)。
 
 ## v0.7.3：学习 Tab 内的学员作品（只读）
 
 把学习云已在 `lite.learn.cloud.quanttide.com` 验证的作品集体验，按 qtclass 的外壳与路由惯例接进「学习」Tab。
-**不新增底部 Tab、不改三 Tab 结构、不接 Gitea**；作品数据经 qtclass provider `v0.6.1` 聚合，网关未就绪时可用
-`QTCLOUD_LEARN_API_BASE_URL` 直连学习云（CORS 与重试已具备）。渲染层移植学习云 lite 的**纯前端模式**：
+**不新增底部 Tab、不改三 Tab 结构、不接 Gitea**；作品数据**直连学习云** `LEARN_API_BASE_URL`（默认 `https://api.quanttide.com/qtcloud-learn`，
+CORS 与重试已具备；网关缺 `/portfolios` 时回退 `/artifacts`+`/learners` join，内容走 FC 直连）。渲染层移植学习云 lite 的**纯前端模式**：
 `contentFetch` 瞬时 502 重试、HTML `fetch → srcdoc`（注入 `<base href>`、解析开场页跳转）、图片/视频 `fetch → blob URL`。
 
 ### 做
 
 | 项 | 对应位置 | 验收 |
 |:---|:---------|:-----|
-| 作品 API 服务 | 新增 `src/services/portfolios.ts`（类型 `Portfolio`、`listPortfolios/getPortfolio/contentURL`） | 默认基址取 `CONTENT_API_BASE_URL`（qtclass 同源 `/qtclass`）；`QTCLOUD_LEARN_API_BASE_URL` 存在时切直连；URL/字段与 provider 契约一致，单测覆盖基址选择 |
+| 作品 API 服务 | 新增 `src/services/portfolios.ts`（类型 `Portfolio`、`listPortfolios/getPortfolio`、双基址） | 基址取 `LEARN_API_BASE_URL`（`QTCLOUD_LEARN_API_BASE_URL` 或由 `QTCLASS_API_BASE_URL` origin 推导 `/qtcloud-learn`）；`/portfolios` 404 回退 `/artifacts`+join；单测覆盖基址选择与回退 |
 | 内容重试/渲染工具 | 新增 `src/services/contentFetch.ts`（移植学习云：429/502/503/504 与网络错最多 3 次退避，404 不重试）与 `src/components/PortfolioFrame.tsx`（`srcdoc`/blob/死链回退） | 单测模拟首次 502 第二次 200；HTML/图片/视频/空 `hosted_url` 四态渲染正确；无 token 出现在前端 |
 | 学习 Tab 作品分区 | 改 `src/pages/Learning.tsx`：在「我的班」之后（或无报名时也可见）加「学员作品」区，展示按班级分组的作品卡 + 「查看全部」 | 未登录/无报名学员仍能浏览公开作品；现有 `ClassPlan`、进度、报名逻辑零回归 |
 | 作品集压入页 | 新增 `src/pages/PortfolioGallery.tsx`（班级/学员筛选、作品网格）与 `src/pages/PortfolioDetail.tsx`（标题/班级/状态 + `PortfolioFrame` + 原始出处） | 390px 单列、无横向溢出；详情为压入页，`TabBar` 隐藏，顶栏返回 `/learning/works` |
@@ -36,7 +36,7 @@ qtclass 学员端（`src/lite/`，React 19 + Vite + TypeScript + react-router-do
 ### 约束
 
 - **基址与环境变量**：qtclass lite 的变量不带 `VITE_` 前缀，由 `vite.config.ts` 的 `injectEnv` 映射（见 README）；
-  新增变量沿用 `QTCLOUD_LEARN_API_BASE_URL`（直连降级）与既有 `QTCLASS_API_BASE_URL`，不新造 `VITE_*`。
+  作品直连沿用 `QTCLOUD_LEARN_API_BASE_URL`（缺省由 `QTCLASS_API_BASE_URL` 推导 `/qtcloud-learn`），不新造 `VITE_*`，不依赖 qtclass provider 作品路由。
 - **路由/尾斜杠**：qtclass 走 CDN/OSS SPA fallback 与 react-router（不同于学习云私有 OSS 的尾斜杠坑）；内部 `Link to=` 用路由常量，
   深链刷新依赖现有 SPA fallback；发布后实测 `/learning/works` 与一条详情深链直接刷新为 200。
 - **样式**：只用 `src/index.css`/`App.css` 既有 CSS 变量与组件风格，作品卡复用学习云 lite 的信息结构但 class 命名纳入 qtclass 体系；
