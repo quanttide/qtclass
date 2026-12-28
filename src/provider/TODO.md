@@ -1,32 +1,22 @@
-# qtclass-provider TODO
+# qtclass-provider TODO（作品集成列车）
 
-> ⚠️ **2026-12-28 方向调整：学员作品代理列车 `v0.6.1` 停止。** 作品能力直连 qtcloud-learn（学习云已提供公开 `/portfolios`、档案、内容端点与 CORS），
-> qtclass lite 不再需要本 provider 的作品转发层。已发布的 `provider/v0.6.1-alpha.1`（仅 `internal/learn` 客户端 + 单测，**无 HTTP 路由、无线上行为**）
-> 保留为备用参考，**不挂路由、不发 `v0.6.1-beta/rc/正式`**。本文件以下内容作为“原代理方案存档”保留；provider 现行计划以
-> [`ROADMAP.md`](ROADMAP.md) 的课程/支付/身份主链为准，未来若确有服务端聚合硬需求再重启作品层并另立版本。
-
----
-
-# （存档）`v0.6.1` 作品代理列车
-
-> 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**预发布版本**为一级组织：
-> 当前只把 **`v0.6.1-alpha.1`** 写成可执行细单；后续 `alpha.N` 为候选批次（范围+验收），`beta/rc/正式` 只列晋级与发布动作。
->
-> **目标正式版 `v0.6.1` 已确认**（当前线上为 `v0.6.0`）；但 `-alpha.N` 号、CHANGELOG 版本节、tag、部署/推送均需用户发令。
-> 已发 alpha 不覆盖、不重打，新批次递增 `alpha.N+1`；预发布 tag 会触发真实 CI，未发令前只本地写码测试。
+> ✅ **2026-12-28 最终方向（用户拍板）：作品集成层必须做、继续完成 `v0.6.1`。** qtclass 以本 provider 作为稳定门面，
+> 把学习云/Gitea 的易变实现挡在内部，对外提供跨服务可继承的 `/portfolios`、两级档案与 content 契约；lite/studio/cli/其他服务只认 qtclass 接口。
+> `provider/v0.6.1-alpha.1`（`internal/learn` 客户端 + 单测，run `52299592074`）已发布；**当前批 = `alpha.2`：对齐 learn beta.1 契约 + 内容流式 + 3 条路由**。
+> 下文按预发布版本组织；alpha/beta 完成门禁绿后默认发版回读，rc/正式、网关生产变更与 submodule 推送需用户发令。
 
 ## 版本线
 
 | 版本 | 性质 | 主题 | 状态 |
 |:--|:--|:--|:--|
 | `provider/v0.6.0` | 正式（已发布） | `/content` v4；聚合课程云+学习云+支付 | 线上基线 |
-| `provider/v0.6.1-alpha.1` | 预发布·当前批 | portfolio DTO + 学习云只读客户端 + 单测 | **待开发** |
-| `provider/v0.6.1-alpha.2` | 预发布·候选批 | 流式内容客户端 + HTTP 路由/透传 + handler 测试 | 候选 |
+| `provider/v0.6.1-alpha.1` | 预发布·已发 | portfolio DTO + 学习云只读客户端 + 单测 | run `52299592074` success |
+| `provider/v0.6.1-alpha.2` | 预发布·**当前批** | 对齐 learn beta.1（`/portfolios`+学员身份）+ 内容流式 + 3 条 HTTP 路由 + handler 测试 | 待开发 |
 | `provider/v0.6.1-beta.1` → `rc.1` → `v0.6.1` | 晋级/正式 | 闭环验收、回归、发布 | 未开始 |
 | `provider/v0.6.2`（候选列车） | 正式线候选 | 登录学员作品 / 身份映射（R3） | 依赖账号体系 |
 
-**目标版本范围（整个 `v0.6.1` 列车）**：新增 3 条作品只读代理路由与 `internal/learn` portfolio 客户端；不改 `/content` v4、报名、支付、钱包；无自有存储、无 Gitea 凭据。
-**上游依赖**：学习云 `qtcloud-learn` provider `v0.1.1-alpha.10`（已上线 `/artifacts`、`/learners/{l}/portfolios/{w}`、`.../content/{path...}`）。
+**目标版本范围（整个 `v0.6.1` 列车）**：新增 3 条 qtclass 稳定作品只读路由与 `internal/learn` portfolio 集成客户端（含内容流式）；不改 `/content` v4、报名、支付、钱包；无自有存储、无 Gitea 凭据。
+**上游依赖**：学习云 `qtcloud-learn` provider `v0.1.1-beta.1`（公开 `/portfolios`、档案带 `learner_slug/name`、`.../content/{path...}`、CORS）；旧 `/artifacts` 作为 404 回退。
 
 ---
 
@@ -65,18 +55,40 @@ go test ./internal/learn/... -count=1   # ok
 
 ---
 
-# 后续预发布批次（候选，仅范围与验收，不提前展开细单）
+# `provider/v0.6.1-alpha.2`（当前批）：契约对齐 + 内容流式 + 3 条稳定路由
 
-## `provider/v0.6.1-alpha.2`（候选）：HTTP 透传 + 路由
+> 迭代上限：只做 `internal/learn` 扩展 + 作品 handler/路由 + 测试；不碰 `/content` v4、支付、报名、鉴权中间件与 terraform。
+> 完成判据＝下列勾选全绿 + 全量 `go test ./...`，随后按授权发 `provider/v0.6.1-alpha.2` 并线上回读。
 
-- **范围**：实现 `OpenContent` 流式 client（独立长超时，`io.ReadCloser` + header + 状态码）；新增 `internal/handler/portfolio.go`（列表/档案，直接透传学习云数组/对象，不造信封）与 `portfolio_content.go`（`{path...}` + `io.Copy`，透传 `Content-Type/Cache-Control/X-Content-Type-Options/Access-Control-Allow-Origin`，同源代理显式 `Content-Disposition: inline`）；错误映射 404→`portfolio_not_found/content_not_found`、502/504→`bad_gateway/gitea_unavailable`，不泄露 token/Gitea 地址；`cmd/server/main.go` 公开只读区挂 3 条路由；补 handler 测试。
-- **进入条件**：`alpha.1` 已本地验收（或已发 alpha.1）。
-- **批次验收**：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 全绿；本地 `go run ./cmd/server` 后 curl 三路由 200（命令见“Beta/验收”）。
-- **发 alpha.2**：仅在用户发令时更新 CHANGELOG `[0.6.1-alpha.2]`、打 `provider/v0.6.1-alpha.2` 并推送（一条一推）。
+## 任务
+
+- [ ] 1. **DTO 对齐 learn beta.1**：`internal/learn/client.go` 的 `Portfolio` 增加 `LearnerSlug string json:"learner_slug,omitempty"` 与 `LearnerName string json:"learner_name,omitempty"`；注释更新（beta.1 起上游公开投影自带这两个字段，旧快照/`/artifacts` 可能为空，保持可选）。
+- [ ] 2. **列表优先 `/portfolios` 并回退**：`ListPortfolios(ctx, q)` 支持 `class_id`/`learner_slug`/`limit` 查询（用 `upstream.Request.Query`）；首选 `GET /portfolios`；当上游返回 404（旧 provider/网关未更新）时回退现有 `GET /artifacts`（保持 60s 缓存 + 陈旧降级；查询过滤在回退路径由 qtclass 内存执行或透传 `learner_id/class_id`）。补单测：`/portfolios` 200 命中、404 回退 `/artifacts`、查询参数拼接、缓存不被查询串击穿（可按基础列表缓存 + 内存过滤）。
+- [ ] 3. **内容流式客户端 `OpenContent`**：新增独立长超时 `http.Client`（建议 `QTCLASS_LEARN_CONTENT_TIMEOUT` 默认 30s 总时长，注意与 FC 函数 timeout 对齐），方法返回 `io.ReadCloser`、上游 `http.Header`、状态码与 error；**不 `ReadAll`**，保留现有 `RawFile`/`ContentPath` 给测试与未来巡检。
+- [ ] 4. **新增作品 handler**：
+  - `internal/handler/portfolio.go`：`ListPortfolios`（调 learn client，输出 qtclass 稳定 DTO/数组，不造信封）、`GetPortfolio`（两级 slug；404 映射 `portfolio_not_found`/`learner_not_found`）；
+  - `internal/handler/portfolio_content.go`：`Content` 取 `{path...}`（空→默认入口），`OpenContent` 后 `defer Close` + `io.Copy`；透传 `Content-Type`、`Cache-Control`、`ETag/Last-Modified`、`X-Content-Type-Options`；显式 `Content-Disposition: inline`；保留/补齐 `Access-Control-Allow-Origin: *`（与 qtclass 全局 CORS 不冲突）；上游 404→`content_not_found`，5xx/超时→`bad_gateway`/`learn_unavailable`，错误体不含上游 token/内网地址。
+- [ ] 5. **注册 3 条路由**：`cmd/server/main.go` 的 `buildRouter` 公开只读区（与 `GET /content` 同区，无需鉴权）增加
+  `GET /portfolios`、`GET /learners/{learnerSlug}/portfolios/{workSlug}`、`GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`；
+  注意 `server.App.Handle` 与 Go 1.26 方法+模式语法，避免与现有 `/learners` 相关模式冲突（qtclass provider 此前未注册 `/learners` 只读 HTTP 路由，仅 client 内部使用，需确认不与 `/content` 通配重叠）。
+- [ ] 6. **测试**：扩展 `internal/learn/client_test.go`（新字段/回退/查询）；新增 `internal/handler/portfolio_test.go` 与 `portfolio_content_test.go`（用 `httptest` 模拟学习云：列表 200、档案 404、content 流式字节一致、Content-Type/inline/CORS 头、上游 502→qtclass 错误码、`{path...}` 中文/多段）；`cmd/server/main_test.go` 若断言路由表则同步。
+- [ ] 7. **文档**：`docs/api-references/provider.md` 增加 qtclass 作品稳定契约节（3 端点、DTO、错误码、与学习云字段映射、缓存/超时）；CHANGELOG 加 `[0.6.1-alpha.2]`（发版轮切版本节）。
+
+## 批次验收（alpha.2 出口）
+
+```bash
+cd src/provider
+gofmt -l .      # 无输出
+go vet ./...
+go test ./... -count=1
+go build ./...
+```
+
+本地起服务（`QTCLASS_API_BASE`/LearnBase 指向学习云或其 FC）curl：`/portfolios` 200 含 `learner_slug/name`；档案 200；`.../content/index.html` 200 `content-type: text/html` 且 `Content-Disposition: inline`；未知 slug 为 qtclass 404 错误体。全绿后提交、一条一推 tag `provider/v0.6.1-alpha.2`，盯 Deploy Provider 并对 qtclass FC 回读。
 
 ## `provider/v0.6.1-alpha.3`（候选，按需）
 
-- 仅当 alpha.2 联调暴露契约/流式/超时问题时启用：修 `QTCLASS_LEARN_CONTENT_TIMEOUT`、FC timeout 对齐、大文件流式、错误码口径；不新增范围。
+- 仅当 alpha.2 同源联调暴露契约/流式/超时问题时启用：修 `QTCLASS_LEARN_CONTENT_TIMEOUT`、FC timeout 对齐、大文件流式、错误码口径；不新增范围。
 
 ---
 

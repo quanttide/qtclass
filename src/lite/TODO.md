@@ -20,7 +20,7 @@
 
 **目标版本范围（整个 `v0.7.3` 列车）**：在现有三 Tab 外壳下，于「学习」Tab 内部新增「学员作品」分区、Gallery 与 Detail 两个压入页；移植学习云已验证的重试/`srcdoc`/blob 模式。**不加底部 Tab、不改三 Tab 语义、不接 Gitea。**
 
-**数据基址（2026-12-28 改为直连）**：作品列表/档案/内容**直连 qtcloud-learn**，使用 `services/content.ts` 的 `LEARN_API_BASE_URL`（构建注入 `QTCLOUD_LEARN_API_BASE_URL`，否则由 `QTCLASS_API_BASE_URL` origin 推导 `/qtcloud-learn`，默认 `https://api.quanttide.com/qtcloud-learn`）。**不再依赖 qtclass provider `v0.6.1` 代理层（该列车已停止）。** `/portfolios` 未在网关登记时回退 `/artifacts`+`/learners` join；内容 `hosted_url` 为学习云 FC 直连绝对地址（CORS `*`），srcdoc/blob 渲染。
+**数据基址（2026-12-28 最终：默认 qtclass 集成，直连仅降级）**：作品列表/档案/内容**默认走 qtclass provider 稳定接口**（`services/portfolios.ts` 的 `bases.qtclass`，由 `QTCLASS_API_BASE_URL` 决定，生产 `https://api.quanttide.com/qtclass`，对应 provider `v0.6.1`）。仅本地开发或网关/provider 未就绪时，用构建注入 `QTCLOUD_LEARN_API_BASE_URL` **临时直连学习云**（`bases.directLearn`）降级：`/portfolios` 404 回退 `/artifacts`+`/learners` join，内容走学习云 FC 直连 + srcdoc/blob。**跨服务正式契约是 qtclass `/portfolios`，不是直连。**
 
 ---
 
@@ -86,7 +86,7 @@ npm run build                 # tsc -b + vite build 通过
 ## `lite/v0.7.3-rc.1`：冻结 + 全量回归
 
 - [ ] 发 `rc.1`，只修阻塞缺陷（必要时 `rc.2`）；全量 `npm run lint && npm test && npm run build`；跑仓 `tests/provider-lite-e2e.sh`（若覆盖 lite）。
-- [ ] 与学习云直连对齐：列表/档案/内容全部走 `LEARN_API_BASE_URL`（学习云 CORS `*`）；网关 `/portfolios` 未登记时按 404 回退旧 join，内容走 FC 直连；不再要求 qtclass provider `v0.6.1-rc`。
+- [ ] 与 provider 列车对齐：默认 qtclass 同源 `/qtclass`（provider `v0.6.1-rc` 的 `/portfolios` 与 content 已就绪）；本地/网关未就绪才用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云临时降级。
 - [ ] 线上预发/CDN 回读 + 真机复验；CHANGELOG/文档对齐。
 
 ## `lite/v0.7.3`：正式发布

@@ -1,65 +1,82 @@
 # qtclass 整体 ROADMAP
 
 > qtclass 应用仓（`quanttide/qtclass`）的整体版本主线与跨端节奏；端位执行计划见
-> [`src/lite/ROADMAP.md`](src/lite/ROADMAP.md)（作品线）与 [`src/provider/ROADMAP.md`](src/provider/ROADMAP.md)（课程/支付/身份主链），
-> 近端看板见仓根 [`TODO.md`](TODO.md)。版本号由用户拍板；本文不改 `package.json`/CHANGELOG 版本字段、不打 tag。
+> [`src/provider/ROADMAP.md`](src/provider/ROADMAP.md) 与 [`src/lite/ROADMAP.md`](src/lite/ROADMAP.md)，近端看板见仓根 [`TODO.md`](TODO.md)。
+> 版本号由用户拍板；本文不改 `package.json`/CHANGELOG 版本字段、不打 tag。
 
-## 定位与边界
+## 定位：qtclass 是面向课堂的「稳定集成层」
 
-qtclass 是课堂应用的**聚合端与消费者**：provider 聚合课程云 `qtcloud-course`、学习云 `qtcloud-learn`、身份云 `qtcloud-auth` 与支付；
-lite / studio / site 是前端。**不自持学员作品内容、不设作品侧存储、不重写上游能力。**
+qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**：provider 把课程云 `qtcloud-course`、学习云 `qtcloud-learn`、
+身份云 `qtcloud-auth`、支付 `qtcloud-pay` 的能力**集成、收敛成 qtclass 自己的稳定接口**；lite / studio / cli 以及未来其他服务
+都**继承同一套 qtclass 契约**（路径、DTO、错误码、鉴权口径），不直接耦合各上游的易变实现、字段与域名。
 
-学员作品（portfolio）的**事实源与重逻辑全部在学习云 qtcloud-learn**：Gitea 只读接入、`LearnArtifact` 托管字段、
-`GET /portfolios` 公开列表、`/learners/{l}/portfolios/{w}` 档案、`.../content/{path...}` 内容端点、CORS `*`、
-502 重试与 srcdoc/blob 渲染范式，均已在学习云 provider `v0.1.1-beta.1` 与 lite `v0.1.0-beta.1` 线上验收（alpha 终点 `.10/.15`）。
+- 学员作品（portfolio）的**事实源与重逻辑在学习云 qtcloud-learn**：Gitea 只读接入、内容按请求读 raw、`/portfolios` 与两级档案、
+  content 端点、CORS、502 重试、srcdoc/blob 渲染范式均在学习云 `provider v0.1.1-beta.1` / `lite v0.1.0-beta.1` 验收（alpha 终点 `.10/.15`）。
+- **但 qtclass 必须经自己的 provider 集成并对外提供稳定 `/portfolios` 契约**：学习云从 alpha 演进到 beta（新增 `learner_slug/name`、
+  独立公开投影、CORS，未来还有 Range/ETag），这些变化被 qtclass provider 的 DTO/适配层吸收；只要 qtclass 对外契约稳定，
+  qtclass lite、studio、cli 与跨服务调用方就不受学习云/Gitea 变动影响（跨服务继承）。
+- qtclass provider **不持作品数据、不接 Gitea token、不缓存作品字节**，只做集成读取、必要的元数据缓存/陈旧降级、内容流式透传与错误映射。
 
-## 2026-12-28 方向调整：作品线改为 lite 直连，取消 provider 代理列车
+## 2026-12-28 决策：保留并完成 provider 集成层（否决“lite 直连、取消代理”）
 
-原计划让 qtclass provider 新增 `/portfolios` 等 3 条**作品代理路由**（`v0.6.1`）。复盘后判定该层为**重复建设**：
+复盘时曾提议跳过 qtclass provider、由 lite 直连学习云以减少一跳；**用户明确否决（“必须要集成，方便跨服务继承，保持 qtclass 接口稳定”）**。最终方向：
 
-- 它不持有数据、不写领域逻辑，只是第三个 HTTP 转发跳，增加冷启动、超时与故障面；
-- 不解决 FC 默认域名 `Content-Disposition: attachment`（真正解法是网关 content 路由或自定义域名，在学习云/平台侧）；
-- qtclass lite 已具备 `LEARN_API_BASE_URL` 直连基建（默认 `https://api.quanttide.com/qtcloud-learn`），学习云公开读 CORS 已全开，浏览器可直接读列表/档案并 fetch 内容（`hosted_url` 为 FC 直连绝对地址）。
+- **qtclass provider `v0.6.1` 作品集成列车继续并完成**：在已发 `v0.6.1-alpha.1`（`internal/learn` 客户端 + 单测）基础上，
+  alpha.2 对齐学习云 beta.1 新契约并补齐**内容流式代理 + 3 条稳定路由**，alpha.3 联调修正，beta/rc 后发 `v0.6.1` 正式。
+- **qtclass lite `v0.7.3` 默认走 qtclass 同源集成接口**（`services/portfolios.ts` 的 `bases.qtclass`）；
+  `QTCLOUD_LEARN_API_BASE_URL` 直连**仅作本地开发/网关未就绪的临时降级**，不是目标架构，也不作为跨服务契约。
+- 跨仓网关新增 **qtclass 自己的** `/qtclass/portfolios` 等路由（指向 qtclass FC），让外部服务经 `api.quanttide.com/qtclass` 继承稳定接口；
+  学习云路由可另补供运维/降级，但**跨服务正式入口是 `/qtclass/*`**。
 
-**决定**：
+## 稳定契约边界（qtclass 对外承诺）
 
-- **qtclass lite `v0.7.3` 直连学习云**完成「学习 Tab 学员作品」；已发 `lite/v0.7.3-alpha.1`（services+重试）继续 alpha.2/3。
-- **qtclass provider 作品代理停止**：`provider/v0.6.1-alpha.1` 仅含内部 `internal/learn` 客户端、无路由无行为，保留为备用参考，**不发 `v0.6.1` 正式、不挂作品路由**。provider 主线仍是 `/content` v4、报名、支付、钱包、身份。
-- 跨仓网关只补**学习云自己的**路由（`GET /qtcloud-learn/portfolios`、content 多段透传），不再新增 `/qtclass/portfolios` 代理路由；未登记期间 lite 用 FC 直连与 `/artifacts` 回退，不阻塞。
-- 仅当未来出现浏览器跨域收紧、统一缓存/限流或服务端聚合的**硬需求**时，才重启 qtclass provider 作品层（另立版本与论证）。
+以下一经 `v0.6.1` 发布即纳入 qtclass 稳定接口，上游学习云变更在 provider 内部消化：
+
+| qtclass 稳定接口 | 上游学习云来源（可替换/演进） | 说明 |
+|:--|:--|:--|
+| `GET /portfolios`（支持 `class_id`/`learner_slug`/`limit`） | 学习云 `GET /portfolios`（beta.1；旧 `/artifacts` 回退） | qtclass 公开作品集 DTO，字段/分页/错误码稳定 |
+| `GET /learners/{l}/portfolios/{w}` | 学习云两级档案（beta.1 带 `learner_slug/name`） | 单件档案稳定投影 |
+| `GET /learners/{l}/portfolios/{w}/content/{path...}` | 学习云 content 端点 → Gitea raw | 流式透传 `Content-Type`/缓存/范围，inline，不缓冲大文件 |
+| 统一错误体 `{error:{code,message}}` 与 qtclass 错误码 | 学习云 `APIError` 经 `mapAPIError` 转换 | 不泄漏学习云/Gitea 内部地址与 token |
+
+- 鉴权：作品读面**公开只读**（与学习云公开投影一致）；管理/巡检类能力不进入 qtclass 公开契约。
+- 兼容：`v0.6.1` 全部为新增可选字段/端点，旧 `/content` v4、报名、支付、钱包、身份与既有接口保持不破坏；破坏性收口留下一 minor。
 
 ## 版本主线（时间轴）
 
 | 阶段 | 版本 | 主题 | 状态 |
 |:--|:--|:--|:--|
-| 已发布 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；微信式「课程/学习/我的」三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
-| 已发预发布 | lite `v0.7.3-alpha.1` | 作品数据服务 + 重试（无页面行为） | run `52299691169` success |
-| **当前主线** | lite `v0.7.3-alpha.2 → alpha.3 → beta.1 → rc.1 → v0.7.3` | 学习 Tab 学员作品分区 + Gallery/Detail 压入页，直连学习云 | 进行中（alpha.2 组件） |
-| 停止 | provider `v0.6.1`（仅 `alpha.1` 留存） | 原作品代理层 | 取消，不发正式 |
-| R3（可选） | lite `v0.7.4` / provider `v0.6.2` | 登录学员 ↔ 学习云身份对齐，「我的作品」 | 待账号映射 |
-| 收口 | 下一 minor | 网关 content 路由/自定义域名、iframe 手机适配、破坏性变更 | 由用户拍版本位 |
+| 已发布 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
+| 已发预发布 | provider `v0.6.1-alpha.1` | `internal/learn` portfolio 客户端 + 单测（无路由） | run `52299592074` success |
+| 已发预发布 | lite `v0.7.3-alpha.1` | `services/portfolios` + `contentFetch` + 12 测试 | run `52299691169` success |
+| **当前 1** | provider `v0.6.1-alpha.2` | 对齐 learn beta.1 契约 + 内容流式 + 3 条稳定路由 + handler 测试 | 待开发（集成核心） |
+| 当前 2 | lite `v0.7.3-alpha.2` → `alpha.3` | 渲染组件 → 学习 Tab 分区/Gallery/Detail（默认同源 `/qtclass`） | alpha.2 起 |
+| 联调 | provider/lite `alpha.3`、`beta.1` | 同源网关/FC 联调、390×844 真机、回归 | 默认发 beta |
+| 收口 | `rc.1` → provider `v0.6.1` / lite `v0.7.3` | 冻结回归、网关 qtclass 路由、正式 tag | **需用户发令** |
+| R3 候选 | provider `v0.6.2` / lite `v0.7.4` | 账号对齐、「我的作品」（同样经 qtclass 稳定接口） | 待身份映射 |
 
-> 版本纪律：lite `0.7.2 → 0.7.3` 是兼容增量（新增分区/页面/服务，不改三 Tab 语义），不因是功能而跳 minor；
-> 删除/改名/收紧契约、改底部 Tab 结构等破坏性变更才进下一 minor（`lite 0.8.0` 等，由用户定）。
+> 版本纪律：provider `0.6.0→0.6.1`、lite `0.7.2→0.7.3` 是兼容增量（新增只读端点/页面/可选字段），不因是功能跳 minor；
+> 删除/改名/收紧契约、改底部 Tab 结构等破坏性变更才进下一 minor（由用户定版本位）。
 
-## 目标调用链（直连）
+## 目标调用链（集成形态）
 
 ```
-学员手机（lite.class.quanttide.com）
-  底部「学习」Tab ──「学员作品」分区（对应学习云）
-      └─ Gallery 压入页 ─ 作品卡 ─ Detail 压入页（隐藏 TabBar）
-                    │  services/portfolios.ts + contentFetch.ts
-                    ▼  LEARN_API_BASE_URL（CORS *、匿名只读）
-        qtcloud-learn：/portfolios · /learners/{l}/portfolios/{w}
-                       .../content/{path...} → Gitea quanttide-class raw
+qtclass lite / studio / cli / 其他服务（继承同一稳定契约）
+        │  https://api.quanttide.com/qtclass/portfolios · /learners/.../portfolios/...[/content/...]
+        ▼
+API 网关 qtclass 路由（跨仓生产变更，需授权）→ qtclass-provider FC
+        │  internal/learn 集成层（DTO/缓存/错误映射/内容流式透传；稳定契约）
+        ▼
+qtcloud-learn provider v0.1.1-beta.1（/portfolios、档案、content、CORS、重试）
+        ▼
+Gitea quanttide-class raw（token 仅学习云持有；qtclass 不持凭据）
 ```
 
-降级：网关缺 `/portfolios` 时，服务层 404 回退 `/artifacts`+`/learners` join；内容 `hosted_url` 为学习云 FC 直连，自带 CORS，srcdoc/blob 渲染。
+本地/网关未就绪：qtclass provider 可直连学习云 FC/网关验收（`LearnBase`）；lite 可用 `QTCLOUD_LEARN_API_BASE_URL` 临时直连降级，但发布与跨服务集成以 `/qtclass` 同源为准。
 
 ## 跨端协作与边界
 
-- **事实源唯一**：Gitea token、raw、迁移、巡检、内容流式/Range 全部归 qtcloud-learn；qtclass 不搬 token、不复制作品源码、不做巡检。
-- **网关是跨仓动作**：正本 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`；学习云 `GET /portfolios` 与 content 多段路由的生产登记需用户另发令。
-- **账号对齐（R3）未就绪**：学习云学员尚无账号，`learner_id` 与身份云 `sub` 仅在报名链路部分对齐；「我的作品」在映射前不做，本期只做公开作品集与按班级/学员浏览。
-- **只读边界**：qtclass 作品线不引入任何写操作（不评论/提交/点赞）；写能力归对应域。
-- **存储隔离**：qtclass 无作品存储；代理取消后更不缓存作品字节。
+- **事实源唯一、契约在 qtclass 稳定**：Gitea 接入、巡检、内容 Range/ETag、快照迁移归学习云；qtclass 做集成、适配、稳定化与课堂体验，不重复实现上游重逻辑。
+- **网关是跨仓动作**：正本 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`；qtclass 段新增 3 条作品路由属生产变更，需用户另发令；未授权前用 qtclass FC 直连完成 alpha/beta 验收。
+- **账号对齐（R3）未就绪**：学习云学员尚无账号，`learner_id` 与身份云 `sub` 仅在报名链路部分对齐；「我的作品」在映射前不做，本期为公开作品集。
+- **只读边界**：作品线无写操作（不评论/点赞/提交）；不缓存作品字节、不新增作品 OSS/NAS。

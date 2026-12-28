@@ -1,16 +1,14 @@
 # qtclass-provider ROADMAP
 
-> ⚠️ **2026-12-28 方向调整：下文 `v0.6.1` 作品只读代理方案停止执行。** 复盘确认作品事实源、内容端点、CORS 与渲染范式均已在 qtcloud-learn 上线，
-> qtclass lite 改为**直连学习云**（见仓根 [`../../ROADMAP.md`](../../ROADMAP.md) 与 [`../../TODO.md`](../../TODO.md)）。
-> 已发 `provider/v0.6.1-alpha.1` 仅含 `internal/learn` 客户端、无路由无行为，保留为备用参考；**不发 `v0.6.1` 正式、不挂作品路由**。
-> provider 现行主线仍是 `/content` v4、课程/课时、报名、支付代理与身份验签（当前线上 `v0.6.0`）；未来仅当出现服务端聚合/缓存/限流硬需求时，另立版本重启作品层。
-> 下文作为原代理设计存档保留。
+> ✅ **2026-12-28 最终方向（用户拍板）：`v0.6.1` 作品集成层必须完成。** qtclass provider 是面向课堂与跨服务的**稳定门面/防腐层**：
+> 学习云/Gitea 的字段、域名、内容实现可演进，但 qtclass 对外的 `/portfolios`、两级档案与 content 契约保持稳定，lite/studio/cli/其他服务统一继承。
+> 已发 `v0.6.1-alpha.1`（`internal/learn` 客户端，run `52299592074`）；当前批 `alpha.2`＝对齐 learn beta.1 契约、内容流式与 3 条路由（任务见 [`TODO.md`](TODO.md)）。
 
 qtclass 数据面（`src/provider/`，Go 1.26，模块 `github.com/quanttide/qtclass-provider`）。当前正式版本 `v0.6.0`：
-聚合课程云 `/qtcloud-course`（课程/课时/示例、`/content` v4）与学习云 `/qtcloud-learn`（班级、报名），
-身份令牌本地 RS256 验签；**只聚合，无自有存储/侧车**。
+聚合课程云 `/qtcloud-course`（课程/课时/示例、`/content` v4）与学习云 `/qtcloud-learn`（班级、报名、学员作品），
+身份令牌本地 RS256 验签；**只聚合/集成，无自有作品存储/侧车**。
 
-## v0.6.1：聚合学习云作品读面（只读代理）
+## v0.6.1：集成学习云作品读面，提供 qtclass 稳定契约
 
 把学习云已上线并验收的 portfolio 能力（`qtcloud-learn` provider `v0.1.1-alpha.10`）经 qtclass 同源网关聚合给课堂 Lite。
 **同款正本**是学习云的 `GET /learners/{learnerSlug}/portfolios/{workSlug}` 与其 `.../content/{path...}`，
