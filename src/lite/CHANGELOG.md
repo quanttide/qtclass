@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.7.3-alpha.2] - 2026-12-28
+
+### Added
+
+- 学员作品渲染与卡片组件（`src/components/portfolio/`，本批只做组件+测试，页面接线在 alpha.3）：
+  - `PortfolioFrame.tsx`：html 走 `fetchResolvedHtml`（开场页 `location.href`/meta refresh ≤3 跳）+ 注入 `<base>` + 沙箱 iframe `srcDoc`；image/video 走 fetch→blob URL（卸载 `revokeObjectURL`）；死链/无托管/失败给原始出处与“重新加载”（key 重挂载），不白屏
+  - `PortfolioCard.tsx`：两级 slug 齐全走站内 `Link`（`/learning/works/:learner/:work`），缺 slug 回退新标签外链；类型/失效标签、班级/状态/备注
+  - `portfolioFrameUtils.ts`、`portfolioRoutes.ts`：纯函数与路径常量独立成文件（满足 react-refresh）
+  - 新增 15 个组件测试；全量 **23 files / 147 tests** 通过，`lint`、`tsc -b && vite build` 绿
+- 新增 `.portfolio*` 样式：卡片自适应网格、iframe `min(72dvh,640px)`/手机 `70dvh`（修复地址栏裁切与多层滚动）、图片/视频高度约束
+
 ## [0.7.3-alpha.1] - 2026-12-28
 
 ### Added

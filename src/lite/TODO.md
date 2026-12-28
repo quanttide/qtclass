@@ -60,11 +60,10 @@ npm run build                 # tsc -b + vite build 通过
 
 # 后续预发布批次（候选，仅范围与验收）
 
-## `lite/v0.7.3-alpha.2`（候选）：渲染组件
+## `lite/v0.7.3-alpha.2`（✅ 已发布）：渲染组件
 
-- **范围**：新增 `src/components/PortfolioFrame.tsx`（`html`→`fetchContentWithRetry` + 开场页 `location.href/meta refresh` 解析 ≤3 跳 + 注入 `<base href>` + 沙箱 iframe `srcDoc`；`image/video`→fetch 成 blob URL 并在卸载 `revokeObjectURL`；空 `hostedUrl`/`linkStatus==='dead'`/失败→占位 + 原始 `url` + 重试）；新增 `PortfolioCard.tsx`（标题/两行 note/班级/state 徽标/整卡 `Link`，无 slug 回退外链）。
-- **进入条件**：`alpha.1` 验收通过。
-- **批次验收**：`npx vitest run src/components/Portfolio` 全绿（四态渲染、blob 回收、死链回退、卡片 href）；组件不出现任何 token/凭据。
+> 实际落在 `src/components/portfolio/`：`PortfolioFrame.tsx`（html `fetchResolvedHtml` ≤3 跳 + 注入 `<base>` + 沙箱 srcDoc；image/video fetch→blob + 卸载 revoke；死链/无托管/失败占位+原始出处+key 重挂载重试）、`PortfolioCard.tsx`（两级 slug 走站内 `Link`，缺 slug 回退新标签外链）、`portfolioFrameUtils.ts`/`portfolioRoutes.ts`（纯函数独立文件）、配套 `.portfolio*` 样式（iframe `min(72dvh,640px)`/手机 `70dvh`）。
+> 测试：新增 15 个组件用例；全量 **23 files / 147 tests** 通过，`npm run lint` 干净、`tsc -b && vite build` 成功；版本 `0.7.3-alpha.2`（package.json + lock + CHANGELOG）。tag/CI 见提交记录。
 
 ## `lite/v0.7.3-alpha.3`（候选）：学习 Tab 分区 + 页面/路由
 
