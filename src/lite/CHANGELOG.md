@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.7.3] - 2026-12-28
+
+### Added（相对正式基线 `v0.7.2`）
+
+- 学员作品接入现有三 Tab 外壳（不新增底部 Tab、不改三 Tab 语义）：
+  - 学习 Tab 新增「学员作品」分区（最多 6 卡 + 查看全部），独立取数、段内降级，未登录可见。
+  - Gallery `/learning/works`：班级/类型筛选写进 URL query、骨架/空态/失败重试。
+  - Detail `/learning/works/:learnerSlug/:workSlug`：`PortfolioFrame` 页内体验 HTML 作品（fetch+开场跳转+`<base>`+沙箱 srcdoc）、图片/视频 blob、死链/无托管/失败回退与重试。
+- 稳定数据层 `services/portfolios.ts`（默认 qtclass provider `/portfolios`，`QTCLOUD_LEARN_API_BASE_URL` 仅作降级直连）与 `contentFetch.ts` 退避重试。
+- 手机视口：iframe `dvh` 高度修复裁切，≤560px 单列，无横向溢出。
+
+### 验证
+
+- 全量 `lint`、**25 files / 160 tests**、`build` 绿。
+- 线上 390×844 真浏览器：学习页分区 6 卡、Gallery 17 件筛选计数正确、连连看 iframe 可玩、图片作品可见、深链刷新不白屏、502 重试恢复、TabBar 压入页隐藏。
+
+### 已知非阻塞
+
+- 登录学员「我的作品」依赖身份映射，归后续 `v0.7.4`；真实视频作品暂未入库。
+
 ## [0.7.3-beta.1] - 2026-12-28
 
 ### Changed

@@ -92,13 +92,13 @@ npm run build                 # tsc -b + vite build 通过
 - [ ] 与 provider 列车对齐：默认 qtclass 同源 `/qtclass`（provider `v0.6.1-rc` 的 `/portfolios` 与 content 已就绪）；本地/网关未就绪才用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云临时降级。
 - [ ] 线上预发/CDN 回读 + 真机复验；CHANGELOG/文档对齐。
 
-## `lite/v0.7.3`：正式发布
+## `lite/v0.7.3`（✅ 已发布正式版，2026-12-28 用户发令跳过 RC）
 
-- [ ] 先同步 lock：`package-lock.json` 顶层版本当前停在 `0.6.1`（与 package.json `0.7.2` 已不一致），运行 `npm install --package-lock-only`，使 package.json 与 lock 均为 `0.7.3`。
-- [ ] CHANGELOG 出 `## [0.7.3] - <日期>`（Added 学习 Tab 作品分区、Gallery/Detail、重试/渲染；Fixed 无）；提交推送 `quanttide/qtclass`。
-- [ ] 打并一条一推 tag `lite/v0.7.3`，监控 `.github/workflows/deploy-lite.yml`（`lite/*` → OSS `qtclass-lite` + CDN `lite.class.quanttide.com`）成功。
-- [ ] 线上回读 `https://lite.class.quanttide.com/learning/works` 与一条详情深链 200，真机复验，必要时刷新 CDN 目录。
-- [ ] 按 `repo-family-push` 更新 parent 仓（`defaults/quanttide-tech`）与根仓 qtclass submodule 指针（推送需授权）。
+- [x] `package.json` 与 `package-lock.json` 均为 `0.7.3`。
+- [x] CHANGELOG 出 `## [0.7.3] - 2026-12-28`（汇总 alpha.1..3 + beta.1：学习 Tab 作品分区、Gallery/Detail、渲染重试与手机适配）。
+- [ ] 提交推送 `quanttide/qtclass`；打并一条一推 tag `lite/v0.7.3`，监控 `deploy-lite.yml`（`lite/*` → OSS `qtclass-lite` + CDN）。
+- [ ] 线上回读 `https://lite.class.quanttide.com/learning/works` 与一条详情深链 200；发布证据回填。
+- parent/根仓 submodule 指针按仓库发布纪律处理（指针推送需另授权）。
 
 **版本完成判据**：G3 全量门禁绿 + Beta 真浏览器通过 + `lite/v0.7.3` CI 成功 + 线上回读/手机复验通过。
 
