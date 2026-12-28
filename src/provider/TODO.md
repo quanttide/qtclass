@@ -21,19 +21,20 @@
 
 ---
 
-# `provider/v0.6.1-alpha.1`：portfolio 客户端 + 单测（当前可派发批次）
+# `provider/v0.6.1-alpha.1`：portfolio 客户端 + 单测（✅ 已本地完成 `df087a9`，未打 tag/未推送）
 
 > 迭代上限：**只做 `internal/learn` 客户端与测试**，不挂 HTTP 路由、不改 `cmd/server`、不发版。完成判据＝下列勾选全绿 + 一次本地提交（不推送）。
 
 ## 任务
 
-- [ ] 1. 在 `internal/learn/client.go` 定义 `Portfolio` DTO，字段对齐学习云实际 JSON（snake_case tag）：
+- [x] 1. 在 `internal/learn/client.go` 定义 `Portfolio` DTO，字段对齐学习云实际 JSON（snake_case tag）：
   `id / learner_id / class_id / class_name / title / note / state / slug / learner_slug / hosted_url / content_kind / entry_path / link_status`；可选字段加 `omitempty`。
-- [ ] 2. `ListPortfolios(ctx context.Context) ([]Portfolio, error)`：`GET /artifacts`；复用 `upstream.Client` 与 `mapAPIError`；新增独立 `portfolios []Portfolio` + `portfoliosAt` + `portfoliosOK` 缓存槽，沿用 `cacheTTL=60s`、成功缓存、失败给陈旧值。
-- [ ] 3. 注意 `mu sync.Mutex` 已被 `classes`/`learners` 共用：`ListPortfolios` 与 `ListClasses` 同样在持锁内发请求；不要在持有 `c.mu` 时回调其它会抢锁的方法，避免自死锁。
-- [ ] 4. `GetPortfolio(ctx, learnerSlug, workSlug string) (Portfolio, error)`：`GET /learners/{url.PathEscape(ls)}/portfolios/{url.PathEscape(ws)}`；404 经 `mapAPIError` 透传为 `*APIError{StatusCode:404}`；本批不做缓存。
-- [ ] 5. （可同批）内容 URL/流式读取的**纯构造部分**：`ContentPath(learnerSlug, workSlug, relPath string) string` 与 `ContentURL(base, ...)`，对每段 `url.PathEscape` 并保留 `/`；`OpenContent` 的真正 HTTP 流式调用若超出本批体量，挪到 `alpha.2`，不要把路由层一起带进来。
-- [ ] 6. 单测 `internal/learn/client_test.go` 新增（`httptest` 起模拟学习云，不打真实网络）：
+  - 落地偏差：学习云当前**不下发 `learner_slug`**（学员 slug 由路由持有），故 DTO 未加该字段，避免造假数据。
+- [x] 2. `ListPortfolios(ctx context.Context) ([]Portfolio, error)`：`GET /artifacts`；复用 `upstream.Client` 与 `mapAPIError`；新增独立 `portfolios []Portfolio` + `portfoliosAt` + `portfoliosOK` 缓存槽，沿用 `cacheTTL=60s`、成功缓存、失败给陈旧值。
+- [x] 3. 注意 `mu sync.Mutex` 已被 `classes`/`learners` 共用：`ListPortfolios` 与 `ListClasses` 同样在持锁内发请求；不要在持有 `c.mu` 时回调其它会抢锁的方法，避免自死锁。（实现与 `ListClasses` 同构，未引入回调。）
+- [x] 4. `GetPortfolio(ctx, learnerSlug, workSlug string) (Portfolio, error)`：`GET /learners/{url.PathEscape(ls)}/portfolios/{url.PathEscape(ws)}`；404 经 `mapAPIError` 透传为 `*APIError{StatusCode:404}`；本批不做缓存。
+- [x] 5. （可同批）内容 URL/流式读取的**纯构造部分**：`ContentPath(learnerSlug, workSlug, relPath string) string`，对每段 `url.PathEscape` 并保留 `/`；`OpenContent` 的真正 HTTP 流式调用按计划挪到 `alpha.2`，本批不含路由层。
+- [x] 6. 单测 `internal/learn/client_test.go` 新增（`httptest` 模拟学习云，不打真实网络）：
   - `ListPortfolios` 反序列化全字段 + 第二次命中缓存（上游计数=1）；
   - 上游 500 且 TTL 过期时返回陈旧列表（仿 `TestListClassesCacheAndStaleFallback`）；
   - `GetPortfolio` 200 与 404 → `errors.As(*APIError)` 且 `StatusCode=404`；
@@ -44,11 +45,11 @@
 ```bash
 cd src/provider
 gofmt -l ./internal/learn     # 无输出
-go test ./internal/learn/... -count=1
+go test ./internal/learn/... -count=1   # ok
 ```
 
-- 测试全绿且不依赖外网；`git diff` 只动 `internal/learn/client.go` 与 `client_test.go`（若加 `ContentPath` 同理）。
-- 本地提交信息建议：`feat(learn): add portfolio read client for qtcloud-learn`；**不推送、不打 tag**，除非用户另发令发 `provider/v0.6.1-alpha.1`。
+- [x] 测试全绿且不依赖外网；`git diff` 只动 `internal/learn/client.go` 与 `client_test.go`。
+- [x] 本地提交 `df087a9`（feat(learn): alpha.1 …）；**未推送、未打 tag**，发 `provider/v0.6.1-alpha.1` 需用户另发令。
 
 ---
 

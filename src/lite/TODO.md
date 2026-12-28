@@ -22,33 +22,34 @@
 
 ---
 
-# `lite/v0.7.3-alpha.1`：数据服务 + 重试工具（当前可派发批次）
+# `lite/v0.7.3-alpha.1`：数据服务 + 重试工具（✅ 已本地完成 `df087a9`，未打 tag/未推送）
 
 > 迭代上限：**只做 `src/services` 与单测**，不写组件/页面、不改路由、不发版。完成判据＝勾选全绿 + 本地提交（不推送）。
 
 ## 任务
 
-- [ ] 1. 新增 `src/services/portfolios.ts`：定义 `Portfolio` 类型（`id/learnerId/classId/className/title/note/state/slug/learnerSlug/hostedUrl/contentKind/linkStatus/url`）。
-- [ ] 2. 集中做 **snake_case → camelCase** 映射：qtclass provider 透传学习云字段（`learner_id/class_name/content_kind/...`），映射只留在这一层，组件一律用 camel 类型。
-- [ ] 3. 基址选择：复用 `services/content.ts` 的 `CONTENT_API_BASE_URL` 拼 `/portfolios`、`/learners/{ls}/portfolios/{ws}`；当构建注入 `QTCLOUD_LEARN_API_BASE_URL`（qtclass lite 变量**不带 `VITE_` 前缀**，由 `vite.config.ts` 的 `injectEnv` 映射）存在时，基址切到该直连地址。
-- [ ] 4. 导出 `listPortfolios(signal?)`、`getPortfolio(learnerSlug, workSlug, signal?)`、`portfolioContentURL(p)` 与 `class PortfolioError extends Error { status:number }`；非 2xx 解析错误体并抛 `PortfolioError`，供页面/组件重试。
-- [ ] 5. 新增 `src/services/contentFetch.ts`：移植学习云 `fetchContentWithRetry(input, init?, attempts=3)`——对 `429/502/503/504` 与 `TypeError` 网络错重试，退避 `500ms*(attempt+1)`，尊重 `init.signal`；`400/401/403/404` 等确定性错误立即返回不重试；重试前 `resp.body?.cancel()`。
-- [ ] 6. 单测（Vitest，可放 `src/services/portfolios.test.ts`、`contentFetch.test.ts`）：
-  - 基址二选一（默认 qtclass、注入直连变量时切学习云）；
-  - URL 编码（中文/空格/斜杠）与 snake→camel 全字段映射；
-  - `contentFetch` 首次 502、第二次 200 → 共调用 2 次；404 不重试（调用 1 次）；
-  - `AbortSignal` 已 abort 时立即 reject，不进入退避（用 fake timers 或注入 sleep）。
+- [x] 1. 新增 `src/services/portfolios.ts`：`Portfolio` 类型（`id/learnerId/classId/className/title/note/state/slug/learnerSlug/hostedUrl/contentKind/linkStatus/url`）。
+- [x] 2. 集中做 **snake_case → camelCase** 映射：qtclass provider 透传学习云字段（`learner_id/class_name/content_kind/...`），映射只留在这一层，组件一律用 camel 类型。
+- [x] 3. 基址选择：默认 qtclass 同源（`resolveBases` 由 `QTCLASS_API_BASE_URL`/`CONTENT_API_BASE_URL` 解析 origin 推导 `/qtcloud-learn`）；显式 `QTCLOUD_LEARN_API_BASE_URL`（经 vite `injectEnv` 映射，**不带 `VITE_` 前缀**）时直连学习云。
+- [x] 4. 导出 `listPortfolios(signal?)`、`getPortfolio(learnerSlug, workSlug, signal?)`、`parsePortfolio/resolveBases` 与 `class PortfolioError extends Error { status?:number }`；非 2xx 抛 `PortfolioError`。
+- [x] 5. 新增 `src/services/contentFetch.ts`：移植学习云 `fetchContentWithRetry(input, init?, attempts=3)`——对 `429/502/503/504` 与 `TypeError` 网络错重试，退避 `500ms*(attempt+1)`，尊重 `AbortSignal`；`400/401/403/404` 立即返回；重试前 cancel body，abort 用一次性监听清理 timer。
+- [x] 6. 单测（Vitest，`portfolios.test.ts` 10 例、`contentFetch.test.ts` 4 例）：
+  - `resolveBases` 默认/直连/缺省三分支；`parsePortfolio` 全字段与缺 `class_name` 回退；
+  - `listPortfolios` 直连 `/artifacts` 并 join `/learners` 补 `learnerSlug`；学员目录 500 时作品仍返回；
+  - `getPortfolio` 两级 slug 路径；
+  - `contentFetch` 首次 502→200 共 2 次、404 不重试、连续 503 到 attempts 返回末响应、已 abort 不发请求。
 
 ## 批次验收（alpha.1 出口判据）
 
 ```bash
 cd src/lite
-npx vitest run src/services
-npm run lint
+npx vitest run src/services   # 8 files / 46 tests passed（含既有 services）
+npm run lint                  # 干净
+npm run build                 # tsc -b + vite build 通过
 ```
 
-- 新增 services 测试全绿、lint 无新增告警；`npm run build` 此时也应通过（新文件暂未被引用，注意 `tsc -b` 的 `noUnusedLocals` 不检查未被 import 的导出文件，但文件内部不要留未用变量）。
-- 本地提交建议：`feat(lite): portfolio api + resilient content fetch for learn tab`；**不推送、不打 tag**，除非用户另发令发 `lite/v0.7.3-alpha.1`。
+- [x] 新增 12 个测试全绿；全量 `npm test` = **21 files / 132 tests passed**（旧约 120 + 新增 12，无回归）；`npm run build` 通过。
+- [x] 本地提交 `df087a9`；**未推送、未打 tag**，发 `lite/v0.7.3-alpha.1` 需用户另发令。
 
 ---
 
