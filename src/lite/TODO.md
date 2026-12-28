@@ -69,7 +69,9 @@ npm run build                 # tsc -b + vite build 通过
 ## `lite/v0.7.3-alpha.3`（✅ 已发布）：学习 Tab 分区 + 页面/路由
 
 > 落在：`routes.ts` 增加 `portfolioGallery:'/learning/works'`、`portfolioDetail:'/learning/works/:learnerSlug/:workSlug'` 与 `portfolioDetailPath`（`components/portfolio/portfolioRoutes.ts` 并入删除）；`AppBar` 深链返回详情→作品集、作品集→学习；新增 `pages/PortfolioGallery.tsx`（班级/类型筛选进 URL、加载骨架、筛选空态、失败重试）与 `pages/PortfolioDetail.tsx`（`getPortfolio`+`PortfolioFrame`+原始出处/重试/404 空态）；新增 `components/portfolio/PortfolioSection.tsx` 挂进 `Learning.tsx`（最多 6 张 + 查看全部，独立取数、段内降级）；`App.tsx` 内容闸门按页注入，作品两页与学习页作品分区不经过 `ContentGate`，学习页闸门只套「我的班」段。
-> 测试：新增 13 个用例（Gallery 6 / Detail 4 / 学习页分区 3）；全量 **25 files / 160 tests** 通过，`npm run lint`、`tsc -b && vite build` 绿。版本 `0.7.3-alpha.3`。
+> 发布：commit `33ab4e0`，tag `lite/v0.7.3-alpha.3`，Deploy Lite run `52325659834` success；线上 `https://lite.class.quanttide.com/` index 含 `0.7.3-alpha.3`、bundle `assets/index-tut3wgw9.js` 200。
+> 线上验证（真浏览器）：`/learning` 我的班装载后显示公开作品分区（6 卡 + 查看全部）；`/learning/works` 17 卡、无 TabBar、`AI创意班` chip → `?class=ai-creative-1`（6 卡），再加类型 → `?class=ai-creative-1&kind=html`（2 卡）；深链作品集点 ← 回 `/learning`；点连连看 → `/learning/works/lijiehan/lianliankan-onet`，档案 200、`hosted_url` 指向学习云 FC 内容（首次 22s 冷启动后 `srcdoc` 47831 字节，iframe 内 `连连看 / 得分 / 第 1 关` 可玩），作品集/详情页 TabBar 隐藏。
+> 网关：`qtclass-portfolios`、`qtclass-portfolio-get` 两条路由登记到 `api-gateway/deploy.sh`（平台仓 commit `4fd9250`）并部署，`https://api.quanttide.com/qtclass/portfolios` 与 `/qtclass/learners/lijiehan/portfolios/lianliankan-onet` 公网均 200。注：`deploy.sh` 全量比对在无关路由 `qtcloud-execute-lists` 漂移更新处 exit 1（新路由在本步骤之前已完成发布，公网已生效）。
 
 ---
 

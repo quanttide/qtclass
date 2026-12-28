@@ -2,7 +2,7 @@
 
 > 主线位置：**过程（我的班）+ 结果（学员作品）**。一个长页两段：上半屏管“学到哪了”，下半屏管“做出了什么”。
 > 所属：Tab 根页（显示底部 TabBar，顶栏无返回）。实现：`src/pages/Learning.tsx`。
-> 状态：**「我的班」已上线**；**「学员作品」分区为 alpha.3 接线**（组件与数据层已就绪，见 [works.md](works.md) / [work-detail.md](work-detail.md)）。
+> 状态：**已上线**（`lite/v0.7.3-alpha.3`）：「我的班」与「学员作品」分区均在页内（分区 `components/portfolio/PortfolioSection.tsx`；作品页见 [works.md](works.md) / [work-detail.md](work-detail.md)）。
 
 ## 1. 线框
 

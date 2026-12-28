@@ -156,10 +156,10 @@ Tab 根页                     压入页
 
 | 文档 | 页面 | 状态 |
 | :-- | :-- | :-- |
-| [learning.md](learning.md) | 学习 Tab `/learning`（我的班 + 学员作品分区） | 我的班已上线；学员作品分区 alpha.3 接线 |
+| [learning.md](learning.md) | 学习 Tab `/learning`（我的班 + 学员作品分区） | 已上线（`lite/v0.7.3-alpha.3`） |
 | [classroom.md](classroom.md) | 课程 Tab `/` | 已上线 |
 | [mine.md](mine.md) | 我的 Tab `/mine`（及 profile/wallet/feedback/faqs） | 已上线 |
-| [works.md](works.md) | 作品 Gallery `/learning/works` | alpha.3 |
-| [work-detail.md](work-detail.md) | 作品 Detail `/learning/works/:learnerSlug/:workSlug` | 组件已发 alpha.2；页面 alpha.3 |
+| [works.md](works.md) | 作品 Gallery `/learning/works` | 已上线（`lite/v0.7.3-alpha.3`） |
+| [work-detail.md](work-detail.md) | 作品 Detail `/learning/works/:learnerSlug/:workSlug` | 已上线（`lite/v0.7.3-alpha.3`） |
 
 > 读法：从本页看主线与层级 → 进具体页面看线框与状态 → 接口细节查 [`../provider.md`](../provider.md)。
