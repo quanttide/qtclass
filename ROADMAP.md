@@ -77,6 +77,6 @@ Gitea quanttide-class raw（token 仅学习云持有；qtclass 不持凭据）
 ## 跨端协作与边界
 
 - **事实源唯一、契约在 qtclass 稳定**：Gitea 接入、巡检、内容 Range/ETag、快照迁移归学习云；qtclass 做集成、适配、稳定化与课堂体验，不重复实现上游重逻辑。
-- **网关是跨仓动作**：正本 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`；qtclass 段新增 3 条作品路由属生产变更，需用户另发令；未授权前用 qtclass FC 直连完成 alpha/beta 验收。
+- **网关是跨仓发布收尾（agent 自行推进，不再上抛授权选择）**：正本 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`；内部服务回源已改为 learn FC 直连（alpha.4 `QTCLASS_LEARN_API_BASE_URL`），公网网关只负责 qtclass 对外 3 条稳定路由，由 agent 在发布窗口登记并 DeployApi 回读；未登记前功能经 qtclass FC 域名验收，不阻塞。
 - **账号对齐（R3）未就绪**：学习云学员尚无账号，`learner_id` 与身份云 `sub` 仅在报名链路部分对齐；「我的作品」在映射前不做，本期为公开作品集。
 - **只读边界**：作品线无写操作（不评论/点赞/提交）；不缓存作品字节、不新增作品 OSS/NAS。

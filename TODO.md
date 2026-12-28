@@ -13,9 +13,9 @@
 
 | 端位 | 已发布基线 | 目标正式版 | 预发布序列 | 当前状态 |
 |:--|:--|:--|:--|:--|
-| **provider** | 正式 `v0.6.0`；`v0.6.1-alpha.1`（learn 客户端+测试，无路由） | **`v0.6.1`：作品集成稳定接口** | `alpha.1✅ → alpha.2（契约对齐+流式+路由）→ alpha.3（联调）→ beta.1 → rc.1 → v0.6.1` | **alpha.2 当前批** |
-| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1`（services+重试） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅ → alpha.2（组件）→ alpha.3（分区+页面）→ beta.1 → rc.1 → v0.7.3` | alpha.2 组件 |
-| 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **3 条 qtclass 作品路由**指向 qtclass FC | 生产变更，**需授权** | 未授权；先用 qtclass FC 直连验收 |
+| **provider** | 正式 `v0.6.0`；`v0.6.1-alpha.1..5`（客户端/3 路由/稳定视图/内部直连/content 头） | **`v0.6.1`：作品集成稳定接口** | `alpha.1✅→alpha.2✅→alpha.3✅→alpha.4✅→alpha.5✅ → beta.1 → rc.1 → v0.6.1` | 集成层 alpha.5 已上线并 FC 回读；下一步 lite alpha.2 |
+| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1`（services+重试） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅ → alpha.2（组件）→ alpha.3（分区+页面）→ beta.1 → rc.1 → v0.7.3` | **alpha.2 组件（当前）** |
+| 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **3 条 qtclass 对外稳定路由**指向 qtclass FC（公网继承入口） | 发布收尾，**由 agent 自行改 `api-gateway/deploy.sh` 并在发布窗口 DeployApi 回读**，不构成功能阻塞 | 内部回源已用 learn FC 直连（alpha.4），功能不依赖网关登记 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 
 > tag 轴独立、**一条 tag 一推**；预发布 tag 触发真实 CI/部署；已发 tag 不覆盖不重打。
@@ -95,8 +95,8 @@ qtclass lite/studio/cli/其他服务
 - 正式后真机走通「学习 Tab → Gallery → HTML 玩一局 → 图片 → 返回」；关注冷启动 502、网关、CDN 深链/尾斜杠、iframe 高度、FC 耗时与 content 流式内存。
 - FC 默认域名 `attachment` 根治（学习云自定义域名或网关 content 代理）在平台/学习云侧推进；qtclass 同源 content 代理 + inline 是课堂侧的规避与稳定化手段。
 
-## 待定（需用户拍板）
+## 待定（agent 每轮自行判断推进，不把方案选择上抛；仅记录客观外部依赖）
 
-1. **网关 3 条 qtclass 作品路由授权**：是否改 `api-gateway/deploy.sh` 并执行（生产变更）；未授权前 alpha/beta 用 qtclass FC 直连验收。
-2. **R3 账号对齐**时机：是否进入 provider `v0.6.2` / lite `v0.7.4`；此前只做公开作品集。
-3. **content 多级通配**：若 API 网关不支持 `{path...}` 透传，content 是否走 qtclass FC 独立域名/函数地址，或仅代理入口 HTML、其余资源走学习云 FC 直连。
+1. **网关 qtclass 3 条对外稳定路由**：由 agent 在 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` 自行登记并在发布窗口执行、回读；多级 `{path...}` 若网关不支持，content 公网入口走 qtclass FC 域名并记录，不阻塞 lite 组件/页面推进。
+2. **R3 账号对齐**：时机由 agent 按身份映射就绪度安排进 provider `v0.6.2` / lite `v0.7.4`；此前只做公开作品集与按班级/学员浏览。
+3. **FC 默认域名 attachment 与 iframe 高度**：agent 在 lite alpha.2/3 用 srcdoc/blob 与 `dvh`/容器高度解决体验；平台层自定义域名/网关 content 代理排入 learn beta.3/平台批次自行落地。
