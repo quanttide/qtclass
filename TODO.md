@@ -1,19 +1,22 @@
-# qtclass TODO（整体晋级看板）
+# qtclass TODO（按发布版本组织的整体看板）
 
-> 配套整体 [`ROADMAP.md`](ROADMAP.md)。本文件是给负责人看的**跨端节奏看板**；端位可执行任务单在
-> [`src/provider/TODO.md`](src/provider/TODO.md) 与 [`src/lite/TODO.md`](src/lite/TODO.md)。
-> 勾选只代表规划项，不等于已发版；版本号、tag、生产 apply、网关/CDN 变更由用户拍板。
+> 配套整体 [`ROADMAP.md`](ROADMAP.md)。本文件是跨端**发布列车**看板：每个版本段对应一对可独立发布的端位版本；
+> 端位内部按版本分解的执行任务见 [`src/provider/TODO.md`](src/provider/TODO.md) 与 [`src/lite/TODO.md`](src/lite/TODO.md)。
+> 版本号 **provider `v0.6.1` / lite `v0.7.3` 已经用户确认**；勾选代表规划/进度，不等于已发布；tag、生产 apply、网关/CDN、推送由用户发令。
 
-## 当前基线（2026-12-28）
+## 版本列车总览
 
-- provider `v0.6.0`（正式）：`/content` v4 学年模型，聚合课程云 + 学习云，无自有存储；CHANGELOG 顶 `[Unreleased]`。
-- lite `v0.7.2`（正式）：微信式「课程 / 学习 / 我的」三 Tab，120 测试；`src/pages/Learning.tsx` 是「我的班 + 课时进度」。
-- 学习云侧已就绪：`qtcloud-learn` provider `v0.1.1-alpha.10`、学习云 lite `v0.1.0-alpha.15`，作品内容端点与重试/渲染经线上验收。
-- qtclass 仓当前**无** ROADMAP/TODO（本批新建）；tag 已发到 `provider/v0.6.0`、`lite/v0.7.2`。
+| 发布列车 | provider | lite | 主题 | 状态 |
+|:--|:--|:--|:--|:--|
+| 已发布基线 | `v0.6.0` | `v0.7.2` | `/content` v4；三 Tab；报名/钱包/FAQ | 线上正式版 |
+| **当前列车** | **`v0.6.1`** | **`v0.7.3`** | 学习 Tab 内学员作品：provider 只读代理 + lite 作品集/详情 | **待开发 → 测试 → 待授权发布** |
+| 候选列车 | `v0.6.2` | `v0.7.4` | 登录学员「我的作品」/ 身份映射（R3） | 候选，依赖账号体系 |
 
-## 阶段看板
+## 当前发布列车看板：provider `v0.6.1` + lite `v0.7.3`
 
-### R1 — provider `v0.6.1`（作品读面聚合，建议 patch）
+> 端位逐步任务（含文件/函数级分解、门禁与发版命令）以两份端位 TODO 为准；本节只保留跨端顺序与验收。
+
+### 列车第 1 站 · provider `v0.6.1`：作品读面聚合（端位任务见 `src/provider/TODO.md`）
 
 - [ ] `internal/learn` 客户端扩展 portfolio DTO 与 `GetPortfolio` / `ListPortfolios` / `ProxyContent`（复用 60s 缓存、陈旧降级、错误映射）。
 - [ ] 新增只读路由：`GET /portfolios`、`GET /learners/{learnerSlug}/portfolios/{workSlug}`、`GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`。
@@ -22,7 +25,7 @@
 - [ ] **跨仓阻塞项（另发令）**：API 网关 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` 登记 3 条 `/qtclass/...` 路由并部署。
 - 升段判据：直打 qtclass FC 三端点返回 200，内容字节/类型与学习云上游一致；`go test` 全绿。
 
-### R2 — lite `v0.7.3`（学习 Tab 内「学员作品」，建议 patch）
+### 列车第 2 站 · lite `v0.7.3`：学习 Tab 内「学员作品」（端位任务见 `src/lite/TODO.md`）
 
 - [ ] `services/portfolios.ts`：默认走 qtclass 同源 `/qtclass`，支持 `QTCLOUD_LEARN_API_BASE_URL` 直连降级；移植 `contentFetch` 的 502/503/504 重试（纯前端，无凭据）。
 - [ ] `Learning.tsx` 内新增「学员作品」分区（班级/作品卡），**不新增底部 Tab、不改三 Tab 路由结构**。
@@ -31,7 +34,7 @@
 - [ ] 390×844 真浏览器：从「学习」Tab 点进作品、游戏/图片可见可交互、返回正常、无横向溢出。
 - 升段判据：线上 `lite.class.quanttide.com` 学习 Tab 可见作品区，至少一件 HTML 作品与一件图片作品验收通过。
 
-### R3 — 账号对齐（可选，建议 `v0.6.2` / `v0.7.4`）
+### 候选列车 · provider `v0.6.2` / lite `v0.7.4`：账号对齐（R3）
 
 - [ ] 登录学员 ↔ 学习云 `learner_id`/slug 映射（依赖身份云与学习云账号体系）。
 - [ ] 「我的」或「学习」Tab 内新增「我的作品」；未映射时只展示本机选择身份或公开作品集。
@@ -52,7 +55,8 @@
 
 ## 待定（需用户拍板）
 
-- [ ] **版本号**：是否采用建议的 provider `v0.6.1`、lite `v0.7.3`；tag 与发版时间。
+- [x] **版本号**：已确认 provider `v0.6.1`、lite `v0.7.3`；待发令打 tag 与发版时间。
+- [ ] **发版授权**：是否现在开始写代码并在本地验收；tag/CI 部署/推送 qtclass 需一次发布授权。
 - [ ] **网关变更**：是否授权在 `api-gateway/deploy.sh` 增加并部署 3 条 qtclass 作品路由（跨仓生产）。
-- [ ] **R2 数据基址**：默认等 qtclass 同源网关（R1），还是先用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云发布 lite。
-- [ ] **R3 时机**：学员账号/身份映射是否排入下一迭代；在此之前「我的作品」不做。
+- [ ] **lite 数据基址**：默认等 qtclass 同源网关（provider `v0.6.1`），还是先用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云发布 lite。
+- [ ] **R3 时机**：学员账号/身份映射是否排入下一候选列车 `v0.6.2`/`v0.7.4`；在此之前「我的作品」不做。

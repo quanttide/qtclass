@@ -1,57 +1,97 @@
-# qtclass-provider TODO（执行任务单）
+# qtclass-provider TODO（按发布版本分解）
 
-> 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本单只细化当前建议版 **`v0.6.1`** 的可派发任务；
-> 版本号/tag/部署/网关由用户拍板，**未发令前不改 `internal/version`（如有）/CHANGELOG 版本字段、不打 `provider/v0.6.1` tag**。
-> 一次只派一个可独立验收的勾选组；跨仓网关变更单列阻塞。
+> 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**发布版本**为一级组织：
+> 每个版本段 = 发布范围 + 按实现顺序分解的任务 + 发布门禁 + 发版/回读动作。
+> 版本号 **`v0.6.1` 已经用户确认**；但在用户发令前不改 CHANGELOG 版本节、不打 tag、不部署。
 
-## 当前基线
+## 版本线
 
-- 代码：`cmd/server/main.go` 已挂 `/courses /cohorts /content /healthz` 与报名/支付路由；`internal/learn/client.go` 已聚合班级/报名/学习者（60s 缓存）。
-- 学习云上游已就绪：`GET /artifacts`、`GET /learners/{slug}/portfolios/{work}`、`GET /learners/{slug}/portfolios/{work}/content/{path...}`（provider `v0.1.1-alpha.10`）。
-- 本地闸门：`cd src/provider && gofmt -l . && go vet ./... && go test ./...`（当前全绿）。
+| 发布版本 | 主题 | 状态 |
+|:--|:--|:--|
+| `provider/v0.6.0` | `/content` v4 学年模型；聚合课程云 + 学习云 + 支付代理 | 已发布（线上基线） |
+| **`provider/v0.6.1`** | 聚合学习云**学员作品读面**（列表 / 档案 / 内容只读代理） | **当前待开发 → 测试 → 待授权发布** |
+| `provider/v0.6.2`（候选） | 登录学员作品 / 身份映射（R3） | 候选，依赖账号体系 |
 
 ---
 
-## 组 A：portfolio DTO + 上游只读客户端（先做，可独立单测）
+# `provider/v0.6.1`：作品读面聚合（兼容 patch）
 
-- [ ] A1 在 `internal/learn/client.go` 定义最小 DTO：`Portfolio`（`id/learner_id/class_id/class_name/title/note/state/slug/hosted_url/content_kind/entry_path/link_status/learner_slug`，字段均按学习云实际 JSON 对齐，可选字段加 `omitempty`）、`PortfolioList`。
-- [ ] A2 新增 `ListPortfolios(ctx)`：`GET /artifacts`（学习云现有全量作品），沿用 `upstream.Client` 与 `mapAPIError`；加独立 `portfolios` 缓存槽 + 60s TTL + 陈旧降级（与 `classes` 同款，注意 `mu` 已被班级/学习者共用，别造成锁顺序问题）。
-- [ ] A3 新增 `GetPortfolio(ctx, learnerSlug, workSlug)`：`GET /learners/{ls}/portfolios/{ws}`，不缓存或短缓存；404 透传为 `APIError{StatusCode:404}`。
-- [ ] A4 新增内容上游 URL 构造 `ContentURL(learnerSlug, workSlug, relPath)` 与**流式** `OpenContent(ctx, ...)`：返回 `io.ReadCloser`、`http.Header`、状态码；使用独立 `http.Client{Timeout:0}` + 调用方 `ctx`（避免大文件被 5s 截断），或新增 `QTCLASS_LEARN_CONTENT_TIMEOUT`（默认与 FC timeout 对齐）。
-- [ ] A5 单测 `internal/learn/client_test.go`：用 `httptest` 模拟学习云，覆盖列表反序列化、404、5xx 陈旧缓存命中、内容 URL 转义（`url.PathEscape` 每段，保留 `/`）。
-- **验收**：`go test ./internal/learn/...` 全绿；不发起真实网络也能跑。
+**发布范围**：新增 3 条只读路由与 `internal/learn` portfolio 客户端；不改 `/content` v4、报名、支付、钱包；无自有存储、无 Gitea 凭据。
+**上游依赖**：学习云 `qtcloud-learn` provider `v0.1.1-alpha.10`（已上线：`/artifacts`、`/learners/{l}/portfolios/{w}`、`.../content/{path...}`）。
+**对应 lite 版本**：`lite/v0.7.3`（可与本版本同批发布，也可先直连学习云降级）。
 
-## 组 B：HTTP 路由与内容透传（依赖 A）
+## 阶段 1 · 客户端层（可独立单测）
 
-- [ ] B1 `internal/handler/` 新增 `portfolio.go`：`ListPortfolios`（写 `{items:[...]}` 或直接数组——**以与 lite 约定一致为准**，建议直接透传学习云数组，避免再造信封）、`GetPortfolio`。
-- [ ] B2 新增 `portfolio_content.go`：`Content` handler 解析 `{learnerSlug}` `{workSlug}` `{path...}`（Go 1.22+ `PathValue("path")`，参考学习云 `artifact_content.go` 的清洗思路，但**只做代理所需的路径段转义，不做 Gitea 路径安全判定**——安全边界在学习云）。
-- [ ] B3 透传响应：`Content-Type`、`Cache-Control`、`X-Content-Type-Options`、`Access-Control-Allow-Origin: *`（公开只读）；用 `io.Copy` 流式回写并处理上游错误状态；**不要**设置/覆盖 `Content-Disposition`（学习云/FC 默认域名会加 attachment，但经 qtclass 网关同源代理时由 qtclass 响应决定，必要时显式 `inline`）。
-- [ ] B4 `cmd/server/main.go` 挂三条路由（方法+路径），放在公开只读区（`/courses` 附近），不挂鉴权中间件；确认与既有 `/learn/quote` 等不冲突。
-- [ ] B5 handler 测试 `internal/handler/portfolio_test.go`：mock learn client，覆盖 200 列表/档案、404 `content_not_found`/`portfolio_not_found` 映射、内容字节与 Content-Type 透传、上游 502 回 502/504 且不泄露 token。
-- **验收**：`go vet ./... && go test ./...` 全绿；本地 `go run ./cmd/server` 后 curl 三路由（组 C 的命令）。
+- [ ] 1.1 `internal/learn/client.go` 定义 `Portfolio` DTO，字段对齐学习云 JSON：`id/learner_id/class_id/class_name/title/note/state/slug/learner_slug/hosted_url/content_kind/entry_path/link_status`；可选字段加 `omitempty`。
+- [ ] 1.2 `ListPortfolios(ctx)` → `GET /artifacts`；新增独立 `portfolios` 缓存槽，沿用 60s TTL、陈旧降级与 `mapAPIError`；注意与 `classes/learners` 共用 `mu` 的加锁顺序。
+- [ ] 1.3 `GetPortfolio(ctx, learnerSlug, workSlug)` → `GET /learners/{ls}/portfolios/{ws}`；404 透传为 `APIError{StatusCode:404}`。
+- [ ] 1.4 新增 `OpenContent(ctx, learnerSlug, workSlug, relPath)`：构造 `.../content/{path}`，返回 `io.ReadCloser`、`http.Header`、状态码；使用独立 HTTP client（避免现有 5s JSON client 截断大文件），超时由调用方 `ctx` 或 `QTCLASS_LEARN_CONTENT_TIMEOUT` 控制；每段 `url.PathEscape` 并保留 `/`。
+- [ ] 1.5 单测 `internal/learn/client_test.go`：`httptest` 覆盖列表反序列化、404 映射、5xx 陈旧缓存命中、内容 URL 转义与流式 body。
 
-## 组 C：本地/直连 FC 验收与发版（代码绿后，发版需授权）
+**阶段门禁 G1**：`go test ./internal/learn/...` 全绿，测试不依赖真实网络。
 
-- [ ] C1 本地起服务（`QTCLASS_API_BASE_URL=https://api.quanttide.com`），curl：
-  - `GET /portfolios` 200 且条数=学习云 `/artifacts` 中带 slug 的作品数；
-  - `GET /learners/lijiehan/portfolios/lianliankan-onet` 200，含 `hosted_url`；
-  - `GET /learners/lijiehan/portfolios/lianliankan-onet/content/index.html` 200，`content-type: text/html`，正文含 `连连看`。
-- [ ] C2 `gofmt -l .` 无输出；`go test ./... -count=1` 全绿；`go vet ./...` 干净。
-- [ ] C3 提交到 qtclass 仓 `src/provider`（子模块形态：qtclass 是独立 GitHub 仓 `quanttide/qtclass`，`.git` 为 parent 仓 submodule gitdir；按该仓 CONTRIBUTING 的分支/提交规范）。
-- [ ] C4 **待用户发令**：定版 `v0.6.1`、更新 `src/provider/CHANGELOG.md`、打 `provider/v0.6.1` tag、走 `.github/workflows/deploy-provider.yml`（若存在；否则按 `quanttide-fc-deploy`）部署。
-- [ ] C5 部署后直连 qtclass FC 域名回读三路由；记录 FC request id 与耗时。
+## 阶段 2 · HTTP 路由与内容透传（依赖阶段 1）
 
-## 组 D：API 网关路由（跨仓，阻塞于用户授权）
+- [ ] 2.1 `internal/handler/portfolio.go`：`ListPortfolios` 与 `GetPortfolio`；**直接透传学习云数组/对象**，不再造响应信封。
+- [ ] 2.2 `internal/handler/portfolio_content.go`：解析 `{learnerSlug}`、`{workSlug}`、`{path...}`（Go `PathValue`），用 `io.Copy` 流式回写。
+- [ ] 2.3 透传 `Content-Type`、`Cache-Control`、`X-Content-Type-Options`、`Access-Control-Allow-Origin: *`；经 qtclass 同源代理时显式 `Content-Disposition: inline`，避免附件下载。
+- [ ] 2.4 错误映射：上游 404 → `portfolio_not_found` / `content_not_found`；502/504 → `bad_gateway` / `gitea_unavailable`；不泄露学习云 token、Gitea 地址或内部字段。
+- [ ] 2.5 `cmd/server/main.go` 在公开只读区挂三条路由：`GET /portfolios`、`GET /learners/{learnerSlug}/portfolios/{workSlug}`、`GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`；不挂鉴权中间件，确认与 `/learn/quote` 不冲突。
+- [ ] 2.6 handler 测试 `internal/handler/portfolio_test.go`：200 列表/档案、404、内容字节与 Content-Type 透传、上游 5xx 回 502/504。
 
-- [ ] D1 在 `~/repos/quanttide/categories/quanttide-platform/scripts/api-gateway/deploy.sh` 的 **qtclass 段**（约 302–327 行）追加：
+**阶段门禁 G2（发布前必须全绿）**：
+
+```bash
+cd src/provider
+gofmt -l .          # 无输出
+go vet ./...
+go test ./... -count=1
+```
+
+## 阶段 3 · 本地与直连 FC 验收（不发版也可执行）
+
+- [ ] 3.1 `QTCLASS_API_BASE_URL=https://api.quanttide.com go run ./cmd/server` 本地起服务。
+- [ ] 3.2 `GET /portfolios` → 200，条数 = 学习云 `/artifacts` 中带 slug 的作品数。
+- [ ] 3.3 `GET /learners/lijiehan/portfolios/lianliankan-onet` → 200，含 `hosted_url` 与 `content_kind`。
+- [ ] 3.4 `GET .../content/index.html` → 200、`content-type: text/html`，正文含 `连连看`，字节与学习云上游一致。
+- [ ] 3.5 代码按 qtclass 仓 CONTRIBUTING 规范提交（`quanttide/qtclass` 是独立 GitHub 仓；当前工作副本位于 parent 仓 submodule）。
+
+## 阶段 4 · 发布（**需用户一次授权**，严格按序）
+
+- [ ] 4.1 `src/provider/CHANGELOG.md` 新增 `## [0.6.1] - <日期>`：Added 三条作品只读代理路由 + portfolio 客户端；说明无存储、无 Gitea 凭据、不改变既有契约。
+- [ ] 4.2 提交 CHANGELOG 与代码，推送到 `quanttide/qtclass` 对应分支。
+- [ ] 4.3 打并推送 tag `provider/v0.6.1`，触发 `.github/workflows/deploy-provider.yml`；若该 workflow 不覆盖 provider，则按 `quanttide-fc-deploy` 部署到 `qtclass-prod` FC。
+- [ ] 4.4 监控 CI/部署 run 成功，记录镜像 tag、FC 版本与发布时间。
+
+## 阶段 5 · 发布后回读与网关配套
+
+- [ ] 5.1 直连 qtclass FC（`http://qtclass-prod-gfsxhjdbjt.cn-hangzhou.fcapp.run`）回读阶段 3 的三条路由全部 200，记录耗时与 FC request id。
+- [ ] 5.2 **网关配套（跨仓生产变更，需单独授权）**：在 `categories/quanttide-platform/scripts/api-gateway/deploy.sh` qtclass 段追加并部署：
   - `qtclass-portfolios|GET|/qtclass/portfolios|/portfolios|$QTCLASS_FC`
   - `qtclass-portfolio-get|GET|/qtclass/learners/{learnerSlug}/portfolios/{workSlug}|/learners/{learnerSlug}/portfolios/{workSlug}|$QTCLASS_FC`
   - `qtclass-portfolio-content|GET|/qtclass/learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}|/learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}|$QTCLASS_FC`
-  - 注意阿里云网关 `{path...}` 通配与 `{param}` 的实际支持；若多级通配不支持，按学习云同款做法让内容走 FC 直连/独立域名，网关只登记档案 JSON 路由。
-- [ ] D2 跑该脚本的网关登记/部署（**生产变更，需另发令**），`aliyun cloudapi DeployApi` 到 RELEASE。
-- [ ] D3 线上回读 `https://api.quanttide.com/qtclass/portfolios` 与一条内容路由 200；更新 `docs/api-references/provider.md`（另起文档提交）。
+  - 若网关多级 `{path...}` 不支持，内容路由走 FC 直连/独立域名，网关只登记档案 JSON。
+- [ ] 5.3 网关部署后回读 `https://api.quanttide.com/qtclass/portfolios` 与一条内容路由 200；更新 `docs/api-references/provider.md`（文档单独提交）。
 
-## 明确不做（本版）
+**版本完成判据**：G2 全绿 + `provider/v0.6.1` tag/CI 成功 + 5.1 直连回读通过。网关 5.2 是独立配套发布，不阻塞本版本发版（lite 可先直连学习云）。
 
-- 不接 Gitea、不加 Gitea 环境变量、不做迁移命令；不缓存作品字节/不落盘；不做写操作；不做账号映射（R3）。
-- 不修改 `/content` v4、报名、支付、钱包既有行为；不顺手重构 `internal/learn` 的锁与缓存（只做兼容扩展）。
+---
+
+# `provider/v0.6.2`（候选）：登录学员作品（R3）
+
+- [ ] 账号方案：身份云 `sub` ↔ 学习云 `learner_id`/slug 映射；不在 provider 硬编码学员对照表。
+- [ ] 代理「我的作品」或在 qtclass 层按映射过滤 `ListPortfolios`。
+- [ ] 补 Bearer 透传、401/403、本人作品过滤测试。
+- [ ] 发布门禁同 G2；版本号 `v0.6.2` 需用户再次确认，发版步骤复制阶段 4–5。
+
+---
+
+## 已发布基线
+
+- `provider/v0.6.0`（2026-12-23）：详见 [`CHANGELOG.md`](CHANGELOG.md)；历史版本任务不在本 TODO 重复分解。
+
+## 本版本明确不做
+
+- 不接 Gitea、不加 `GITEA_*` 环境变量、不做迁移命令；不缓存作品字节、不落盘、不新增 OSS/NAS。
+- 不做作品写操作（评论/点赞/提交/审核/发布）；不实现提案状态机。
+- 不改 `/content` v4、报名、支付、钱包；不重构 `internal/learn` 既有锁与缓存，只做兼容扩展。
