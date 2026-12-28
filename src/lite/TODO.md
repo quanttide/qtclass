@@ -1,96 +1,105 @@
-# qtclass-lite TODO（按发布版本分解）
+# qtclass-lite TODO（按预发布版本组织）
 
-> 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**发布版本**为一级组织：
-> 每个版本段 = 发布范围 + 按实现顺序分解的任务 + 发布门禁 + 发版/线上回读。
-> 版本号 **`v0.7.3` 已经用户确认**；但在用户发令前不改 `package.json`/CHANGELOG 版本节、不打 tag、不部署。
+> 配套 [`ROADMAP.md`](ROADMAP.md) 与仓根 [`../../TODO.md`](../../TODO.md)。本文件以**预发布版本**为一级组织：
+> 当前只把 **`v0.7.3-alpha.1`** 写成可执行细单；后续 `alpha.N` 为候选批次（范围+验收），`beta/rc/正式` 列晋级与发布动作。
+>
+> **目标正式版 `v0.7.3` 已确认**（当前线上为 `v0.7.2`）；但 `-alpha.N` 号、`package.json`/CHANGELOG 版本节、tag、部署/推送均需用户发令。
+> 已发 alpha 不覆盖、不重打，新批次递增 `alpha.N+1`；预发布 tag 会触发真实 CI，未发令前只本地写码测试。
 
 ## 版本线
 
-| 发布版本 | 主题 | 状态 |
-|:--|:--|:--|
-| `lite/v0.7.2` | ContentGate 保留外壳；FAQ 只读页；课时/报名/钱包主链 | 已发布（线上基线，约 120 测试） |
-| **`lite/v0.7.3`** | 「学习」Tab 内新增**学员作品**分区、作品集与作品详情压入页 | **当前待开发 → 测试 → 待授权发布** |
-| `lite/v0.7.4`（候选） | 登录学员「我的作品」（R3 账号对齐） | 候选 |
+| 版本 | 性质 | 主题 | 状态 |
+|:--|:--|:--|:--|
+| `lite/v0.7.2` | 正式（已发布） | ContentGate 保外壳；FAQ；课时/报名/钱包主链（约 120 测试） | 线上基线 |
+| `lite/v0.7.3-alpha.1` | 预发布·当前批 | `services/portfolios` + `contentFetch` 重试 + 单测 | **待开发** |
+| `lite/v0.7.3-alpha.2` | 预发布·候选批 | `PortfolioFrame`/`PortfolioCard` 组件 + 测试 | 候选 |
+| `lite/v0.7.3-alpha.3` | 预发布·候选批 | 学习 Tab 分区 + Gallery/Detail 页面/路由 + 页面测试 | 候选 |
+| `lite/v0.7.3-beta.1 → rc.1 → v0.7.3` | 晋级/正式 | 真浏览器、回归、发布 | 未开始 |
+| `lite/v0.7.4`（候选列车） | 正式线候选 | 登录学员「我的作品」（R3） | 依赖账号体系 |
+
+**目标版本范围（整个 `v0.7.3` 列车）**：在现有三 Tab 外壳下，于「学习」Tab 内部新增「学员作品」分区、Gallery 与 Detail 两个压入页；移植学习云已验证的重试/`srcdoc`/blob 模式。**不加底部 Tab、不改三 Tab 语义、不接 Gitea。**
+**数据基址**：默认 qtclass 同源 `/qtclass`（依赖 provider `v0.6.1`）；网关未就绪时用构建注入 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云降级（CORS/重试已具备）。
 
 ---
 
-# `lite/v0.7.3`：学习 Tab 内的学员作品（只读）
+# `lite/v0.7.3-alpha.1`：数据服务 + 重试工具（当前可派发批次）
 
-**发布范围**：在现有三 Tab 外壳下，于「学习」Tab 内部增加作品入口；新增作品集 Gallery 与作品 Detail 两个压入页；
-移植学习云已验证的重试/`srcdoc`/blob 渲染模式。**不新增底部 Tab、不改三 Tab 语义、不接 Gitea。**
-**数据基址**：默认 qtclass 同源 `/qtclass`（依赖 provider `v0.6.1`）；网关未就绪时用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云降级。
+> 迭代上限：**只做 `src/services` 与单测**，不写组件/页面、不改路由、不发版。完成判据＝勾选全绿 + 本地提交（不推送）。
 
-## 阶段 1 · 数据服务与重试工具（可独立单测）
+## 任务
 
-- [ ] 1.1 新增 `src/services/portfolios.ts`：`Portfolio` 类型（`id/learnerId/classId/className/title/note/state/slug/learnerSlug/hostedUrl/contentKind/linkStatus/url`）；若消费 qtclass 透传的学习云 snake_case，集中在该层做 snake→camel。
-- [ ] 1.2 基址选择：复用 `CONTENT_API_BASE_URL` 拼 `/portfolios`、`/learners/...`；当构建注入 `QTCLOUD_LEARN_API_BASE_URL`（经 vite `injectEnv` 映射，**不使用 `VITE_` 前缀**）存在时直连学习云。
-- [ ] 1.3 `listPortfolios(signal)`、`getPortfolio(learnerSlug, workSlug, signal)`、`contentURL(p)` 与 `PortfolioError`（带 `status`）；非 2xx 抛错供页面重试。
-- [ ] 1.4 新增 `src/services/contentFetch.ts`：移植学习云 `fetchContentWithRetry`（429/502/503/504 与 `TypeError` 网络错最多 3 次，退避 500/1000ms，尊重 `AbortSignal`）；404/400 不重试。
-- [ ] 1.5 单测：基址二选一、URL 编码、snake/camel 映射；`contentFetch` 首次 502 第二次 200、404 不重试、abort 终止。
+- [ ] 1. 新增 `src/services/portfolios.ts`：定义 `Portfolio` 类型（`id/learnerId/classId/className/title/note/state/slug/learnerSlug/hostedUrl/contentKind/linkStatus/url`）。
+- [ ] 2. 集中做 **snake_case → camelCase** 映射：qtclass provider 透传学习云字段（`learner_id/class_name/content_kind/...`），映射只留在这一层，组件一律用 camel 类型。
+- [ ] 3. 基址选择：复用 `services/content.ts` 的 `CONTENT_API_BASE_URL` 拼 `/portfolios`、`/learners/{ls}/portfolios/{ws}`；当构建注入 `QTCLOUD_LEARN_API_BASE_URL`（qtclass lite 变量**不带 `VITE_` 前缀**，由 `vite.config.ts` 的 `injectEnv` 映射）存在时，基址切到该直连地址。
+- [ ] 4. 导出 `listPortfolios(signal?)`、`getPortfolio(learnerSlug, workSlug, signal?)`、`portfolioContentURL(p)` 与 `class PortfolioError extends Error { status:number }`；非 2xx 解析错误体并抛 `PortfolioError`，供页面/组件重试。
+- [ ] 5. 新增 `src/services/contentFetch.ts`：移植学习云 `fetchContentWithRetry(input, init?, attempts=3)`——对 `429/502/503/504` 与 `TypeError` 网络错重试，退避 `500ms*(attempt+1)`，尊重 `init.signal`；`400/401/403/404` 等确定性错误立即返回不重试；重试前 `resp.body?.cancel()`。
+- [ ] 6. 单测（Vitest，可放 `src/services/portfolios.test.ts`、`contentFetch.test.ts`）：
+  - 基址二选一（默认 qtclass、注入直连变量时切学习云）；
+  - URL 编码（中文/空格/斜杠）与 snake→camel 全字段映射；
+  - `contentFetch` 首次 502、第二次 200 → 共调用 2 次；404 不重试（调用 1 次）；
+  - `AbortSignal` 已 abort 时立即 reject，不进入退避（用 fake timers 或注入 sleep）。
 
-**门禁 G1**：`npx vitest run src/services` 全绿，不依赖真实网络。
-
-## 阶段 2 · 渲染组件（依赖阶段 1，可用夹具开发）
-
-- [ ] 2.1 新增 `src/components/PortfolioFrame.tsx`，按 `contentKind` 分派：
-  - `html`：`fetchContentWithRetry(hostedUrl)` → 解析开场页 `location.href="x.html"` / meta refresh（≤3 跳）→ 注入 `<base href>` → 沙箱 iframe `srcDoc`（`allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads allow-popups`）；
-  - `image`：fetch → `blob:` 的 `<img>`，卸载 `revokeObjectURL`；
-  - `video`：fetch → blob `<video controls playsInline>`；
-  - 空 `hostedUrl` / `linkStatus==='dead'` / 加载失败：占位卡 + 原始 `url`（`target=_blank rel=noopener`）+ 重试。
-- [ ] 2.2 新增 `src/components/PortfolioCard.tsx`：标题、两行截断 note、`className`、`state` 徽标、整卡 `Link` 到详情；无 slug 回退外链 `<a target=_blank>`。
-- [ ] 2.3 组件测试：四种 `contentKind`、blob 回收、错误/死链回退、卡片 href。
-
-**门禁 G2**：`npx vitest run src/components/Portfolio` 全绿。
-
-## 阶段 3 · 页面与路由接线（依赖阶段 2）
-
-- [ ] 3.1 `src/routes.ts` 新增 `portfolioGallery: '/learning/works'`、`portfolioDetail: '/learning/works/:learnerSlug/:workSlug'` 与 `portfolioDetailPath(l,w)`；确认 `isTabPath` 对新路径返回 false（自动隐藏 TabBar）。
-- [ ] 3.2 新增 `src/pages/PortfolioGallery.tsx`：`listPortfolios`（SWR 或受控 state），按 `className/classId` 分组，本地 state 做班级/学员筛选；顶部返回 `/learning`；含加载/错误/空态。
-- [ ] 3.3 新增 `src/pages/PortfolioDetail.tsx`：`useParams` 取 slug，`getPortfolio` 取档案（失败可从列表缓存回退），渲染标题/班级/状态 + `PortfolioFrame` + 原始出处；返回 `/learning/works`。
-- [ ] 3.4 改 `src/pages/Learning.tsx`：在「我的班」之后新增「学员作品」分区（作品卡 + 「查看全部 →」`Link to={ROUTE_PATHS.portfolioGallery}`）；独立取数，**不阻塞**既有 `ClassPlan`；未登录也加载公开作品。
-- [ ] 3.5 `src/App.tsx` 在 `ContentGate` 内加两条 `<Route>`；检查 `AppBar` 在压入页的标题/返回表现（必要时对这两条路径显示返回）。
-- [ ] 3.6 页面测试：Gallery 分组/筛选、Detail 取参渲染、Learning 作品分区与「查看全部」href、卡片点击进详情；扩展 `Learning.test.tsx` 并 mock `services/portfolios`。
-
-**门禁 G3（发布前必须全绿，旧测试只增不减）**：
+## 批次验收（alpha.1 出口判据）
 
 ```bash
 cd src/lite
+npx vitest run src/services
 npm run lint
-npm test
-npm run build     # 含 tsc -b
 ```
 
-## 阶段 4 · 窄屏与真浏览器验收
-
-- [ ] 4.1 在 `src/App.css`/`index.css` 加作品集样式，复用既有 CSS 变量；桌面多列、≤560px 单列；Learning 内嵌分区在 Tab 页避让底部 TabBar 高度。
-- [ ] 4.2 `npm run preview` 起本地，390×844 实测：`/learning` 作品分区 → 查看全部 → 班级筛选 → 进入 `lianliankan-onet` 可玩 → 进入一张图片作品可见 → 返回正确。
-- [ ] 4.3 深链 `/learning/works/lijiehan/lianliankan-onet` 直接刷新不白屏。
-- [ ] 4.4 模拟 502/弱网验证自动重试与错误卡；检查无横向溢出、长标题/note 不破版；截图或录屏留档。
-
-## 阶段 5 · 发布（**需用户一次授权**，按序执行）
-
-- [ ] 5.1 先同步 `package-lock.json`：当前其顶层版本停在 `0.6.1`（与 package.json `0.7.2` 已不一致），运行 `npm install --package-lock-only`，发版时使 package.json 与 lock 都为 `0.7.3`。
-- [ ] 5.2 `package.json` version → `0.7.3`；`CHANGELOG.md` 新增 `## [0.7.3] - <日期>`（Added 学习 Tab 作品分区、Gallery/Detail、重试渲染；Fixed 无）。
-- [ ] 5.3 按 qtclass 仓规范提交并推送 `quanttide/qtclass`。
-- [ ] 5.4 打并推送 tag `lite/v0.7.3`，触发 `.github/workflows/deploy-lite.yml`（`lite/*` → OSS `qtclass-lite` + CDN `lite.class.quanttide.com`），监控 run 成功。
-- [ ] 5.5 线上回读 `https://lite.class.quanttide.com/learning/works` 与一条详情深链 200，真手机复验；必要时刷新 CDN 目录。
-- [ ] 5.6 发布后按 `repo-family-push` 三层流程更新 parent 仓（`defaults/quanttide-tech`）与根仓的 qtclass submodule 指针（**推送需授权**）。
-
-**版本完成判据**：G3 全绿 + 阶段 4 真浏览器通过 + `lite/v0.7.3` CI 成功 + 5.5 线上回读/手机复验通过。
+- 新增 services 测试全绿、lint 无新增告警；`npm run build` 此时也应通过（新文件暂未被引用，注意 `tsc -b` 的 `noUnusedLocals` 不检查未被 import 的导出文件，但文件内部不要留未用变量）。
+- 本地提交建议：`feat(lite): portfolio api + resilient content fetch for learn tab`；**不推送、不打 tag**，除非用户另发令发 `lite/v0.7.3-alpha.1`。
 
 ---
 
-# `lite/v0.7.4`（候选）：我的作品（R3）
+# 后续预发布批次（候选，仅范围与验收）
 
-- [ ] 依赖身份云 `sub` ↔ 学习云 `learner_id`/slug 映射；登录后在「学习」Tab 增加「我的作品」，换号/退出自然切换 SWR key。
-- [ ] 未映射时展示本机选择身份或公开作品集，不硬编码对照表。
-- [ ] 发布门禁同 G3 + 真浏览器；版本号 `v0.7.4` 需用户确认，发版复制阶段 5。
+## `lite/v0.7.3-alpha.2`（候选）：渲染组件
 
-## 已发布基线
+- **范围**：新增 `src/components/PortfolioFrame.tsx`（`html`→`fetchContentWithRetry` + 开场页 `location.href/meta refresh` 解析 ≤3 跳 + 注入 `<base href>` + 沙箱 iframe `srcDoc`；`image/video`→fetch 成 blob URL 并在卸载 `revokeObjectURL`；空 `hostedUrl`/`linkStatus==='dead'`/失败→占位 + 原始 `url` + 重试）；新增 `PortfolioCard.tsx`（标题/两行 note/班级/state 徽标/整卡 `Link`，无 slug 回退外链）。
+- **进入条件**：`alpha.1` 验收通过。
+- **批次验收**：`npx vitest run src/components/Portfolio` 全绿（四态渲染、blob 回收、死链回退、卡片 href）；组件不出现任何 token/凭据。
 
-- `lite/v0.7.2`（2026-12-24）：详见 [`CHANGELOG.md`](CHANGELOG.md)；历史任务不在本 TODO 重复分解。
+## `lite/v0.7.3-alpha.3`（候选）：学习 Tab 分区 + 页面/路由
 
-## 本版本明确不做
+- **范围**：`routes.ts` 加 `portfolioGallery:'/learning/works'`、`portfolioDetail:'/learning/works/:learnerSlug/:workSlug'` 与 `portfolioDetailPath`，确认 `isTabPath` 对新路径返回 false；新增 `pages/PortfolioGallery.tsx`（分组+本地筛选+返回+加载/错误/空态）、`pages/PortfolioDetail.tsx`（取参 + `getPortfolio` + `PortfolioFrame` + 原始出处）；改 `pages/Learning.tsx` 在「我的班」后加「学员作品」分区与「查看全部」（独立取数，不阻塞 `ClassPlan`，未登录可见）；`App.tsx` 在 `ContentGate` 内挂两条 Route，检查 `AppBar` 返回；补页面测试并扩展 `Learning.test.tsx`（mock `services/portfolios`）。
+- **进入条件**：`alpha.2` 验收通过。
+- **批次验收**：`npm test` 全绿（旧约 120 只增不减）、`npm run lint`、`npm run build`（含 `tsc -b`）；本地 dev 点通「学习 Tab → 分区 → Gallery → Detail」。
 
-- 不加第四个底部 Tab、不改三 Tab 语义；不接 Gitea/不搬 token/不把作品文件放进 `public/`。
-- 不做作品写操作与「我的作品」（R3，归 `v0.7.4`）；不重构 ContentGate、报名、支付、FAQ；不新增路由/状态/UI 依赖（react-router 与 SWR 已够）。
+---
+
+# Beta → RC → 正式（晋级与发布动作）
+
+## `lite/v0.7.3-beta.1`：闭环 + 窄屏真浏览器
+
+- [ ] 用户发令后：`package.json` 版本改 `0.7.3-beta.1`、CHANGELOG 新增 `[0.7.3-beta.1]`，打并推 `lite/v0.7.3-beta.1`（一条一推），监控 `deploy-lite.yml`。
+- [ ] 样式：复用既有 CSS 变量加作品网格/卡片/详情，桌面多列、≤560px 单列；Learning 内嵌分区在 Tab 页避让底部 TabBar。
+- [ ] `npm run preview` + 浏览器 390×844 实测：`/learning` 作品分区 → 查看全部 → 班级筛选 → `lianliankan-onet` 可玩 → 一件图片作品可见 → 返回；深链 `/learning/works/lijiehan/lianliankan-onet` 刷新不白屏；模拟 502/弱网验证重试与错误卡；无横向溢出，截图留档。
+- **Beta 出口**：功能闭环、真浏览器通过、无阻塞缺陷。
+
+## `lite/v0.7.3-rc.1`：冻结 + 全量回归
+
+- [ ] 发 `rc.1`，只修阻塞缺陷（必要时 `rc.2`）；全量 `npm run lint && npm test && npm run build`；跑仓 `tests/provider-lite-e2e.sh`（若覆盖 lite）。
+- [ ] 与 provider 列车对齐：优先 qtclass 同源 `/qtclass`（provider `v0.6.1-rc` 就绪）；网关未批则用 `QTCLOUD_LEARN_API_BASE_URL` 直连学习云。
+- [ ] 线上预发/CDN 回读 + 真机复验；CHANGELOG/文档对齐。
+
+## `lite/v0.7.3`：正式发布
+
+- [ ] 先同步 lock：`package-lock.json` 顶层版本当前停在 `0.6.1`（与 package.json `0.7.2` 已不一致），运行 `npm install --package-lock-only`，使 package.json 与 lock 均为 `0.7.3`。
+- [ ] CHANGELOG 出 `## [0.7.3] - <日期>`（Added 学习 Tab 作品分区、Gallery/Detail、重试/渲染；Fixed 无）；提交推送 `quanttide/qtclass`。
+- [ ] 打并一条一推 tag `lite/v0.7.3`，监控 `.github/workflows/deploy-lite.yml`（`lite/*` → OSS `qtclass-lite` + CDN `lite.class.quanttide.com`）成功。
+- [ ] 线上回读 `https://lite.class.quanttide.com/learning/works` 与一条详情深链 200，真机复验，必要时刷新 CDN 目录。
+- [ ] 按 `repo-family-push` 更新 parent 仓（`defaults/quanttide-tech`）与根仓 qtclass submodule 指针（推送需授权）。
+
+**版本完成判据**：G3 全量门禁绿 + Beta 真浏览器通过 + `lite/v0.7.3` CI 成功 + 线上回读/手机复验通过。
+
+---
+
+# `lite/v0.7.4`（候选列车）：我的作品（R3）
+
+- 依赖身份云 `sub` ↔ 学习云 `learner_id`/slug 映射；登录后在「学习」Tab 加「我的作品」，换号/退出自然切换 SWR key；未映射时展示本机选择身份或公开作品集，不硬编码对照表。版本号与预发布序列待用户确认后另立 TODO。
+
+## 已发布基线 / 明确不做
+
+- `lite/v0.7.2`（2026-12-24）详见 [`CHANGELOG.md`](CHANGELOG.md)；历史版本不在此重复分解。
+- 本列车不加第四个底部 Tab、不改三 Tab 语义；不接 Gitea/不搬 token/不把作品文件放进 `public/`；不做作品写操作与「我的作品」（R3 归 `v0.7.4`）；不重构 ContentGate、报名、支付、FAQ；不新增路由/状态/UI 依赖（react-router 与 SWR 已够）。
