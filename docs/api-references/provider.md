@@ -203,6 +203,65 @@ GET /cohorts
 - 报名守卫由学习云按 `id` 与 `status` 判定（见 `POST /enroll`），其余字段透传给客户端；
 - `status` 为 `recruiting` 的班才可报名；三态取值 `recruiting` / `running` / `closed`。
 
+## 学员作品（公开只读，qtclass 稳定集成契约）
+
+学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 经 `internal/learn` 集成后，对 lite / studio / cli 与跨服务调用方提供**统一、稳定的 qtclass 接口与 DTO**；学习云字段或域名演进由集成层吸收。以下接口均无需认证、只读，错误体为 qtclass 扁平 `{"error":"<code>"}`。
+
+### 作品集列表
+
+```http
+GET /portfolios?class_id={classId}&learner_slug={slug}&limit={n}
+```
+
+| 参数 | 说明 |
+| :-- | :-- |
+| `class_id` | 按班级内部 id 精确过滤（可选） |
+| `learner_slug` | 按学员公开 slug 过滤（可选）；未知 slug 返回 `200 []` |
+| `limit` | 正整数，默认 `100`、上限 `500`；非法值返回 `400 {"error":"invalid limit"}` |
+
+返回 qtclass `Portfolio` 数组（字段稳定）：
+
+```json
+[
+  {
+    "id": "learner-01-lijiehan-06",
+    "learner_id": "learner-01-lijiehan",
+    "learner_slug": "lijiehan",
+    "learner_name": "李婕菡",
+    "class_id": "ai-programming-1",
+    "class_name": "AI编程班",
+    "title": "连连看 ONET",
+    "state": "已完成",
+    "slug": "lianliankan-onet",
+    "hosted_url": "/learners/lijiehan/portfolios/lianliankan-onet/content/index.html",
+    "content_kind": "html",
+    "entry_path": "index.html",
+    "link_status": "unknown"
+  }
+]
+```
+
+- 集成层优先读取学习云 `GET /portfolios`（provider `v0.1.1-beta.1` 契约，自带 `learner_slug/name`）；上游为旧版本返回 404 时自动回退 `GET /artifacts`，并在 qtclass 侧用 60 秒缓存 + 陈旧降级、按条件做内存过滤。
+- 公开投影不含 `note`、`user_id`、`artifact_refs`、`proposal_ref`、`check_detail`、`source_url` 等内部字段。
+
+### 单件作品档案
+
+```http
+GET /learners/{learnerSlug}/portfolios/{workSlug}
+```
+
+返回单件 qtclass `Portfolio`；学员或作品不存在返回 `404 {"error":"portfolio not found"}`（不区分内部细节）。
+
+### 作品内容（流式代理）
+
+```http
+GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}
+```
+
+- 经学习云 content 端点（最终读 Gitea raw）**流式透传** HTML/JS/CSS/图片/视频等字节，qtclass 不缓冲整文件、不持有 Gitea 凭据；
+- 透传上游 `Content-Type`、`Cache-Control`、`ETag/Last-Modified`、`Content-Range` 等（逐跳头除外），并统一补 `Content-Disposition: inline` 与 `X-Content-Type-Options: nosniff`；
+- 上游 404 透传为 404；传输/上游 5xx 映射为 `502 {"error":"content unavailable"}` / `{"error":"learn unavailable"}`，不泄漏上游 token 或内网地址。
+
 ## 身份与报名（需认证）
 
 ### 当前登录人

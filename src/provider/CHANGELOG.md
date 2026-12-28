@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [0.6.1-alpha.2] - 2026-12-28
+
+### Added
+
+- 学员作品稳定集成接口（经 `internal/learn` 防腐层集成 qtcloud-learn）：
+  - `GET /portfolios`（`class_id`/`learner_slug`/`limit`，默认 100、上限 500，非法 limit 400）
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}` 单件档案
+  - `GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}` 内容流式透传（`io.Copy` 不缓冲、`Content-Disposition: inline`、透传 Content-Type/缓存/ETag）
+- `learn.Portfolio` 增加 `learner_slug`/`learner_name`；`QueryPortfolios` 在缓存全量上过滤/分页，旧 `/artifacts` 数据经学员目录解析 slug
+- `Client.OpenContent` 独立长超时流式读取；新增 handler/客户端/服务级测试，`go test ./...` 全绿
+
 ## [0.6.1-alpha.1] - 2026-12-28
 
 ### Added

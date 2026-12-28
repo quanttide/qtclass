@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"strings"
@@ -77,11 +78,13 @@ type Learner struct {
 }
 
 // Portfolio 是学习云学员作品（LearnArtifact）的只读投影，字段对齐学习云
-// `/artifacts` 与 `/learners/{l}/portfolios/{w}` 的公开 JSON。
-// 学习云当前不下发 learner_slug：学员 slug 由调用路由持有，这里不造字段。
+// `/portfolios`（provider v0.1.1-beta.1 起，自带学员身份）与旧 `/artifacts`、
+// `/learners/{l}/portfolios/{w}` 的公开 JSON。学员身份字段在旧契约下可能为空，保持可选。
 type Portfolio struct {
 	ID          string `json:"id"`
 	LearnerID   string `json:"learner_id"`
+	LearnerSlug string `json:"learner_slug,omitempty"`
+	LearnerName string `json:"learner_name,omitempty"`
 	ClassID     string `json:"class_id"`
 	ClassName   string `json:"class_name,omitempty"`
 	Title       string `json:"title"`
@@ -113,8 +116,11 @@ func (e *APIError) Error() string {
 type Client struct {
 	BaseURL string
 	HTTP    *http.Client
-	ttl     time.Duration
-	up      *upstream.Client
+	// ContentHTTP 用于作品内容流式读取（HTML/图片/JS/视频），超时比元数据 client 长，
+	// 且响应体不被整体缓冲；调用方负责关闭返回的 Body。
+	ContentHTTP *http.Client
+	ttl         time.Duration
+	up          *upstream.Client
 
 	mu         sync.Mutex
 	classes    []Class
@@ -129,15 +135,19 @@ type Client struct {
 	portfoliosOK bool
 }
 
+// defaultContentTimeout 是内容代理的单次请求上限，与 FC 函数超时留出余量。
+const defaultContentTimeout = 30 * time.Second
+
 // New 创建学习云客户端。baseURL 为 <API_BASE>/qtcloud-learn。
 func New(baseURL string) *Client {
 	base := strings.TrimRight(baseURL, "/")
 	httpClient := &http.Client{Timeout: 5 * time.Second}
 	return &Client{
-		BaseURL: base,
-		HTTP:    httpClient,
-		up:      upstream.New(upstream.Config{BaseURL: base, HTTP: httpClient}),
-		ttl:     cacheTTL,
+		BaseURL:     base,
+		HTTP:        httpClient,
+		ContentHTTP: &http.Client{Timeout: defaultContentTimeout},
+		up:          upstream.New(upstream.Config{BaseURL: base, HTTP: httpClient}),
+		ttl:         cacheTTL,
 	}
 }
 
@@ -207,16 +217,114 @@ func (c *Client) ListLearners(ctx context.Context) ([]Learner, error) {
 	return rows, nil
 }
 
-// ListPortfolios 读取学习云全部学员作品（GET /artifacts）：成功缓存 60 秒，
-// 失败时给上一份好的，从未成功才报错。与 ListClasses 共用同一把锁，模式保持一致。
+// PortfolioQuery 是 qtclass 对外 /portfolios 支持的过滤条件（空字段不过滤）。
+type PortfolioQuery struct {
+	ClassID     string
+	LearnerSlug string
+	Limit       int // <=0 表示用默认上限
+}
+
+const defaultPortfolioLimit = 100
+
+// ListPortfolios 读取学习云全部学员作品（带 60s 缓存与陈旧降级）：
+// 优先 GET /portfolios（learn beta.1 公开契约，含学员身份）；该端点 404（旧 provider）
+// 时回退 GET /artifacts。与 ListClasses 共用同一把锁，模式一致。
 func (c *Client) ListPortfolios(ctx context.Context) ([]Portfolio, error) {
+	return c.fetchAllPortfolios(ctx)
+}
+
+// QueryPortfolios 在缓存全量作品上做过滤与 limit；不按查询串拆分缓存（作品规模小，
+// 避免缓存键爆炸与回退路径不一致）。learnerSlug 在旧 /artifacts 数据上可能缺字段，
+// 此时经学员目录解析为 learner_id 再过滤。
+func (c *Client) QueryPortfolios(ctx context.Context, q PortfolioQuery) ([]Portfolio, error) {
+	rows, err := c.fetchAllPortfolios(ctx)
+	if err != nil {
+		return nil, err
+	}
+	learnerID := ""
+	if slug := strings.TrimSpace(q.LearnerSlug); slug != "" {
+		// 优先用作品自带的 learner_slug 命中；否则查学员目录解析内部 id。
+		direct := false
+		for _, p := range rows {
+			if p.LearnerSlug == slug {
+				direct = true
+				break
+			}
+		}
+		if !direct {
+			if learners, lerr := c.ListLearners(ctx); lerr == nil {
+				for _, l := range learners {
+					if effectiveLearnerSlug(l) == slug {
+						learnerID = l.ID
+						break
+					}
+				}
+			}
+			// 解析不到学员：返回空集（与学习云 /portfolios?learner_slug=未知 的空数组口径一致）。
+			if learnerID == "" {
+				return []Portfolio{}, nil
+			}
+		}
+	}
+
+	classID := strings.TrimSpace(q.ClassID)
+	limit := q.Limit
+	if limit <= 0 {
+		limit = defaultPortfolioLimit
+	}
+
+	out := make([]Portfolio, 0, min(limit, len(rows)))
+	for _, p := range rows {
+		if classID != "" && p.ClassID != classID {
+			continue
+		}
+		if slug := strings.TrimSpace(q.LearnerSlug); slug != "" {
+			if p.LearnerSlug != slug && p.LearnerID != learnerID {
+				continue
+			}
+		}
+		out = append(out, p)
+		if len(out) >= limit {
+			break
+		}
+	}
+	return out, nil
+}
+
+// effectiveLearnerSlug 取学员公开 slug：Learner DTO 目前只有 ID/UserID，
+// 学习云的 slug 由其本地扩展模型派生（learner-<序号>-<slug> → 末段）。
+// 这里用与学习云 EffectiveSlug 相同的派生规则做最小还原；显式 slug 字段未来加入 Learner 时优先用它。
+func effectiveLearnerSlug(l Learner) string {
+	return legacySlugFromID(l.ID)
+}
+
+// legacySlugFromID 从存量内部 id（learner-01-lijiehan）派生公开 slug（lijiehan）。
+func legacySlugFromID(id string) string {
+	parts := strings.Split(id, "-")
+	if len(parts) >= 3 && parts[0] == "learner" {
+		return strings.Join(parts[2:], "-")
+	}
+	return id
+}
+
+// fetchAllPortfolios 是带缓存/陈旧降级的全量读取，/portfolios 优先、404 回退 /artifacts。
+func (c *Client) fetchAllPortfolios(ctx context.Context) ([]Portfolio, error) {
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	if c.portfoliosOK && time.Since(c.portfoliosAt) < c.ttl {
 		return c.portfolios, nil
 	}
 	var rows []Portfolio
-	if err := c.do(ctx, upstream.Request{Method: http.MethodGet, Path: "/artifacts"}, &rows); err != nil {
+	err := c.do(ctx, upstream.Request{Method: http.MethodGet, Path: "/portfolios"}, &rows)
+	if err != nil {
+		var apiErr *APIError
+		if errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusNotFound {
+			// 旧学习云 provider 尚无 /portfolios：回退全量 /artifacts。
+			rows = nil
+			err = c.do(ctx, upstream.Request{Method: http.MethodGet, Path: "/artifacts"}, &rows)
+		}
+	}
+	if err != nil {
 		if c.portfoliosOK {
 			return c.portfolios, nil
 		}
@@ -255,6 +363,21 @@ func ContentPath(learnerSlug, workSlug, relPath string) string {
 		}
 	}
 	return "/" + strings.Join(parts, "/")
+}
+
+// OpenContent 流式打开作品内容：GET 学习云 content 端点（路径由 ContentPath 构造），
+// 返回响应体（调用方必须 Close）、上游响应头与状态码。使用独立长超时 client，不缓冲整体内容，
+// 供 handler 用 io.Copy 透传大图片/JS/视频。非 2xx 也把响应原样返回，由调用方决定透传还是映射错误。
+func (c *Client) OpenContent(ctx context.Context, contentPath string) (io.ReadCloser, http.Header, int, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.BaseURL+contentPath, nil)
+	if err != nil {
+		return nil, nil, http.StatusInternalServerError, err
+	}
+	resp, err := c.ContentHTTP.Do(req)
+	if err != nil {
+		return nil, nil, http.StatusBadGateway, err
+	}
+	return resp.Body, resp.Header, resp.StatusCode, nil
 }
 
 type enrollEnvelope struct {

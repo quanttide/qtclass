@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -37,6 +38,19 @@ func startMockUpstream(t *testing.T) *httptest.Server {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write(raw)
+	})
+	// 学员作品集成契约的服务级回读夹具。
+	mux.HandleFunc("GET /qtcloud-learn/portfolios", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`[{"id":"a1","learner_id":"learner-01","learner_slug":"lijiehan","learner_name":"李婕菡","class_id":"ai-programming-1","class_name":"AI编程班","title":"连连看","state":"已完成","slug":"lianliankan-onet","content_kind":"html"}]`))
+	})
+	mux.HandleFunc("GET /qtcloud-learn/learners/{learnerSlug}/portfolios/{workSlug}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"id":"a1","learner_slug":` + strconv.Quote(r.PathValue("learnerSlug")) + `,"learner_name":"李婕菡","class_id":"ai-programming-1","title":"连连看","slug":` + strconv.Quote(r.PathValue("workSlug")) + `}`))
+	})
+	mux.HandleFunc("GET /qtcloud-learn/learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write([]byte("CONTENT:" + r.PathValue("path")))
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
@@ -290,5 +304,53 @@ func TestHealthz(t *testing.T) {
 	defer resp.Body.Close() //nolint:errcheck
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("status = %d", resp.StatusCode)
+	}
+}
+
+// TestPortfolioIntegrationRoutes 验证 3 条作品稳定路由经 buildRouter 真实注册，
+// 并通过 internal/learn 集成层回读 mock 学习云（含内容流式与 inline 头）。
+func TestPortfolioIntegrationRoutes(t *testing.T) {
+	srv, _ := newTestServer(t)
+
+	// GET /portfolios
+	resp, err := http.Get(srv.URL + "/portfolios")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(resp.Body)
+	resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("portfolios status = %d body=%s", resp.StatusCode, body)
+	}
+	if !strings.Contains(string(body), "连连看") || !strings.Contains(string(body), `"learner_slug":"lijiehan"`) {
+		t.Fatalf("portfolios body missing integration fields: %s", body)
+	}
+
+	// GET 两级档案
+	resp, err = http.Get(srv.URL + "/learners/lijiehan/portfolios/lianliankan-onet")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), "连连看") {
+		t.Fatalf("portfolio detail status=%d body=%s", resp.StatusCode, body)
+	}
+
+	// GET content 流式
+	resp, err = http.Get(srv.URL + "/learners/lijiehan/portfolios/lianliankan-onet/content/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ = io.ReadAll(resp.Body)
+	resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("content status = %d", resp.StatusCode)
+	}
+	if string(body) != "CONTENT:index.html" {
+		t.Fatalf("content body = %q", body)
+	}
+	if cd := resp.Header.Get("Content-Disposition"); cd != "inline" {
+		t.Fatalf("content-disposition = %q, want inline", cd)
 	}
 }

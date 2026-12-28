@@ -54,6 +54,7 @@ func buildRouter(cfg *config.Config) (*server.App, error) {
 		payClient = payclient.New(cfg.PayBaseURL, tokens)
 	}
 	payHandler := handler.NewPayHandler(authClient, payClient)
+	portfolioHandler := handler.NewPortfolioHandler(learnClient)
 
 	verifier, err := auth.NewVerifier(auth.Config{JWKSURL: cfg.AuthJWKS(), PublicKey: cfg.AuthPublicKey})
 	if err != nil {
@@ -67,6 +68,11 @@ func buildRouter(cfg *config.Config) (*server.App, error) {
 	app.Handle("GET /courses", contentHandler.List)
 	app.Handle("GET /cohorts", contentHandler.Cohorts)
 	app.Handle("GET /content", contentHandler.Content)
+
+	// 学员作品（qtclass 稳定集成契约：经 internal/learn 集成学习云，公开只读）
+	app.Handle("GET /portfolios", portfolioHandler.List)
+	app.Handle("GET /learners/{learnerSlug}/portfolios/{workSlug}", portfolioHandler.Get)
+	app.Handle("GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}", portfolioHandler.Content)
 
 	// 身份（唯一上游：qtcloud-auth）
 	app.Handle("GET /me", requireAuth(meHandler.ServeHTTP))

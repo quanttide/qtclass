@@ -245,3 +245,86 @@ func TestContentPathEscapesSegments(t *testing.T) {
 		})
 	}
 }
+
+func TestQueryPortfoliosFiltersAndLimit(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/portfolios" {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write([]byte(`[
+			{"id":"a1","learner_id":"learner-01-lijiehan","learner_slug":"lijiehan","class_id":"c1","title":"连连看","slug":"w1"},
+			{"id":"a2","learner_id":"learner-02-kza","learner_slug":"kza","class_id":"c2","title":"夜市","slug":"w2"},
+			{"id":"a3","learner_id":"learner-01-lijiehan","learner_slug":"lijiehan","class_id":"c1","title":"漫画","slug":"w3"}
+		]`))
+	}))
+	t.Cleanup(up.Close)
+
+	c := New(up.URL)
+
+	rows, err := c.QueryPortfolios(context.Background(), PortfolioQuery{ClassID: "c1"})
+	if err != nil || len(rows) != 2 {
+		t.Fatalf("class filter = %+v err=%v", rows, err)
+	}
+
+	rows, err = c.QueryPortfolios(context.Background(), PortfolioQuery{LearnerSlug: "kza"})
+	if err != nil || len(rows) != 1 || rows[0].ID != "a2" {
+		t.Fatalf("slug filter = %+v err=%v", rows, err)
+	}
+
+	rows, err = c.QueryPortfolios(context.Background(), PortfolioQuery{Limit: 1})
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("limit = %+v err=%v", rows, err)
+	}
+
+	rows, err = c.QueryPortfolios(context.Background(), PortfolioQuery{LearnerSlug: "nobody"})
+	if err != nil || len(rows) != 0 {
+		t.Fatalf("unknown learner = %+v err=%v", rows, err)
+	}
+}
+
+func TestQueryPortfoliosFallbackLegacyLearnerID(t *testing.T) {
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/portfolios":
+			w.WriteHeader(http.StatusNotFound)
+		case "/artifacts":
+			_, _ = w.Write([]byte(`[{"id":"a1","learner_id":"learner-01-lijiehan","class_id":"c1","title":"连连看"}]`))
+		case "/learners":
+			_, _ = w.Write([]byte(`[{"id":"learner-01-lijiehan"}]`))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	t.Cleanup(up.Close)
+
+	c := New(up.URL)
+	rows, err := c.QueryPortfolios(context.Background(), PortfolioQuery{LearnerSlug: "lijiehan"})
+	if err != nil || len(rows) != 1 || rows[0].ID != "a1" {
+		t.Fatalf("legacy slug resolve = %+v err=%v", rows, err)
+	}
+}
+
+func TestOpenContentStreams(t *testing.T) {
+	const payload = "BINARY-CONTENT"
+	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/learners/l/portfolios/w/content/app.js" {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/javascript")
+		_, _ = w.Write([]byte(payload))
+	}))
+	t.Cleanup(up.Close)
+
+	c := New(up.URL)
+	body, header, status, err := c.OpenContent(context.Background(), "/learners/l/portfolios/w/content/app.js")
+	if err != nil || status != http.StatusOK {
+		t.Fatalf("OpenContent status=%d err=%v", status, err)
+	}
+	defer body.Close()
+	got, _ := io.ReadAll(body)
+	if string(got) != payload || header.Get("Content-Type") != "text/javascript" {
+		t.Fatalf("body=%q ct=%q", got, header.Get("Content-Type"))
+	}
+}
