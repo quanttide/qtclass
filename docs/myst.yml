@@ -19,6 +19,14 @@ project:
     - title: API参考
       children:
         - file: api-references/provider.md
+        - title: Lite 页面参考
+          children:
+            - file: api-references/lite/index.md
+            - file: api-references/lite/classroom.md
+            - file: api-references/lite/learning.md
+            - file: api-references/lite/mine.md
+            - file: api-references/lite/works.md
+            - file: api-references/lite/work-detail.md
         - file: api-references/studio.md
 site:
   template: book-theme
