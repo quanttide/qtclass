@@ -132,6 +132,7 @@ go build ./...
 - [ ] 提交推送 `quanttide/qtclass`；打并一条一推 tag `provider/v0.6.1`，确认 deploy workflow/FC 成功。
 - [ ] 发布后直连 FC 与公网网关回读；parent/根仓 submodule 指针按仓库发布纪律处理（指针推送需另授权）。
 - 发布证据（commit/run/回读）发布后回填。
+- 发布：commit `0a2e756`，tag `provider/v0.6.1`，Deploy Provider run `52340838721` success；FC `/portfolios` 200（17 条、无 note 泄漏、17 条有 slug），档案 200；网关 `https://api.quanttide.com/qtclass/portfolios` 与 `/qtclass/learners/lijiehan/portfolios/lianliankan-onet` 均 200。
 
 **版本完成判据**：G2 全量门禁绿 + `provider/v0.6.1` CI 成功 + 线上回读通过；网关可作为独立配套发布，不阻塞 provider 正式（lite 可直连学习云降级）。
 

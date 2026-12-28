@@ -13,8 +13,8 @@
 
 | 端位 | 已发布基线 | 目标正式版 | 预发布序列 | 当前状态 |
 |:--|:--|:--|:--|:--|
-| **provider** | 正式 `v0.6.0`；`v0.6.1-alpha.1..5`、`beta.1` | **`v0.6.1`：作品集成稳定接口** | `alpha.1..5✅→beta.1✅→v0.6.1（发布中）` | 用户发令跳过 RC 直接发正式；全量 go 测试绿，发布与回读见 src/provider/TODO |
-| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1..3`、`beta.1` | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1..3✅→beta.1✅→v0.7.3（发布中）` | 用户发令跳过 RC 直接发正式；25 files/160 tests 绿，发布与回读见 src/lite/TODO |
+| **provider** | **正式 `v0.6.1`（2026-12-28）**；历史 `v0.6.0` / alpha.1..5 / beta.1 | **`v0.6.1` 已发布** | `alpha.1..5✅→beta.1✅→v0.6.1✅`（跳过 RC，用户发令） | tag `provider/v0.6.1`，run `52340838721` success；FC `/portfolios` 17 条无 note、档案 200；公网网关 `/qtclass/portfolios` 与档案 200 |
+| **lite** | **正式 `v0.7.3`（2026-12-28）**；历史 `v0.7.2` / alpha.1..3 / beta.1 | **`v0.7.3` 已发布** | `alpha.1..3✅→beta.1✅→v0.7.3✅`（跳过 RC，用户发令） | tag `lite/v0.7.3`，run `52341023247` success；线上 `0.7.3`、bundle `index-tut3wgw9.js` 200；`/learning/works` 与连连看深链 200 |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **qtclass 对外稳定路由**指向 qtclass FC | 已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（commit `4fd9250`），公网回读均 200 | 本轮已落地；`deploy.sh` 在全量幂等比对中因无关路由 `qtcloud-execute-lists` 漂移更新失败而 exit 1（新路由已在失败前登记并生效）；内容由档案里的绝对地址直取，无需 content 网关路由 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 
