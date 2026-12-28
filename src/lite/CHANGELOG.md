@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.7.3-alpha.1] - 2026-12-28
+
+### Added
+
+- 学习 Tab 学员作品数据层（本预发布只含 services，页面/组件在后续 alpha）：
+  - `services/portfolios.ts`：`Portfolio` 类型、snake→camel 映射、qtclass 同源 `/portfolios` 与 `QTCLOUD_LEARN_API_BASE_URL` 直连双基址、`listPortfolios` join `/learners` 补学员 slug、`getPortfolio`
+  - `services/contentFetch.ts`：作品内容对 429/502/503/504 与网络错退避重试（最多 3 次），尊重 `AbortSignal`，404 等确定性错误不重试
+  - 新增 12 个单元测试；全量 132 测试通过，lint/build 绿
+
 ## [0.7.2] - 2026-12-24
 
 ### Fixed

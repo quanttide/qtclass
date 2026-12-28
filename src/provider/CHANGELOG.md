@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.6.1-alpha.1] - 2026-12-28
+
+### Added
+
+- `internal/learn` 学员作品只读客户端：`Portfolio` DTO（对齐学习云 snake_case 公开 JSON）、`ListPortfolios`（`GET /artifacts`，60s 缓存 + 陈旧降级）、`GetPortfolio`（两级 slug 档案，404 透传）、`ContentPath` 多段转义纯函数与单元测试
+- 本预发布只含数据客户端；HTTP 路由/内容透传在后续 alpha 批次，尚未对外暴露新端点
+
 ## [0.6.0] - 2026-12-23
 
 ### Changed
