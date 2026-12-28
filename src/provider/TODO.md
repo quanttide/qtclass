@@ -116,6 +116,7 @@ go build ./...
   - 说明：FC 默认域名边缘层仍对 HTML 附加 `Content-Disposition: attachment`（provider 应用层已 `inline`，边缘覆盖无法由应用改）；lite 走 fetch+srcdoc 不受影响，平台自定义域名批次再根治。
 - [x] 门禁：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 全绿。
 - [x] 网关：`qtclass-portfolios`、`qtclass-portfolio-get` 已登记到 `api-gateway/deploy.sh`（平台仓 `4fd9250`）并公网回读 200；content 多级路径走档案 `hosted_url` 直取，不登记网关。
+> 发布：commit `78871aa`，tag `provider/v0.6.1-beta.1`，Deploy Provider run `52329025239` success；部署后回读 qtclass FC `/portfolios` 17 条（均带 slug、无 note）、档案 200、content 200/49418 字节与学习云上游一致；公网 `https://api.quanttide.com/qtclass/portfolios` 与 `/qtclass/learners/lijiehan/portfolios/lianliankan-onet` 均 200。
 - **Beta 出口**：三路由闭环、`go test ./...` 全绿、无阻塞缺陷 ✅
 
 ## `provider/v0.6.1-rc.1`：冻结 + 全量回归
