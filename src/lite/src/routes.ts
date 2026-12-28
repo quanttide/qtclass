@@ -11,6 +11,8 @@ export const ROUTE_PATHS = {
   courseItem: '/courses/:slug',
   mineFeedback: '/mine/feedback',
   mineFaqs: '/mine/faqs',
+  portfolioGallery: '/learning/works',
+  portfolioDetail: '/learning/works/:learnerSlug/:workSlug',
 } as const
 
 // 底部导航三个页签（顺序即导航顺序：课程、学习、我的）
@@ -39,4 +41,12 @@ export function lessonPath(name: string): string {
 
 export function coursePath(slug: string): string {
   return `/courses/${slug}`
+}
+
+/** 学员作品详情站内路径：两级 slug 齐全才生成，缺 slug 返回 undefined（卡片回退原始外链）。 */
+export function portfolioDetailPath(work: { learnerSlug?: string; slug?: string }): string | undefined {
+  if (work.learnerSlug && work.slug) {
+    return `${ROUTE_PATHS.portfolioGallery}/${encodeURIComponent(work.learnerSlug)}/${encodeURIComponent(work.slug)}`
+  }
+  return undefined
 }

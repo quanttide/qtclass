@@ -8,7 +8,9 @@ import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useSWR from 'swr'
 import { useAuth } from 'react-quanttide-auth'
+import ContentGate from '../components/ContentGate'
 import { useEnrollments } from '../components/enrollmentContext'
+import PortfolioSection from '../components/portfolio/PortfolioSection'
 import { cohortById, COHORT_STATUS_LABEL } from '../models/cohort'
 import { getCourse } from '../models/course'
 import { publishedLessonsOf } from '../models/lesson'
@@ -178,28 +180,33 @@ function Learning() {
           </Link>
         </div>
 
-        {/* 我的班：一个班一块，各自的进度与待续课时 */}
+        {/* 我的班：一个班一块，各自的进度与待续课时。内容闸门只套这一段（班级/课时来自 /content 载荷） */}
         <h2 className="groupHead">我的班</h2>
-        {enrollments.length === 0 ? (
-          <p className="learningEmpty">
-            {token ? (
-              <>
-                还没报名，去 <Link to={ROUTE_PATHS.classroom}>课程页</Link> 选一期
-              </>
-            ) : (
-              <>
-                登录后这里列出你报的班，去 <Link to={ROUTE_PATHS.mine}>我的</Link> 登录
-              </>
-            )}
-          </p>
-        ) : (
-          <ul className="learningCohortList">
-            {enrollments.map((row) => (
-              <ClassPlan key={enrollmentIdOf(row)} enrollment={row} />
-            ))}
-          </ul>
-        )}
+        <ContentGate>
+          {enrollments.length === 0 ? (
+            <p className="learningEmpty">
+              {token ? (
+                <>
+                  还没报名，去 <Link to={ROUTE_PATHS.classroom}>课程页</Link> 选一期
+                </>
+              ) : (
+                <>
+                  登录后这里列出你报的班，去 <Link to={ROUTE_PATHS.mine}>我的</Link> 登录
+                </>
+              )}
+            </p>
+          ) : (
+            <ul className="learningCohortList">
+              {enrollments.map((row) => (
+                <ClassPlan key={enrollmentIdOf(row)} enrollment={row} />
+              ))}
+            </ul>
+          )}
+        </ContentGate>
       </section>
+
+      {/* 学员作品（结果段）：独立取数，内容服务不可用时也能看作品 */}
+      <PortfolioSection />
     </main>
   )
 }

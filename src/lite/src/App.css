@@ -1459,3 +1459,109 @@ a.portfolioCard:focus-visible {
   font-size: 0.82rem;
   color: var(--ink-soft);
 }
+
+/* ============================================================
+   学员作品 Gallery / Detail（alpha.3 页面接线）
+   ============================================================ */
+.portfolioCount {
+  margin: 0.2rem 0 0.4rem;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+
+.portfolioFilters {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.6rem 0 1rem;
+}
+
+.portfolioFilterRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.portfolioFilterLabel {
+  flex: none;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  width: 2.3rem;
+}
+
+.portfolioChip {
+  flex: none;
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-soft);
+  border-radius: 999px;
+  padding: 0.34rem 0.72rem;
+  font-size: 0.82rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.portfolioChip.is-active {
+  color: var(--accent);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+.portfolioChip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.portfolioEmpty {
+  margin: 0.8rem 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.portfolioCard.is-skeleton {
+  cursor: default;
+  pointer-events: none;
+}
+.portfolioSkeletonLine {
+  display: block;
+  height: 0.78rem;
+  border-radius: 6px;
+  background: var(--line);
+  opacity: 0.7;
+}
+.portfolioSkeletonLine:first-child { width: 62%; }
+.portfolioSkeletonLine:nth-child(2) { width: 90%; }
+.portfolioSkeletonLine:nth-child(3) { width: 40%; }
+
+.portfolioDetailTitle {
+  margin: 0.2rem 0 0.25rem;
+  font-size: 1.32rem;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.portfolioDetailMeta {
+  margin: 0.2rem 0;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+}
+.portfolioDetailNote {
+  margin: 0.65rem 0;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.portfolioDetailActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin: 0.7rem 0 1rem;
+}
+
+@media (max-width: 560px) {
+  .portfolioChip { font-size: 0.8rem; }
+}

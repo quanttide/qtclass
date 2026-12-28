@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom'
 import PortfolioCard from './PortfolioCard'
-import { portfolioDetailPath } from './portfolioRoutes'
+import { portfolioDetailPath } from '../../routes'
 import type { Portfolio } from '../../services/portfolios'
 
 function work(over: Partial<Portfolio> = {}): Portfolio {

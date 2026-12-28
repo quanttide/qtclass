@@ -2,7 +2,7 @@
 // 否则回退原始第三方链接（新标签打开），保证缺 slug 的旧数据也可点。
 import { Link } from 'react-router-dom'
 import type { Portfolio } from '../../services/portfolios'
-import { portfolioDetailPath } from './portfolioRoutes'
+import { portfolioDetailPath } from '../../routes'
 
 /** 卡片类型/状态标签。 */
 function KindTag({ kind, linkStatus }: { kind?: string; linkStatus?: string }) {

@@ -19,6 +19,15 @@ function AppBar() {
       navigate(-1)
       return
     }
+    // 作品深链：详情回作品集，作品集回学习页（数据不依赖内容装载，随时可退）
+    if (matchPath(ROUTE_PATHS.portfolioDetail, pathname)) {
+      navigate(ROUTE_PATHS.portfolioGallery)
+      return
+    }
+    if (pathname === ROUTE_PATHS.portfolioGallery) {
+      navigate(ROUTE_PATHS.learning)
+      return
+    }
     // 内容装载中深链直达课时：内容还没到，按普通压入页退回所属页签根页
     if (hasContent()) {
       const lessonMatch = matchPath(ROUTE_PATHS.lessonItem, pathname)

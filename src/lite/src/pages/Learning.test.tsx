@@ -3,7 +3,7 @@ import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-li
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import { installContent } from '../test/content'
-import { LEARN_API_BASE_URL } from '../services/content'
+import { LEARN_API_BASE_URL, resetContentForTest } from '../services/content'
 
 const USERINFO = { sub: 'sub-1', username: 'zhangsan', email: 'zhangsan@example.com', nickname: '张三' }
 
@@ -16,7 +16,7 @@ const CODE = enrollment('enr-code', 'demo-programming-1', '2026-12-08T00:00:00Z'
 const OFFICE = enrollment('enr-office', 'demo-office-1', '2026-12-09T00:00:00Z')
 const INTERN = enrollment('enr-intern', 'demo-intern-1', '2026-12-10T00:00:00Z')
 
-/** 按路径分派的 fetch 桩：身份、报名名单、学习云课时进度三类请求 */
+/** 按路径分派的 fetch 桩：身份、报名名单、学习云课时进度与学员作品四类请求 */
 function stubApi(handlers: {
   enrollments?: unknown[]
   /** 管理员名单响应带的各班报名数；给了就按管理员名单形状回 */
@@ -28,11 +28,22 @@ function stubApi(handlers: {
   progressStatus?: number
   markStatus?: number
   markBody?: unknown
+  /** qtclass /portfolios 的作品行（默认空列表） */
+  portfolios?: unknown[]
+  portfolioStatus?: number
 }) {
   const mock = vi.fn(async (url: string, init?: RequestInit) => {
     const path = String(url)
     if (path.endsWith('/userinfo')) {
       return { ok: true, status: 200, json: async () => USERINFO }
+    }
+    if (path.endsWith('/portfolios')) {
+      const status = handlers.portfolioStatus ?? 200
+      return {
+        ok: status < 400,
+        status,
+        json: async () => (status < 400 ? handlers.portfolios ?? [] : {}),
+      }
     }
     const progress = path.match(new RegExp(`${LEARN_API_BASE_URL}/enrollments/(.+)/progress`))
     if (progress) {
@@ -240,5 +251,63 @@ describe('学习页', () => {
 
     expect(await screen.findByText(/进度暂时读不到/)).toBeInTheDocument()
     expect(screen.getByText('示例编程第一课')).toBeInTheDocument()
+  })
+
+  it('学员作品分区：未登录也展示作品卡与查看全部入口', async () => {
+    stubApi({
+      portfolios: [
+        {
+          id: 'p1',
+          learner_id: 'learner-01',
+          class_id: 'demo-programming-1',
+          class_name: '示例编程',
+          title: '连连看',
+          note: '三关可玩',
+          state: '已完成',
+          slug: 'lianliankan-onet',
+          url: 'https://example.com/llk',
+          content_kind: 'html',
+        },
+      ],
+      learners: [{ id: 'learner-01', slug: 'lijiehan', name: '李婕菡' }],
+    })
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { level: 2, name: '学员作品' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '查看全部' })).toHaveAttribute('href', '/learning/works')
+    expect(await screen.findByRole('link', { name: '查看作品：连连看' })).toHaveAttribute(
+      'href',
+      '/learning/works/lijiehan/lianliankan-onet',
+    )
+  })
+
+  it('作品段失败只在段内提示并给重新加载，不挡上半屏我的班', async () => {
+    login()
+    stubApi({ enrollments: [CODE], lessons: { 'enr-code': ['code-01-first'] }, portfolioStatus: 503 })
+    render(<App />)
+
+    expect(await screen.findByText('示例编程')).toBeInTheDocument()
+    expect(await screen.findByText('作品列表暂时没加载，请稍后再试')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '重新加载' })).toBeInTheDocument()
+  })
+
+  it('学习页内容闸门装载中：我的班区域给占位，学员作品分区照常可见', async () => {
+    // 内容请求永不 resolve：闸门只挡「我的班」，作品段独立渲染
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        const path = String(url)
+        if (path.endsWith('/content')) return new Promise(() => {})
+        if (path.endsWith('/portfolios')) return { ok: true, status: 200, json: async () => [] }
+        if (path.endsWith('/learners')) return { ok: true, status: 200, json: async () => [] }
+        return { ok: true, status: 200, json: async () => [] }
+      }),
+    )
+    resetContentForTest()
+    render(<App />)
+
+    expect(screen.getByText('正在加载课程内容…')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 2, name: '学员作品' })).toBeInTheDocument()
+    expect(await screen.findByText('还没有学员作品。')).toBeInTheDocument()
   })
 })

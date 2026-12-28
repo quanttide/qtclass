@@ -66,11 +66,10 @@ npm run build                 # tsc -b + vite build 通过
 > 测试：新增 15 个组件用例；全量 **23 files / 147 tests** 通过，`npm run lint` 干净、`tsc -b && vite build` 成功；版本 `0.7.3-alpha.2`（package.json + lock + CHANGELOG）。
 > 发布：commit `0aecfd9`，tag `lite/v0.7.3-alpha.2`，Deploy Lite run `52314669285` success；线上 `https://lite.class.quanttide.com/` index 含 `0.7.3-alpha.2`、bundle `assets/index-B5-3Vl5u.js` 200。组件待 alpha.3 挂到学习 Tab/路由后在页面可见。
 
-## `lite/v0.7.3-alpha.3`（候选）：学习 Tab 分区 + 页面/路由
+## `lite/v0.7.3-alpha.3`（✅ 已发布）：学习 Tab 分区 + 页面/路由
 
-- **范围**：`routes.ts` 加 `portfolioGallery:'/learning/works'`、`portfolioDetail:'/learning/works/:learnerSlug/:workSlug'` 与 `portfolioDetailPath`，确认 `isTabPath` 对新路径返回 false；新增 `pages/PortfolioGallery.tsx`（分组+本地筛选+返回+加载/错误/空态）、`pages/PortfolioDetail.tsx`（取参 + `getPortfolio` + `PortfolioFrame` + 原始出处）；改 `pages/Learning.tsx` 在「我的班」后加「学员作品」分区与「查看全部」（独立取数，不阻塞 `ClassPlan`，未登录可见）；`App.tsx` 在 `ContentGate` 内挂两条 Route，检查 `AppBar` 返回；补页面测试并扩展 `Learning.test.tsx`（mock `services/portfolios`）。
-- **进入条件**：`alpha.2` 验收通过。
-- **批次验收**：`npm test` 全绿（旧约 120 只增不减）、`npm run lint`、`npm run build`（含 `tsc -b`）；本地 dev 点通「学习 Tab → 分区 → Gallery → Detail」。
+> 落在：`routes.ts` 增加 `portfolioGallery:'/learning/works'`、`portfolioDetail:'/learning/works/:learnerSlug/:workSlug'` 与 `portfolioDetailPath`（`components/portfolio/portfolioRoutes.ts` 并入删除）；`AppBar` 深链返回详情→作品集、作品集→学习；新增 `pages/PortfolioGallery.tsx`（班级/类型筛选进 URL、加载骨架、筛选空态、失败重试）与 `pages/PortfolioDetail.tsx`（`getPortfolio`+`PortfolioFrame`+原始出处/重试/404 空态）；新增 `components/portfolio/PortfolioSection.tsx` 挂进 `Learning.tsx`（最多 6 张 + 查看全部，独立取数、段内降级）；`App.tsx` 内容闸门按页注入，作品两页与学习页作品分区不经过 `ContentGate`，学习页闸门只套「我的班」段。
+> 测试：新增 13 个用例（Gallery 6 / Detail 4 / 学习页分区 3）；全量 **25 files / 160 tests** 通过，`npm run lint`、`tsc -b && vite build` 绿。版本 `0.7.3-alpha.3`。
 
 ---
 

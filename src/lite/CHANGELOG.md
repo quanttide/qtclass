@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+## [0.7.3-alpha.3] - 2026-12-28
+
+### Added
+
+- 学员作品接入三 Tab 外壳（不新增底部 Tab）：
+  - `pages/PortfolioGallery.tsx`：`/learning/works` 作品集压入页，班级/类型筛选写进 URL query，加载骨架、筛选空态、失败重试
+  - `pages/PortfolioDetail.tsx`：`/learning/works/:learnerSlug/:workSlug` 压入页，`getPortfolio` + `PortfolioFrame`，原始出处/重试/404 空态
+  - `components/portfolio/PortfolioSection.tsx`：学习 Tab「我的班」后的「学员作品」分区（最多 6 张卡 + 查看全部），独立取数、段内降级
+  - `routes.ts` 新增 `portfolioGallery`/`portfolioDetail` 与 `portfolioDetailPath`（原 `portfolioRoutes.ts` 并入）；`AppBar` 深链返回：详情→作品集、作品集→学习
+  - 内容闸门按页注入：作品两页与学习页作品分区不经过 `ContentGate`；学习页只把闸门套在「我的班」段
+- 新增 13 个页面测试（Gallery 6 / Detail 4 / 学习页分区 3）；全量 **25 files / 160 tests** 通过，`lint`、`tsc -b && vite build` 绿
+
 ## [0.7.3-alpha.2] - 2026-12-28
 
 ### Added
