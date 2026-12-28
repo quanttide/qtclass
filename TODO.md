@@ -14,7 +14,7 @@
 | 端位 | 已发布基线 | 目标正式版 | 预发布序列 | 当前状态 |
 |:--|:--|:--|:--|:--|
 | **provider** | 正式 `v0.6.0`；`v0.6.1-alpha.1..5`（客户端/3 路由/稳定视图/内部直连/content 头） | **`v0.6.1`：作品集成稳定接口** | `alpha.1✅→alpha.2✅→alpha.3✅→alpha.4✅→alpha.5✅ → beta.1 → rc.1 → v0.6.1` | 集成层 alpha.5 已上线并 FC 回读；公网 qtclass 作品两路由已登记；下一步 lite beta.1 / provider beta.1 |
-| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1..3`（services+重试 / 渲染器+卡片 / 分区与两页） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅→alpha.2✅→alpha.3✅ → beta.1 → rc.1 → v0.7.3` | **alpha.3 已上线**：run `52325659834`，线上学习页作品分区 6 卡、Gallery 17 件可筛、Detail 连连看可玩；下一步 beta.1 窄屏真浏览器回归 |
+| **lite** | 正式 `v0.7.2`；`v0.7.3-alpha.1..3`（services+重试 / 渲染器+卡片 / 分区与两页）；`beta.1`（窄屏真浏览器回归通过） | **`v0.7.3`：学习 Tab 学员作品（默认同源 `/qtclass`）** | `alpha.1✅→alpha.2✅→alpha.3✅→beta.1✅ → rc.1 → v0.7.3` | **beta.1 已发布**：run `52328041574`；390×844 真浏览器回归通过（无横向溢出、TabBar 不遮尾卡、502 重试恢复）；下一步 rc.1 冻结回归 |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **qtclass 对外稳定路由**指向 qtclass FC | 已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（commit `4fd9250`），公网回读均 200 | 本轮已落地；`deploy.sh` 在全量幂等比对中因无关路由 `qtcloud-execute-lists` 漂移更新失败而 exit 1（新路由已在失败前登记并生效）；内容由档案里的绝对地址直取，无需 content 网关路由 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 

@@ -2,7 +2,7 @@
 
 > 主线位置：**结果段的“看全部”**——作品集清单，承担筛选与逛。
 > 所属：压入页（隐藏 TabBar；顶栏左 ← 返回 `/learning`）。
-> 状态：**已上线**（`lite/v0.7.3-alpha.3`，页面 `pages/PortfolioGallery.tsx`）；组件与数据层见 `components/portfolio/`、`services/portfolios.ts`。
+> 状态：**已上线**（`lite/v0.7.3-beta.1`，页面 `pages/PortfolioGallery.tsx`）；组件与数据层见 `components/portfolio/`、`services/portfolios.ts`。
 
 ## 1. 线框
 

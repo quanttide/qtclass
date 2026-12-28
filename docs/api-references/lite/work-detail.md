@@ -2,7 +2,7 @@
 
 > 主线位置：**页内直接玩/看作品**——主线“被看见”的落点。
 > 所属：压入页（隐藏 TabBar；顶栏 ← 返回 Gallery；深链直达时 ← 回 `/learning/works`）。
-> 状态：**已上线**（`lite/v0.7.3-alpha.3`，页面 `pages/PortfolioDetail.tsx`）；渲染器 `components/portfolio/PortfolioFrame.tsx`（alpha.2）。
+> 状态：**已上线**（`lite/v0.7.3-beta.1`，页面 `pages/PortfolioDetail.tsx`）；渲染器 `components/portfolio/PortfolioFrame.tsx`（alpha.2）。
 
 ## 1. 线框：HTML 互动作品
 

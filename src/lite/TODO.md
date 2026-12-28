@@ -84,6 +84,8 @@ npm run build                 # tsc -b + vite build 通过
 - [x] 390×844 真浏览器线上实测（页面为 alpha.3 线上 bundle）：`/learning` 作品分区（6 卡 + 查看全部）→ `/learning/works` 17 卡 → 班级筛选 `AI编程班`（11 卡）→ `连连看 ONET` 可玩（`srcdoc` 47831、文档标题一致）→ 类型 `图片` 4 卡 → `四格漫画 · 展示，而非告知` 图片载入（1800×1540）→ 返回链正常；深链 `/learning/works/lijiehan/lianliankan-onet` 刷新不白屏；首次 `/portfolios` 502 出错误卡与「重新加载」，重试恢复 17 卡；全程无横向溢出；截图留档 `data/report/hermes/assets/2026-12-28-qtclass-lite-beta1/`。
 - **Beta 出口**：功能闭环、真浏览器通过、无阻塞缺陷 ✅
 
+> 发布：commit `bc6d908`，tag `lite/v0.7.3-beta.1`，Deploy Lite run `52328041574` success；线上 index 含 `0.7.3-beta.1`、bundle `assets/index-tut3wgw9.js` 200；`/learning/works` 与深链 `/learning/works/lijiehan/lianliankan-onet` 均 200。
+
 ## `lite/v0.7.3-rc.1`：冻结 + 全量回归
 
 - [ ] 发 `rc.1`，只修阻塞缺陷（必要时 `rc.2`）；全量 `npm run lint && npm test && npm run build`；跑仓 `tests/provider-lite-e2e.sh`（若覆盖 lite）。
