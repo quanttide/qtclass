@@ -32,6 +32,22 @@ describe('课堂页招生卡片', () => {
     )
   })
 
+  it('每张标准课卡片写明适合谁 / 先修基础', () => {
+    window.history.pushState({}, '', '/classroom')
+    render(<App />)
+    expect(
+      within(screen.getByRole('link', { name: /AI 编程班/ })).getByText('适合谁：无需编程基础'),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('link', { name: /AI 创意班/ })).getByText(
+        '适合谁：无需美术或写作基础',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('link', { name: /AI 办公班/ })).getByText('适合谁：无需技术基础'),
+    ).toBeInTheDocument()
+  })
+
   it('已结束的班级卡片不再显示招生中', () => {
     window.history.pushState({}, '', '/classroom')
     render(<App />)

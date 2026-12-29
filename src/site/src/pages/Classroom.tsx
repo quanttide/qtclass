@@ -29,6 +29,7 @@ function Classroom() {
               <p className="audience">
                 {course.term} · {course.price}
               </p>
+              <p className="prerequisite">适合谁：{course.audience}</p>
               <p className="summary">{course.summary}</p>
               <span className="courseHomeLink" aria-hidden="true">
                 查看详情 ›
