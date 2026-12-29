@@ -4,6 +4,7 @@ import Classroom from './pages/Classroom'
 import ClassroomDetail from './pages/ClassroomDetail'
 import Practice from './pages/Practice'
 import Layout from './components/Layout'
+import RouteScrollReset from './components/RouteScrollReset'
 import { ROUTE_PATHS } from './routes'
 import './App.css'
 
@@ -25,6 +26,7 @@ export function AppRoutes() {
 function App() {
   return (
     <BrowserRouter>
+      <RouteScrollReset />
       <Layout>
         <AppRoutes />
       </Layout>
