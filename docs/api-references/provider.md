@@ -1,6 +1,6 @@
 # Provider API 参考
 
-qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例、学习云（qtcloud-learn）的班级与报名、身份云（qtcloud-auth）的账号信息，向 Studio / Lite / Site 交付内容契约与报名通道。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。众包任务面（`/tasks` 与 `/content` 的 `tasks` / `taskProgress`）已随 Lite 实践页下线。
+qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/报名/学习进度/学员作品、身份云（qtcloud-auth）的账号信息，并代理支付（qtcloud-pay）；向 Lite / Studio / Site / CLI 与跨服务调用方交付内容契约、报名与学习通道，以及学员作品稳定只读接口。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。原众包任务面（`/tasks` 与 `/content` 的 `tasks` / `taskProgress`）已随 Lite 实践页下线。
 
 实现位于 `src/provider`，路由组装见 `src/provider/cmd/server/main.go`；设计决策见 `docs/dev-guide/provider.md`。
 
@@ -8,7 +8,7 @@ qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服�
 
 - 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）；
 - 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
-- 认证：只读接口（`/courses` `/content` `/cohorts`）与 `/healthz` 无需认证。
+- 认证：只读接口（`/courses` `/content` `/cohorts` `/portfolios` `/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 - 认证：`/me` `/enroll` `/enrollments` `/admin/enrollments` `/admin/cohorts/{id}` 以及支付代理路由（`/wallet*` `/orders` `/pay*` `/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
 - 鉴权方式：令牌经本地 RS256 验签（公钥来自身份云 `/jwks`，`QTCLASS_AUTH_JWKS_URL` 或静态 `QTCLASS_AUTH_PUBLIC_KEY` 可覆盖），`sub` 取自令牌；管理端 `role=admin` 由身份云 `/userinfo` 判定（访问令牌当前不带角色 claim）；长期令牌（`qtpat_`）不走本地验签。
 - 上游：`QTCLASS_API_BASE_URL` 派生身份云 `<base>/qtcloud-auth`、课程云 `<base>/qtcloud-course`、学习云 `<base>/qtcloud-learn`。
@@ -145,7 +145,7 @@ Lite 页面的内容载荷——学年字典、课程、班级、示例、课时
         {
           "num": 1,
           "title": "领任务：四个测评是必做，不是四选一",
-          "do": "从实践页领任务……",
+          "do": "按课程说明完成本周测评……",
           "blocks": [
             { "kind": "note", "label": "四个站与各自的主路径", "lines": ["……"] }
           ]
@@ -438,7 +438,8 @@ GET /healthz
 
 以下能力当前未接入，勿在客户端依赖：
 
-- **播放器数据**（`GET /courses/{id}/player`、`GET /player-data`）：尚未恢复，Studio 暂用本地资产兜底；
-- **学习云接入**（班级 / 学习成果、进度与立项代理）：按新模型（`Class` / `Learner` / `LearnArtifact`）接入，不恢复旧的 `POST /completions`、`criterion_id` 记账。
+- **播放器数据**（`GET /courses/{id}/player`、`GET /player-data`）：尚未提供；
+- **学员专属作品视图（「我的作品」）**：待身份映射（R3）后提供，当前只有公开只读作品集；
+- **课程内容编辑**：qtclass provider 对课程内容只读，内容写入面归课程云，首期不做内容编辑。
 
 现状与设计见 `docs/dev-guide/provider.md`。

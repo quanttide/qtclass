@@ -5,7 +5,7 @@
 ## 内容
 
 - [介绍](intro/index.md) —— 课堂在教什么、谁在学、一套课程怎么拆
-- [用户指南](user-guide/index.md) —— 三个入口、学一门课走到哪、完成记录从哪来
+- [用户指南](user-guide/index.md) —— 第一次来怎么走：了解课堂、选课报名、继续学习、看学员作品、管账号
 - [开发者指南](dev-guide/index.md) —— 仓库结构、一次请求走哪几段、内容从哪读
 - [API参考](api-references/provider.md) —— 端点清单、字段与错误码
 - [课程云与学习云的关联设计](dev-guide/provider.md) —— ID 同源直连，不建关联表
