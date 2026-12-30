@@ -7,6 +7,7 @@
 
 - 正式版：无。
 - 当前预发布版：`docs/v0.1.0-beta.2`（2026-12-30），tag `docs/v0.1.0-beta.2`，GitHub Release Pre-release；Deploy Docs run `52722872738` success。
+- 分类更正：历史 `docs/v0.1.0-alpha.1`、`docs/v0.1.0-alpha.2` 的 GitHub Release 原未勾 Pre-release，已补正为 Pre-release；当前 docs 无正式版。
 - 线上：站点 `docs.class.quanttide.com`；首页、简介/课程/学习、用户指南、开发者指南、Provider/Studio API 参考、Lite 页面参考等 12 个 `.html` 页回读 200。
 
 ## 已上线内容

@@ -22,6 +22,8 @@
 
 ### 已发布 `docs/v0.1.0-beta.2`（2026-12-30）
 
+- [x] 历史 `docs/v0.1.0-alpha.1`、`docs/v0.1.0-alpha.2` 的 GitHub Release 已补正为 Pre-release。
+
 - [x] 文档四区边界写入 `CONTRIBUTING.md`；intro 三篇、用户指南、开发者指南与 API 参考整理。
 - [x] `docs/CHANGELOG.md` 定版 `[0.1.0-beta.2] - 2026-12-30`；tag `docs/v0.1.0-beta.2`；GitHub Release Pre-release。
 - [x] Deploy Docs run `52722872738` success；关键页 12 个 `.html` 回读 200。
