@@ -1,7 +1,7 @@
 # qtclass 整体 ROADMAP
 
 > qtclass 应用仓（`quanttide/qtclass`）的整体版本主线与跨端节奏；端位执行计划见
-> [`src/provider/ROADMAP.md`](src/provider/ROADMAP.md) 与 [`src/lite/ROADMAP.md`](src/lite/ROADMAP.md)，近端看板见仓根 [`TODO.md`](TODO.md)。
+> [`src/provider/ROADMAP.md`](src/provider/ROADMAP.md)、[`src/lite/ROADMAP.md`](src/lite/ROADMAP.md) 与 [`docs/ROADMAP.md`](docs/ROADMAP.md)，预发布执行单见各 scope `TODO.md` 与仓根 [`TODO.md`](TODO.md)。
 > 版本号由用户拍板；本文不改 `package.json`/CHANGELOG 版本字段、不打 tag。
 
 ## 定位：qtclass 是面向课堂的「稳定集成层」
@@ -46,17 +46,18 @@ qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**�
 
 | 阶段 | 版本 | 主题 | 状态 |
 |:--|:--|:--|:--|
-| 已发布 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
-| 已发预发布 | provider `v0.6.1-alpha.1` | `internal/learn` portfolio 客户端 + 单测（无路由） | run `52299592074` success |
-| 已发预发布 | lite `v0.7.3-alpha.1` | `services/portfolios` + `contentFetch` + 12 测试 | run `52299691169` success |
-| **当前 1** | provider `v0.6.1-alpha.2` | 对齐 learn beta.1 契约 + 内容流式 + 3 条稳定路由 + handler 测试 | 待开发（集成核心） |
-| 当前 2 | lite `v0.7.3-alpha.2` → `alpha.3` | 渲染组件 → 学习 Tab 分区/Gallery/Detail（默认同源 `/qtclass`） | alpha.2 起 |
-| 联调 | provider/lite `alpha.3`、`beta.1` | 同源网关/FC 联调、390×844 真机、回归 | 默认发 beta |
-| 收口 | `rc.1` → provider `v0.6.1` / lite `v0.7.3` | 冻结回归、网关 qtclass 路由、正式 tag | **需用户发令** |
-| R3 候选 | provider `v0.6.2` / lite `v0.7.4` | 账号对齐、「我的作品」（同样经 qtclass 稳定接口） | 待身份映射 |
+| 已发布基线 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
+| 已发布（收口） | provider `v0.6.1` / lite `v0.7.3` | 学员作品稳定集成层 + 学习 Tab 学员作品（alpha.1..5 / alpha.1..3 → beta.1 → 正式，跳过 RC） | 线上正式（2026-12-28） |
+| 已发预发布 | docs `v0.1.0-beta.1` | 文档站按新 intro 重写、对齐现行产品与接口；docs scope 立项 | 2026-12-30（见 `docs/ROADMAP.md`、`docs/TODO.md`） |
+| 文档正式候选 | docs `v0.1.0` | 冻结校验后首次正式版 | 需用户发令；预发布推进见 `docs/TODO.md` |
+| R3 候选 | provider `v0.6.2` / lite `v0.7.4` | 账号对齐、「我的作品」（同样经 qtclass 稳定接口）；文档同步候补 docs `v0.2.0` | 待身份映射 |
 
 > 版本纪律：provider `0.6.0→0.6.1`、lite `0.7.2→0.7.3` 是兼容增量（新增只读端点/页面/可选字段），不因是功能跳 minor；
 > 删除/改名/收紧契约、改底部 Tab 结构等破坏性变更才进下一 minor（由用户定版本位）。
+
+## 文档站 scope（docs）
+
+文档站 scope 的正式线规划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)，预发布执行单见 [`docs/TODO.md`](docs/TODO.md)。当前已发预发布基线 `docs/v0.1.0-beta.1`（2026-12-30）；下一预发布按 `docs/TODO.md` 推进（beta.1 线上验收，必要时 beta.2，随后 rc.1），首次正式版 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，规划文件不进 MyST 站点目录；文档随产品版本（如 R3 的「我的作品」进入 `docs/v0.2.0` 候选）同步更新，不提前写未成立设计。
 
 ## 目标调用链（集成形态）
 
