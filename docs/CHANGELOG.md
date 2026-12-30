@@ -7,7 +7,7 @@
 ### Changed
 
 - 发布后更新 docs scope 规划：`ROADMAP.md` 明确正式版（`v0.1.0` / `v0.2.0` 候选），`TODO.md` 明确预发布版本（`rc.1` 下一批 / `v0.2.0-alpha.1` 候选）；主 scope `ROADMAP.md`/`TODO.md` 同步 docs 基线与批次
-- 按“学习以班级为中心组织作业，以作业为中心组织作品”改写 `docs/intro/index.md`、`intro/learn.md`、用户指南学习段与 Lite 页面参考（学习 Tab / 新增班级页 / 作业页 / 作品详情），标记规划态并注册 `class.md`；开发者指南与 Provider 文档补作业归属契约依赖，原全站作品 Gallery 方案标为取消
+- 按“学习以班级为中心组织作业，以作业为中心组织作品”改写 `docs/intro/index.md`、`intro/learn.md`、用户指南学习段与 Lite 页面参考（学习 Tab / 新增班级页 / 作业页 / 作品详情），标注规划中并注册 `class.md`；开发者指南与 Provider 文档补作业与作品归属接口依赖，原全站作品 Gallery 方案标为取消
 
 ## [0.1.0-beta.2] - 2026-12-30
 
