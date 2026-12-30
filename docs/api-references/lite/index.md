@@ -150,7 +150,7 @@ Tab 根页                     压入页
 
 | 文档 | 页面 | 状态 |
 | :-- | :-- | :-- |
-| [learning.md](learning.md) | 学习 Tab `/learning`（我的班） | 规划中（班级 → 作业 → 作品重整） |
+| [learning.md](learning.md) | 学习 Tab `/learning`（我的班） | 规划中（学习以班级为中心组织作业，以作业为中心组织作品） |
 | [class.md](class.md) | 班级页 `/learning/classes/:classId` | 规划中 |
 | [works.md](works.md) | 作业页 `/learning/classes/:classId/assignments/:assignmentId` | 规划中 |
 | [work-detail.md](work-detail.md) | 作品详情 `/learning/works/:learnerSlug/:workSlug` | 规划中（路由保留） |
