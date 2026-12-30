@@ -7,7 +7,7 @@
 
 - 正式版：`v0.6.1`（2026-12-28），tag `provider/v0.6.1`，Deploy Provider run `52340838721` success。
 - 预发布版：无未收口；上一序列 `v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（跳过 rc，用户发令）。
-- 发布记录：`provider/v0.6.1` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，但 GitHub Release 记录缺失；补记录按发布流程执行，不影响正式版判定。
+- 发布记录：`provider/v0.6.1` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，GitHub Release 已据 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
 
 ## 当前能力
 

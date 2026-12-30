@@ -7,7 +7,7 @@
 
 - 正式版：`v0.7.3`（2026-12-28），tag `lite/v0.7.3`，Deploy Lite run `52341023247` success；线上版本 `0.7.3`，bundle `assets/index-tut3wgw9.js` 200。
 - 预发布版：无未收口；上一序列 `v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（跳过 rc，用户发令）。
-- 发布记录：`lite/v0.7.3` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，但 GitHub Release 记录缺失；补记录按发布流程执行，不影响正式版判定。
+- 发布记录：`lite/v0.7.3` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，GitHub Release 已据 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
 
 ## 当前实现
 

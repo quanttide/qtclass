@@ -40,10 +40,6 @@
 - [ ] site：下一正式版范围与版本号待用户确定；确认后按正式版流程执行，详见 [`src/site/TODO.md`](src/site/TODO.md)。
 - [ ] cli：下一正式版范围与版本号待用户确定；确认后按正式版流程执行，详见 [`src/cli/TODO.md`](src/cli/TODO.md)。
 
-### 已发布正式版记录待补（不纳入执行顺序）
-
-- [ ] provider `v0.6.1`、lite `v0.7.3`：tag、CHANGELOG、部署与线上回读已完成，GitHub Release 记录缺失；补记录按发布流程执行，不改版本号与 tag。
-
 ### 后续：R3「我的作品」（版本号待用户确定）
 
 - [ ] 等作业与作品归属正式版上线；等身份云 `sub` 与学习云 `learner_id`/slug 映射就绪。
@@ -53,7 +49,7 @@
 
 ### 1. provider（下一批版本号待用户确定）
 
-- 上一序列：`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 Deploy 成功，GitHub Release 记录缺失。
+- 上一序列：`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
 - [ ] alpha：完成作业与作品归属的客户端接入与单测；`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过后发布并回读。
 - [ ] beta：完成 handler/路由联调与线上回读；检查错误映射、缓存与旧接口回归。
 - [ ] rc 与正式版 tag 需用户发令；只收阻塞缺陷。
@@ -62,7 +58,7 @@
 
 ### 2. lite（下一批版本号待用户确定）
 
-- 上一序列：`v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 Deploy 成功，GitHub Release 记录缺失。
+- 上一序列：`v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
 - [ ] alpha：按数据层、页面、路由拆分批次；每批 `npm run lint && npm test && npm run build` 通过后发布并回读线上。
 - [ ] beta：完成 390×844 真浏览器检查与既有主链回归；只收阻塞缺陷。
 - [ ] rc 与正式版 tag 需用户发令。

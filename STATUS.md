@@ -28,7 +28,7 @@
 - provider 与 lite 下一版本等待学习云提供班级作业与作业作品归属数据，版本号待用户确定。
 - docs 源内存在未发布的 Lite 学习页面规划改动，当前线上仍为 `docs/v0.1.0-beta.2`。
 - studio 当前处于预发布版 `v0.3.2-alpha.2`，下一正式版范围与版本号待用户确定。
-- 发布记录缺口：provider `v0.6.1` 与 lite `v0.7.3` 的 tag、CHANGELOG、部署与线上回读已完成，但 GitHub Release 记录缺失；对应批次的 alpha/beta tag 也未建 GitHub Release。docs 历史 `alpha.1`/`alpha.2` 的 GitHub Release 已补勾 Pre-release。
+- 发布记录：provider `v0.6.1` 与 lite `v0.7.3` 及其 alpha/beta 批次的 GitHub Release 已按 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）；docs 历史 `alpha.1`/`alpha.2` 的 Pre-release 标记已补正。
 - 跨仓网关 `deploy.sh` 曾因无关路由 `qtcloud-execute-lists` 漂移退出 1，作品路由已在失败前生效并回读 200。
 - FC 默认域名对顶层 HTML 响应 `Content-Disposition: attachment`，provider 应用层已 `inline`，lite 以 fetch + srcDoc 规避，平台/学习云侧待根治。
 
