@@ -48,8 +48,8 @@ qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**�
 |:--|:--|:--|:--|
 | 已发布基线 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
 | 已发布（收口） | provider `v0.6.1` / lite `v0.7.3` | 学员作品稳定集成层 + 学习 Tab 学员作品（alpha.1..5 / alpha.1..3 → beta.1 → 正式，跳过 RC） | 线上正式（2026-12-28） |
-| 已发预发布 | docs `v0.1.0-beta.1` | 文档站按新 intro 重写、对齐现行产品与接口；docs scope 立项 | 2026-12-30（见 `docs/ROADMAP.md`、`docs/TODO.md`） |
-| 文档正式候选 | docs `v0.1.0` | 冻结校验后首次正式版 | 需用户发令；预发布推进见 `docs/TODO.md` |
+| 已发预发布 | docs `v0.1.0-beta.1` → `beta.2` | 文档站边界与内容整理：`beta.1` intro 重写与对齐现行产品；`beta.2` 四区边界写入 `CONTRIBUTING.md`、intro 收束、用户/开发/API 参考归位 | 2026-12-30（见 `docs/ROADMAP.md`、`docs/TODO.md`） |
+| 文档正式候选 | docs `v0.1.0` | 以 `beta.2` 为基线冻结校验后首次正式版 | 需用户发令；预发布推进见 `docs/TODO.md` |
 | R3 候选 | provider `v0.6.2` / lite `v0.7.4` | 账号对齐、「我的作品」（同样经 qtclass 稳定接口）；文档同步候补 docs `v0.2.0` | 待身份映射 |
 
 > 版本纪律：provider `0.6.0→0.6.1`、lite `0.7.2→0.7.3` 是兼容增量（新增只读端点/页面/可选字段），不因是功能跳 minor；
@@ -57,7 +57,10 @@ qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**�
 
 ## 文档站 scope（docs）
 
-文档站 scope 的正式线规划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)，预发布执行单见 [`docs/TODO.md`](docs/TODO.md)。当前已发预发布基线 `docs/v0.1.0-beta.1`（2026-12-30）；下一预发布按 `docs/TODO.md` 推进（beta.1 线上验收，必要时 beta.2，随后 rc.1），首次正式版 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，规划文件不进 MyST 站点目录；文档随产品版本（如 R3 的「我的作品」进入 `docs/v0.2.0` 候选）同步更新，不提前写未成立设计。
+文档站 scope 与 provider / lite 并列，正式线规划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)，预发布执行单见 [`docs/TODO.md`](docs/TODO.md)。当前预发布基线 `docs/v0.1.0-beta.2`（2026-12-30，Deploy Docs run `52722872738` success）：四区边界写入 `CONTRIBUTING.md`，intro 三篇收束为稳定定位与概念，用户指南承接当前版本操作，开发者指南与 API 参考归位。
+
+- **正式线**：`docs/v0.1.0` 首次正式版，按 `docs/ROADMAP.md` 完成冻结校验后由用户发令发 tag；`docs/v0.2.0` 候选跟随 R3「我的作品」与 Studio 等产品版本同步，intro 不随界面细节变化。
+- **预发布线**：下一批 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）→ 正式版；`docs/v0.2.0-alpha.1` 候选待产品版本触发后启动。规划文件不进 MyST 站点目录；文档四区边界按 `CONTRIBUTING.md` 的「文档」节执行。
 
 ## 目标调用链（集成形态）
 

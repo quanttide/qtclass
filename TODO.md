@@ -15,13 +15,18 @@
 |:--|:--|:--|:--|:--|
 | **provider** | **正式 `v0.6.1`（2026-12-28）**；历史 `v0.6.0` / alpha.1..5 / beta.1 | **`v0.6.1` 已发布** | `alpha.1..5✅→beta.1✅→v0.6.1✅`（跳过 RC，用户发令） | tag `provider/v0.6.1`，run `52340838721` success；FC `/portfolios` 17 条无 note、档案 200；公网网关 `/qtclass/portfolios` 与档案 200 |
 | **lite** | **正式 `v0.7.3`（2026-12-28）**；历史 `v0.7.2` / alpha.1..3 / beta.1 | **`v0.7.3` 已发布** | `alpha.1..3✅→beta.1✅→v0.7.3✅`（跳过 RC，用户发令） | tag `lite/v0.7.3`，run `52341023247` success；线上 `0.7.3`、bundle `index-tut3wgw9.js` 200；`/learning/works` 与连连看深链 200 |
-| **docs** | 预发布 `docs/v0.1.0-beta.1`（2026-12-30，此前 alpha.1..4） | `docs/v0.1.0` 首次正式版 | `alpha.1..4✅→beta.1✅→（beta.2 如线上有缺口）→rc.1`（rc/正式需发令） | tag `docs/v0.1.0-beta.1`（2026-12-30）；Deploy Docs run `52718035740` success；GitHub Release Pre-release；线上 9 页回读 200；预发布推进见 `docs/TODO.md`，正式线见 `docs/ROADMAP.md` |
+| **docs** | 预发布 `docs/v0.1.0-beta.2`（2026-12-30，此前 alpha.1..4 / beta.1） | `docs/v0.1.0` 首次正式版 | `alpha.1..4✅→beta.1✅→beta.2✅→rc.1（需发令）→v0.1.0（需发令）` | tag `docs/v0.1.0-beta.2`（2026-12-30）；Deploy Docs run `52722872738` success；GitHub Release Pre-release；关键页 12 个 `.html` 回读 200；预发布推进见 `docs/TODO.md`，正式线见 `docs/ROADMAP.md` |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **qtclass 对外稳定路由**指向 qtclass FC | 已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（commit `4fd9250`），公网回读均 200 | 本轮已落地；`deploy.sh` 在全量幂等比对中因无关路由 `qtcloud-execute-lists` 漂移更新失败而 exit 1（新路由已在失败前登记并生效）；内容由档案里的绝对地址直取，无需 content 网关路由 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 
 > tag 轴独立、**一条 tag 一推**；预发布 tag 触发真实 CI/部署；已发 tag 不覆盖不重打。
 >
-> 文档站 scope 与 provider / lite 并列：预发布执行单 [`docs/TODO.md`](docs/TODO.md)，正式线 [`docs/ROADMAP.md`](docs/ROADMAP.md)。已发预发布 `docs/v0.1.0-beta.1`（2026-12-30）；下一预发布按 docs TODO（beta.1 线上验收，必要时 beta.2，随后 rc.1）；首次正式 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，规划文件不进 MyST 站点目录；R3「我的作品」落地后的文档同步挂 `docs/v0.2.0` 候选。
+> 文档站 scope 与 provider / lite 并列：预发布执行单 [`docs/TODO.md`](docs/TODO.md)，正式线 [`docs/ROADMAP.md`](docs/ROADMAP.md)。当前预发布基线 `docs/v0.1.0-beta.2`（2026-12-30，run `52722872738`）；下一预发布 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）；首次正式 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，四区边界按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「文档」节执行，规划文件不进 MyST 站点目录；R3「我的作品」落地后的文档同步挂 `docs/v0.2.0` 候选。
+
+## 文档站 scope（docs）
+
+- **正式线**：`docs/v0.1.0` 首次正式版（按 `docs/ROADMAP.md` 冻结校验后由用户发令）→ `docs/v0.2.0` 候选跟随 R3「我的作品」、Studio 等产品版本同步。
+- **预发布线**：当前基线 `docs/v0.1.0-beta.2`（2026-12-30）→ 下一批 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）→ 正式版；`docs/v0.2.0-alpha.1` 候选待产品版本触发后启动。
 
 ---
 

@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 发布后更新 docs scope 规划：`ROADMAP.md` 明确正式版（`v0.1.0` / `v0.2.0` 候选），`TODO.md` 明确预发布版本（`rc.1` 下一批 / `v0.2.0-alpha.1` 候选）；主 scope `ROADMAP.md`/`TODO.md` 同步 docs 基线与批次
+
 ## [0.1.0-beta.2] - 2026-12-30
 
 ### Changed
