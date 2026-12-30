@@ -7,6 +7,8 @@ project:
     - title: 介绍
       children:
         - file: intro/index.md
+        - file: intro/course.md
+        - file: intro/learn.md
     - title: 用户指南
       children:
         - file: user-guide/index.md
