@@ -11,7 +11,7 @@
 - [ ] 等产品页面与接口上线完成后同步文档；未上线内容不写入站点。
 - [ ] 同步：去除 Lite 页面参考的“规划中”标记；更新 `docs/user-guide/index.md`；`docs/api-references/provider.md` 补作业与作品归属接口；`docs/intro/` 与 `docs/dev-guide/` 对齐。
 - [ ] 校验：`docs/myst.yml` toc 引用存在；站内链接与锚点有效；MyST 构建通过；改动页 `qtcloud-docs docs format` 无新增越界；关键页 `.html` 回读 200。
-- [ ] 定版：`docs/CHANGELOG.md` 写 `[0.1.0]`；正式版 tag `docs/v0.1.0` 需用户发令；GitHub Release 非 Pre-release；Deploy Docs 成功并回读。
+- [ ] 定版：`docs/CHANGELOG.md` 写 `[0.1.0]`；正式版 tag `docs/v0.1.0` 需用户发令；GitHub Release 按正式版发布；Deploy Docs 成功并回读。
 
 ### `docs/v0.2.0`（后续正式版）
 
@@ -22,9 +22,8 @@
 
 ### 已发布 `docs/v0.1.0-beta.2`（2026-12-30）
 
-- [x] 历史 `docs/v0.1.0-alpha.1`、`docs/v0.1.0-alpha.2` 的 GitHub Release 已补正为 Pre-release。
-
 - [x] 文档四区边界写入 `CONTRIBUTING.md`；intro 三篇、用户指南、开发者指南与 API 参考整理。
+- [x] 历史 `docs/v0.1.0-alpha.1`、`docs/v0.1.0-alpha.2` 的 GitHub Release 已补正为 Pre-release。
 - [x] `docs/CHANGELOG.md` 定版 `[0.1.0-beta.2] - 2026-12-30`；tag `docs/v0.1.0-beta.2`；GitHub Release Pre-release。
 - [x] Deploy Docs run `52722872738` success；关键页 12 个 `.html` 回读 200。
 

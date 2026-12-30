@@ -34,13 +34,13 @@
 - [ ] 校验：`docs/myst.yml` toc 与站内链接检查、MyST 构建、改动页 `qtcloud-docs docs format`、关键页 `.html` 回读 200。
 - [ ] 发布：`docs/v0.1.0` 正式版 tag 需用户发令，GitHub Release 正式版。
 
-### 4. studio / site / cli（下一正式版范围与版本号待用户确定）
+### 其他 scope（不纳入当前执行顺序，下一正式版范围与版本号待用户确定）
 
 - [ ] studio：下一正式版范围与版本号待用户确定；确认后按正式版流程执行，详见 [`src/studio/TODO.md`](src/studio/TODO.md)。
 - [ ] site：下一正式版范围与版本号待用户确定；确认后按正式版流程执行，详见 [`src/site/TODO.md`](src/site/TODO.md)。
 - [ ] cli：下一正式版范围与版本号待用户确定；确认后按正式版流程执行，详见 [`src/cli/TODO.md`](src/cli/TODO.md)。
 
-### 已发布正式版记录待补
+### 已发布正式版记录待补（不纳入执行顺序）
 
 - [ ] provider `v0.6.1`、lite `v0.7.3`：tag、CHANGELOG、部署与线上回读已完成，GitHub Release 记录缺失；补记录按发布流程执行，不改版本号与 tag。
 
