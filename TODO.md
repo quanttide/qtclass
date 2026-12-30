@@ -15,7 +15,7 @@
 |:--|:--|:--|:--|:--|
 | **provider** | **正式 `v0.6.1`（2026-12-28）**；历史 `v0.6.0` / alpha.1..5 / beta.1 | **`v0.6.1` 已发布** | `alpha.1..5✅→beta.1✅→v0.6.1✅`（跳过 RC，用户发令） | tag `provider/v0.6.1`，run `52340838721` success；FC `/portfolios` 17 条无 note、档案 200；公网网关 `/qtclass/portfolios` 与档案 200 |
 | **lite** | **正式 `v0.7.3`（2026-12-28）**；历史 `v0.7.2` / alpha.1..3 / beta.1 | **`v0.7.3` 已发布** | `alpha.1..3✅→beta.1✅→v0.7.3✅`（跳过 RC，用户发令） | tag `lite/v0.7.3`，run `52341023247` success；线上 `0.7.3`、bundle `index-tut3wgw9.js` 200；`/learning/works` 与连连看深链 200 |
-| **docs** | 预发布 `docs/v0.1.0-beta.1`（2026-12-30，此前 alpha.1..4） | `docs/v0.1.0` 首次正式版 | `alpha.1..4✅→beta.1✅→（beta.2 如线上有缺口）→rc.1`（rc/正式需发令） | tag `docs/v0.1.0-beta.1`（2026-12-30）；Deploy Docs run 与线上回读待回填；预发布推进见 `docs/TODO.md`，正式线见 `docs/ROADMAP.md` |
+| **docs** | 预发布 `docs/v0.1.0-beta.1`（2026-12-30，此前 alpha.1..4） | `docs/v0.1.0` 首次正式版 | `alpha.1..4✅→beta.1✅→（beta.2 如线上有缺口）→rc.1`（rc/正式需发令） | tag `docs/v0.1.0-beta.1`（2026-12-30）；Deploy Docs run `52718035740` success；GitHub Release Pre-release；线上 9 页回读 200；预发布推进见 `docs/TODO.md`，正式线见 `docs/ROADMAP.md` |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **qtclass 对外稳定路由**指向 qtclass FC | 已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（commit `4fd9250`），公网回读均 200 | 本轮已落地；`deploy.sh` 在全量幂等比对中因无关路由 `qtcloud-execute-lists` 漂移更新失败而 exit 1（新路由已在失败前登记并生效）；内容由档案里的绝对地址直取，无需 content 网关路由 |
 | R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
 

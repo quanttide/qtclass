@@ -22,7 +22,7 @@
 - [x] README、用户指南、开发者指南、Provider/Studio API 参考按现行产品对齐，清除旧口径与实践/众包残留
 - [x] 新增 docs scope 规划 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)，并加入主 scope 版本列车（根 `ROADMAP.md`/`TODO.md`）
 - [x] `docs/CHANGELOG.md` 定版 `[0.1.0-beta.1] - 2026-12-30`；tag `docs/v0.1.0-beta.1`；GitHub Release（Pre-release）
-- [ ] Deploy Docs 运行成功并回读 `docs.class.quanttide.com`（发布后回填 run 与页面证据）
+- [x] Deploy Docs run `52718035740` success；GitHub Release `docs/v0.1.0-beta.1`（Pre-release）；线上回读首页、介绍（含课程/学习）、用户指南、开发者指南、Provider/Lite/Studio API 参考共 9 页均 200，intro 无旧口径
 
 ---
 
