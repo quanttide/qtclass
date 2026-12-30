@@ -1,7 +1,7 @@
 # 我的 Tab `/mine`（Mine）
 
 > 主线位置：**身份与辅助**。登录入口、账号信息、已报班级总览、钱包与帮助。
-> 所属：Tab 根页（显示底部 TabBar，顶栏无返回）。实现：`src/pages/Mine.tsx`；子页 `/mine/*` 为压入页（隐藏 TabBar，顶栏 ← 回 `/mine`）。
+> 所属：Tab 根页（显示底部 TabBar，顶栏无返回）；子页 `/mine/*` 为压入页（隐藏 TabBar，顶栏 ← 回 `/mine`）。
 
 ## 1. 线框
 

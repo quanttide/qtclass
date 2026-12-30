@@ -1,6 +1,6 @@
 # Lite 整体框架（qtclass-lite 页面参考）
 
-> 适用：`src/lite`（React 19 + react-router 7 + SWR；移动端优先，桌面居中最大宽 760px）。
+> 适用：qtclass-lite 学员站（移动端优先，桌面居中最大宽 760px）。
 > 本目录按**页面**拆分：本文件讲整体框架，每个一级页面一份文档（见文末文档索引）。接口字段见 [`../provider.md`](../provider.md)。
 
 ## 1. 主线
@@ -72,7 +72,7 @@
 | 一级压入页 | 作品 Detail | `/learning/works/:learnerSlug/:workSlug` | 隐藏 | ← 返回 Gallery |
 | 二级压入页 | 个人信息/钱包/反馈/FAQ | `/mine/*` | 隐藏 | ← 返回 `/mine` |
 
-- 根页/压入页由 `src/routes.ts` 的 `isTabPath(pathname)` 判定（只有三条 Tab 根路径返回 true）。
+- 根页/压入页由路由守卫判定（只有三条 Tab 根路径为根页）。
 - 未知路径 `*` 重定向回课程页（`/`）。
 
 ## 3. 全局外壳
@@ -111,23 +111,19 @@ Tab 根页                     压入页
 ## 4. 状态与降级总则
 
 - 所有页面遵守：**加载有骨架/轻提示、失败可重试、空态有去向、绝不白屏**。
-- 确定性错误（400/401/403/404）不重试，给回退/原始出处；瞬时错误（429/502/503/504 与网络错）由 `services/contentFetch.ts` 自动退避重试最多 3 次。
+- 确定性错误（400/401/403/404）不重试，给回退/原始出处；瞬时错误（429/502/503/504 与网络错）由统一取数层自动退避重试最多 3 次。
 - 只读：lite 内不出现任何作品写操作（评论/点赞/提交），不持有学习云/Gitea 凭据。
 - 进度与状态来自服务端；拿不到就说明“拿不到”，不伪造数字。
 
-## 5. 共用组件与数据
+## 5. 共用行为与数据
 
-| 组件/服务 | 位置 | 职责 |
-| :-- | :-- | :-- |
-| `AppBar` / `TabBar` / `ContentGate` | `components/` | 外壳与内容闸门 |
-| `PortfolioCard` | `components/portfolio/PortfolioCard.tsx` | 作品卡：整卡可点，有 slug 走站内，无 slug 走外链 |
-| `PortfolioFrame` | `components/portfolio/PortfolioFrame.tsx` | 作品渲染：html 沙箱 `srcDoc` / 图片 / 视频 / 回退与重试 |
-| `portfolioFrameUtils.ts` | 同上 | `resolveContentUrl`、`fetchResolvedHtml`（开场跳转 ≤3 跳） |
-| `portfolioRoutes.ts` | 同上 | 路由常量与 `portfolioDetailPath` |
-| `services/portfolios.ts` | `services/` | 作品数据层（`Portfolio` 类型、`listPortfolios`/`getPortfolio`、双基址） |
-| `services/contentFetch.ts` | 同上 | 幂等 GET 退避重试 + AbortSignal |
+- 外壳与内容闸门：AppBar、TabBar 统一负责根页与压入页外壳；内容闸门负责课程内容装载、失败重试与版本保护。
+- 作品卡：整卡可点，有 slug 走站内作品详情，无 slug 走外链。
+- 作品渲染：HTML 使用沙箱 `srcDoc`，图片与视频直接展示，失败时给回退与重试。
+- 作品数据：公开作品列表与单件档案来自 qtclass 稳定接口 `/portfolios`；作品内容按相对路径解析到 provider 基址，开场跳转最多 3 跳。
+- 取数容错：确定性错误不重试，瞬时错误自动退避重试最多 3 次。
 
-`PortfolioCard` 结构（真实视觉，ASCII）：
+作品卡结构（真实视觉，ASCII）：
 
 ```
 ┌───────────────────────────────┐
@@ -140,16 +136,16 @@ Tab 根页                     压入页
 
 ## 6. 视觉与适配
 
-- 复用 `src/index.css` 变量：`--ink/--ink-soft/--line/--bg/--card/--accent/--accent-soft/--accent-line/--red`；作品样式 `.portfolio*` 前缀在 `src/App.css`。
+- 复用全局颜色变量：`--ink/--ink-soft/--line/--bg/--card/--accent/--accent-soft/--accent-line/--red`；作品样式统一使用 `.portfolio*` 前缀。
 - 移动端（≤560px）：单列、chips 横滑、iframe `70dvh`；桌面（>560px）：卡片自适应多列（`minmax(220px,1fr)`）、iframe `min(72dvh,640px)`。
 - 用 `dvh` 不用固定 `vh`，规避手机地址栏造成的底部裁切/多层滚动。
-- 可访问性：卡片/外链 `aria-label` 含作品名，iframe `title`，视频 `aria-label`，图片 `alt`；可键盘聚焦（`:focus-visible`）。
+- 可访问性：卡片/外链标签含作品名，iframe 有 `title`，视频有标签，图片有 `alt`；可键盘聚焦（`:focus-visible`）。
 
 ## 7. 边界（不做）
 
 - 不新增第四个底部 Tab；作品 = 学习 Tab 内结果段 + Gallery/Detail 两个压入页。
 - 不在 lite 持有 Gitea/学习云 token，不做作品写操作。
-- 不做登录学员专属「我的作品」（R3 账号对齐后进入 `v0.7.4`，仍走同一套 qtclass 稳定接口）。
+- 当前不提供登录学员专属“我的作品”，只有公开只读作品集。
 - 不在前端复制/缓存作品源码或静态资源；内容按请求经 qtclass provider 集成层回源。
 
 ## 8. 文档索引

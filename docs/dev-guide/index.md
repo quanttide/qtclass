@@ -20,7 +20,7 @@ tests/          – 端到端测试
 
 以 `GET /content` 为例：
 
-1. `cmd/server` 装配：读环境变量（`QTCLASS_API_BASE_URL` 派生课程云与学习云上游）→ 建内容来源 → 挂路由。
+1. `cmd/server` 装配：读运行配置（上游基址等）→ 建内容来源 → 挂路由。
 2. `internal/content` 按上游装配：课程云 HTTP 或本地导出目录读课程、学年字典、课时与示例；学习云读班级。
 3. handler 把内容装成一次下发的载荷（`{"version":4,"levels":…,"courses":…,"cohorts":…,"lessons":…,"examples":…}`）返回。
 
@@ -30,7 +30,7 @@ tests/          – 端到端测试
 
 ## 内容来源
 
-课程、学年字典、课时与示例读课程云（`<API_BASE>/qtcloud-course`）；班级、报名、课时进度与学员作品读学习云（`<API_BASE>/qtcloud-learn`）；身份读身份云；支付代理支付云；常见问题由学员站直读支持域公开问答。qtclass 只聚合，无侧车、无自有存储；本地开发可用 `QTCLASS_CONTENT_DIR` 搭合夹具。原众包任务面（原 `GET /tasks` 与 `/content` 的 `tasks`）已随 Lite 实践页下线，不再接入 `qtcloud-crowd`。
+课程、学年字典、课时与示例读课程云（`<API_BASE>/qtcloud-course`）；班级、报名、课时进度与学员作品读学习云（`<API_BASE>/qtcloud-learn`）；身份读身份云；支付代理支付云；常见问题由学员站直读支持域公开问答。qtclass 只聚合，无侧车、无自有存储。原众包任务面（原 `GET /tasks` 与 `/content` 的 `tasks`）已随 Lite 实践页下线，不再接入 `qtcloud-crowd`。
 
 ## 与其他仓的分工
 

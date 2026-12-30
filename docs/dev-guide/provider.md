@@ -92,7 +92,7 @@ qtclass provider 通过 `<API_BASE>/qtcloud-course` 读取，不直接访问课�
 
 学习云对外提供公开作品集 `GET /portfolios`（provider v0.1.1-beta.1，带 `learner_slug` / `learner_name`）、单件作品档案 `/learners/{learnerSlug}/portfolios/{workSlug}` 与内容端点 `/learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`。qtclass `internal/learn` 负责集成：优先 `/portfolios`，上游返回 404 时回退 `/artifacts`，并在 qtclass 侧吸收字段、域名与错误差异。
 
-qtclass 对外只承诺自己的稳定接口（见 API 参考的「学员作品」节）；上游学习云契约演进在集成层消化，lite / studio / cli 与跨服务调用方继承同一 qtclass 契约。
+qtclass 对外只承诺自己的稳定接口；上游学习云契约演进在集成层消化，lite / studio / cli 与跨服务调用方继承同一 qtclass 契约。
 
 ## 四、qtclass：应用侧集成
 
@@ -124,12 +124,13 @@ qtclass provider 聚合课程云与学习云，服务 Lite / Studio / Site，并
 
 写入面是分开的，互不越界：
 
-- **课程内容** → 课程云写入面（`POST/PUT/DELETE`，`role=admin`）：外键校验、Criterion 标题唯一（409）、ETag 条件写（412）。
-- **上架状态（`Course.online` / `Lesson.status`）** → 课程云写入面（`PUT /courses/{id}` / `PUT /lessons/{id}`，`role=admin`）。
-- **课程/课时展示投影与示例（icon / badge / badgeClass / audience / modules / stages、liteId / kicker / phase / lede / steps / tip / foot / type / duration、examples）** → 走课程云写入面（`PUT /courses/{id}` / `PUT /lessons/{id}`，`role=admin`）。学年字典走课程云 `POST/PUT/DELETE /levels`（`role=admin`；被课程引用的字典项禁删禁停用）。课时顺序取课程蓝图摊平的 `/lessons` 返回顺序，provider 原样下发为 `sortOrder`；调序改蓝图（`PUT /courses/{id}/blueprint`），`stages` 只是 Studio 阶段编排、不承担顺序。
-- **课时进度** → 客户端带令牌经 qtclass 代理写学习云（标记学完），qtclass 不落库。
-- **班级状态与字段（含展示投影）** → `PUT /admin/cohorts/{id}`（需 `role=admin`）：透传令牌更新学习云 Class；三态只进不退、逐级迁移由学习云守卫。
-- **报名** → qtclass `POST /enroll` 代理学习云报名，落学习云 `Enrollment`（同班同人幂等）。
+- **课程内容** → 课程云写入面（管理员权限）：外键校验、Criterion 标题唯一、ETag 条件写。
+- **上架状态（`Course.online` / `Lesson.status`）** → 课程云写入面（管理员权限）。
+- **课程/课时展示投影与示例** → 课程云写入面（管理员权限）；学年字典同样归课程云，被课程引用的字典项禁删禁停用。
+- **课时顺序**：取课程蓝图摊平后的课时返回顺序，provider 原样下发为 `sortOrder`；调序改蓝图，`stages` 只是 Studio 阶段编排、不承担顺序。
+- **课时进度** → 客户端带令牌经 qtclass 代写学习云（标记学完），qtclass 不落库。
+- **班级状态与字段（含展示投影）** → 管理员经 qtclass 透传学习云写入；三态只进不退、逐级迁移由学习云守卫。
+- **报名** → qtclass 代理学习云报名，落学习云 `Enrollment`（同班同人幂等）。
 
 qtclass 对内容**只读不写**，也不存副本——破坏了就会出现两份事实源。
 
@@ -158,8 +159,8 @@ flowchart TD
     G2 -- "published" --> OUT["/content 载荷 · levels · courses · cohorts · lessons · examples"]
 ```
 
-- **`/content`（Lite 学员站）**：下发课程云 `Course.online=true` 的课程（及其 `examples`）、`Lesson.status=published` 的课时与 `/levels` 学年字典；展示投影随课程云实体一起下发，无投影时使用字段缺省值；`cohorts` 取自学习云 `GET /classes`。
-- **`/courses`（Studio 目录）**：只下发课程云 `Course.online=true` 的课程，与学员面同一上架口径；`stages` / `icon` / `badge` / `badgeClass` / `meta.modules` 直接取课程云实体字段，缺省时客户端兜底。未上架课程在 Studio 与 Lite 都不展示。
+- **学员内容**：只下发课程云 `Course.online=true` 的课程与 `Lesson.status=published` 的课时，并连同学年字典；课程展示投影随课程云实体下发，无投影时使用缺省值；班级取学习云班级列表。
+- **Studio 课程目录**：与学员面同一上架口径，只下发 `Course.online=true` 的课程；展示与编排字段直接取课程云实体，缺省由客户端兜底。未上架课程在 Studio 与学员站都不展示。
 
 键约束不是靠约定，是有测试拦着的：
 
@@ -168,14 +169,12 @@ flowchart TD
 ## 七、边界
 
 - qtclass 不直读课程云的 OSS 桶，只走 API；qtclass 也不再有自有桶或侧车文件（**禁止侧车**，见 `src/provider/AGENTS.md`）。
-- qtcloud-course 不依赖 qtclass；上架状态与展示投影（`Course.online` / `Lesson.status` / `Course.level` / `levels` 学年字典 / `icon` / `badge` / `badgeClass` / `modules` / `stages` / `examples` / `liteId` / `steps` 等）都由课程云持有，课堂与 Studio 都从这里读取；
+- qtcloud-course 不依赖 qtclass；上架状态、展示投影与学年字典由课程云持有，课堂与 Studio 都从这里读取。
 - qtcloud-learn 持有班级核心字段与展示投影（`signup` / `note` / `sections`）、报名与学习进度；qtclass 原样透传。
 - 学员作品事实源在学习云（内容由学习云只读接入作品仓）：qtclass provider 只做集成读取、稳定 DTO/错误映射、必要元数据缓存与陈旧降级、内容流式透传；不持作品数据、不接作品仓凭据、不缓存作品字节。
-- 课程简介以课程云 `Course.description` 为准；`/content` 同时下发 `description` 与兼容旧 Lite 的 `summary`（值相同）。
-- 课时正文以课程云 `LessonContent / Scene / Criterion` 为正本；课堂展示用的 `steps[].blocks` 随课程云 `Lesson.steps` 下发，空时回退为课件提示。
-- Lite 侧课时 `id` 为兼容旧深链使用课程云 `Lesson.liteId` 别名（如 `hello-world`）；跨系统关联一律用 `sourceLessonId` / `content.id`（课程云 `Lesson.id`）。
+- 课程简介以课程云 `Course.description` 为准；课时正文以课程云 `LessonContent / Scene / Criterion` 为正本；课堂展示步骤随课程云 `Lesson.steps` 下发，空时回退为课件提示。
 - 课程云的课程/课时教学层字段（`requirement` / `intent` / `blueprint`）归课程云，qtclass 不自持、当前也不消费；Studio 内容编辑按架构决议暂不落地。
-- 本地目录模式（`QTCLASS_CONTENT_DIR`）只替换课程云导出，学习云仍走 `<API_BASE>/qtcloud-learn`（测试用 mock 上游）。
+- 本地目录模式只替换课程云导出，学习云仍走 `<API_BASE>/qtcloud-learn`（测试用 mock 上游）。
 
 ## 八、回归状态
 
@@ -190,7 +189,15 @@ flowchart TD
 
 学习云接入按新模型实施，不恢复旧 `Completion`、`criterion_id` 和 `POST /completions` 关联。
 
-## 九、架构原则
+## 九、运行配置
+
+- `QTCLASS_API_BASE_URL`：派生身份云、课程云与学习云上游基址。
+- `QTCLASS_AUTH_JWKS_URL` / `QTCLASS_AUTH_PUBLIC_KEY`：本地 RS256 验签公钥来源；静态公钥优先于 JWKS，JWKS 缺省由 `QTCLASS_API_BASE_URL` 派生。
+- `QTCLASS_CONTENT_DIR`：本地开发与端到端测试使用的课程云导出目录。
+- `QTCLOUD_PAY_API_BASE`、`QTCLOUD_AUTH_CLIENT_ID` / `QTCLOUD_AUTH_CLIENT_SECRET`：支付代理配置。
+- 未配置上述支付配置时，支付代理路由回 `503 {"error":"pay unavailable"}`。
+
+## 十、架构原则
 
 1. 课程云定义教学内容、展示投影、学年字典与标准。
 2. 学习云管理班级、报名、学习进度与学员作品（内容来自只读接入的作品仓）。

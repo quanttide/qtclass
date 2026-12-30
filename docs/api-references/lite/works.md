@@ -2,7 +2,7 @@
 
 > 主线位置：**结果段的“看全部”**——作品集清单，承担筛选与逛。
 > 所属：压入页（隐藏 TabBar；顶栏左 ← 返回 `/learning`）。
-> 状态：**已上线**（`lite/v0.7.3`，页面 `pages/PortfolioGallery.tsx`）；组件与数据层见 `components/portfolio/`、`services/portfolios.ts`。
+> 状态：**已上线**（`lite/v0.7.3`）。
 
 ## 1. 线框
 
@@ -46,12 +46,12 @@
 
 - **筛选条件进 URL query**（如 `?class=ai-programming-1&kind=html`）：可分享、可后退、可深链；进入页面时由 query 回填 chips。
 - 筛选维度：班级/课程（按作品 `className`/`classId`）+ 类型（`contentKind`：html=可互动 / image / video / 链接）。单选，默认「全部」。
-- 数据：`listPortfolios({classId, kind})`（qtclass 稳定接口 `GET /portfolios`，见 [`../provider.md`](../provider.md)）。列表为公开只读，未登录可见。
-- 卡片 = `PortfolioCard`（整卡可点）：
-  - 两级 slug 齐全 → `<Link to="/learning/works/:learner/:work">`；
+- 数据：调 qtclass 稳定接口 `GET /portfolios`，列表为公开只读，未登录可见。
+- 卡片整卡可点：
+  - 两级 slug 齐全 → `/learning/works/:learner/:work`；
   - 缺 slug（旧数据/纯外链）→ 新标签打开 `work.url`，CTA 变“前往原始出处 →”；
-  - `linkStatus=dead` → 红色「已失效」标签，仍可点进 Detail 看外链回退。
-- 手机单列/双列自适应；桌面多列（`minmax(220px,1fr)`）。
+  - `linkStatus=dead` → 红色“已失效”标签，仍可点进 Detail 看外链回退。
+- 手机单列/双列自适应；桌面多列。
 - 返回行为：从 Detail 返回保留筛选（URL query 自然保留）与滚动位置。
 
 ## 4. 去向
@@ -64,5 +64,5 @@
 
 ## 5. 边界
 
-- 不在本页做作品搜索框/排序控件（量小；next 再做）。
+- 不在本页做作品搜索框/排序控件（当前作品量小）。
 - 不做写操作（点赞/评论/提交）；不做登录墙（公开只读）。

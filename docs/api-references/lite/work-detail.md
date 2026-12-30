@@ -2,7 +2,7 @@
 
 > 主线位置：**页内直接玩/看作品**——主线“被看见”的落点。
 > 所属：压入页（隐藏 TabBar；顶栏 ← 返回 Gallery；深链直达时 ← 回 `/learning/works`）。
-> 状态：**已上线**（`lite/v0.7.3`，页面 `pages/PortfolioDetail.tsx`）；渲染器 `components/portfolio/PortfolioFrame.tsx`。
+> 状态：**已上线**（`lite/v0.7.3`）。
 
 ## 1. 线框：HTML 互动作品
 
@@ -28,12 +28,12 @@
 └──────────────────────────────────────────────┘
 ```
 
-## 2. 渲染规则（`PortfolioFrame.tsx` 已实现）
+## 2. 渲染规则
 
-- 取 `hostedUrl` 文本 → 解析开场页 `location.href='x.html'` / meta refresh 最多跟随 3 跳 → 注入 `<base href=最终目录>` → 沙箱 `iframe srcDoc`。
+- 取 `hostedUrl` 文本，解析开场页 `location.href='x.html'` / meta refresh（最多跟随 3 跳），注入 `<base href=最终目录>`，在沙箱 `iframe srcDoc` 中渲染。
 - 沙箱属性：`allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads allow-popups`；`allow="fullscreen; autoplay"`；`loading=lazy`；iframe 有 `title`。
-- 不直接顶层导航 FC 内容地址（默认域名对顶层 HTML 响应 `Content-Disposition: attachment`），走 fetch+srcdoc 绕开。
-- fetch 到最终内容前先用 `resolveContentUrl` 把相对路径解析到 qtclass provider 基址；绝对/blob/data URL 原样。
+- 不直接顶层导航内容地址（默认域名对顶层 HTML 响应 `Content-Disposition: attachment`），通过 fetch + srcDoc 绕开。
+- 取最终内容前先把相对路径解析到 qtclass provider 基址；绝对/blob/data URL 原样。
 
 ### 图片 / 视频
 
@@ -65,13 +65,13 @@
 └────────────────────────────────────────────┘
 ```
 
-- 502/503/504/429/网络错误由 `services/contentFetch.ts` 自动退避重试 3 次；404/403 等确定性错误立即显示回退。
-- 「重新加载」通过递增 `key` 重挂载帧，触发全新加载。
+- 502/503/504/429/网络错误自动退避重试 3 次；404/403 等确定性错误立即显示回退。
+- “重新加载”重新触发内容加载，不走缓存。
 - 顶栏 ←：有浏览历史 `navigate(-1)` 回 Gallery；深链直达回 `/learning/works`。
 
 ## 4. 数据
 
-- 页面取数：`getPortfolio(learnerSlug, workSlug)`（qtclass 稳定接口 `GET /learners/{learnerSlug}/portfolios/{workSlug}`，字段见 [`../provider.md`](../provider.md)）。
+- 页面取数：调 qtclass 稳定接口 `GET /learners/{learnerSlug}/portfolios/{workSlug}`（`Portfolio` 字段见 Provider API 参考）。
 - 页面用到的 `Portfolio` 字段：`title/note/className/state/contentKind/linkStatus/hostedUrl/url/learnerName/learnerSlug/slug`。
 - 取不到档案（404）：整页空态“作品不存在或已下架”，附回 Gallery 的入口。
 

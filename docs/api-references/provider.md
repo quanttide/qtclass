@@ -2,17 +2,14 @@
 
 qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/报名/学习进度/学员作品、身份云（qtcloud-auth）的账号信息，并代理支付（qtcloud-pay）；向 Lite / Studio / Site / CLI 与跨服务调用方交付内容契约、报名与学习通道，以及学员作品稳定只读接口。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。原众包任务面（`/tasks` 与 `/content` 的 `tasks` / `taskProgress`）已随 Lite 实践页下线。
 
-实现位于 `src/provider`，路由组装见 `src/provider/cmd/server/main.go`；设计决策见 `docs/dev-guide/provider.md`。
-
 ## 通用约定
 
 - 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）；
 - 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
 - 认证：只读接口（`/courses` `/content` `/cohorts` `/portfolios` `/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 - 认证：`/me` `/enroll` `/enrollments` `/admin/enrollments` `/admin/cohorts/{id}` 以及支付代理路由（`/wallet*` `/orders` `/pay*` `/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
-- 鉴权方式：令牌经本地 RS256 验签（公钥来自身份云 `/jwks`，`QTCLASS_AUTH_JWKS_URL` 或静态 `QTCLASS_AUTH_PUBLIC_KEY` 可覆盖），`sub` 取自令牌；管理端 `role=admin` 由身份云 `/userinfo` 判定（访问令牌当前不带角色 claim）；长期令牌（`qtpat_`）不走本地验签。
-- 上游：`QTCLASS_API_BASE_URL` 派生身份云 `<base>/qtcloud-auth`、课程云 `<base>/qtcloud-course`、学习云 `<base>/qtcloud-learn`。
-- 内容来源：本地夹具用 `QTCLASS_CONTENT_DIR`（`cloud/` 课程云导出）；生产课程云 / 学习云均经 `QTCLASS_API_BASE_URL` 派生上游读取。qtclass 不存副本、无侧车。
+- 鉴权方式：令牌经本地 RS256 验签（公钥来自身份云 `/jwks`），`sub` 取自令牌；管理端 `role=admin` 由身份云 `/userinfo` 判定（访问令牌当前不带角色 claim）；长期令牌（`qtpat_`）不走本地验签。
+- 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；本地夹具只替换课程云导出。qtclass 不存副本、无侧车。
 - 学习云读接口：60 秒缓存、超时 5 秒、失败陈旧降级。
 
 ## 内容接口（只读，无需认证）
@@ -163,6 +160,7 @@ Lite 页面的内容载荷——学年字典、课程、班级、示例、课时
 - `version`：内容载荷契约版本，当前 `4`；v4 为学年模型（课程单一学年 `level` + `levels` 学年字典，`track` / `difficulty` 退场，不设 v3 兼容期）；Lite 按它判断能否渲染，版本不认识时页面给提示，不猜字段；
 - `levels`：学年字典（课程云 `GET /levels` 的投影：`key` / `label?` / `sortOrder`，按 `sortOrder` 升序）；Lite 按它分组，分组标题取 `label ?? key`；字典外学年（含空值）不判载荷非法，由 Lite 归尾降级；
 - `courses` / `lessons`：按白名单装配（见下）；课堂课程/课时带自身 `id` 与课程云来源 `sourceCourseId` / `sourceLessonId`；
+- Lite 侧课时 `id` 为兼容旧深链使用课程云 `Lesson.liteId` 别名（如 `hello-world`）；跨系统关联一律用 `sourceLessonId` / `content.id`（课程云 `Lesson.id`）；
 - `courses[].level`：学年字典 `key`（取自课程云 `Course.level`），空值表示未指定学年；
 - `courses[].description`：课程简介，取自课程云 `Course.description`；`courses[].summary` 是兼容旧 Lite 的别名，值相同；
 - `cohorts`：学习云 `GET /classes` 的班级实体（核心字段与展示投影 `note` / `sections` 都来自学习云）原样下发；报名入口只有一条——学习云报名（`POST /enroll` → `POST /classes/{id}/enrollments`），外部报名链接 `signup` 已下线，云端班级数据里不再携带；
@@ -397,7 +395,7 @@ Authorization: Bearer <token>
 
 ## 支付代理（qtcloud-pay）
 
-需登录（`Authorization: Bearer <qtcloud-auth token>`）；provider 用 qtcloud-auth 服务账号（`client_credentials`）换取的短期服务 JWT 以 `Authorization: Bearer` 调用 qtcloud-pay，身份键取自身份云 `sub`（等于 pay `customer_id`）。未配置 `QTCLOUD_PAY_API_BASE` 或 `QTCLOUD_AUTH_CLIENT_ID` / `QTCLOUD_AUTH_CLIENT_SECRET` 时支付路由回 `503` `{"error":"pay unavailable"}`，不影响既有接口。
+需登录（`Authorization: Bearer <qtcloud-auth token>`）；provider 用 qtcloud-auth 服务账号（`client_credentials`）换取的短期服务 JWT 以 `Authorization: Bearer` 调用 qtcloud-pay，身份键取自身份云 `sub`（等于 pay `customer_id`）。支付代理未配置时路由回 `503` `{"error":"pay unavailable"}`，不影响既有接口。
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
@@ -434,12 +432,10 @@ GET /healthz
 
 返回纯文本 `ok`。
 
-## 尚未提供的能力
+## 当前未提供的能力
 
 以下能力当前未接入，勿在客户端依赖：
 
-- **播放器数据**（`GET /courses/{id}/player`、`GET /player-data`）：尚未提供；
-- **学员专属作品视图（「我的作品」）**：待身份映射（R3）后提供，当前只有公开只读作品集；
-- **课程内容编辑**：qtclass provider 对课程内容只读，内容写入面归课程云，首期不做内容编辑。
-
-现状与设计见 `docs/dev-guide/provider.md`。
+- **播放器数据**（`GET /courses/{id}/player`、`GET /player-data`）：未提供；
+- **学员专属作品视图（“我的作品”）**：未提供，当前只有公开只读作品集；
+- **课程内容编辑**：未提供，qtclass provider 对课程内容只读，内容写入面归课程云。

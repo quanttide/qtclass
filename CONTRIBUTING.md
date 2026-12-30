@@ -10,10 +10,28 @@
 | `src/lite/` | 课堂 Lite（学员端，微信式外壳） |
 | `src/studio/` | 课堂 Studio（导师/管理端，Flutter） |
 | `src/provider/` | 内容与身份门面（Go，FC 部署） |
+| `docs/` | 文档站源（介绍、用户指南、开发者指南、API 参考） |
 | `manifests/terraform/` | 网关后端的 FC 与镜像配置 |
 | `tests/` | 集成验证脚本 |
 
 **内容数据的归属**：课程、课时与示例（含展示与编排投影）归课程云 `qtcloud-course`；班级（含 `signup` / `note` / `sections` 展示投影）与报名归学习云 `qtcloud-learn`；众包任务定义归 `qtcloud-crowd`（**已下线**：qtclass-provider 不再聚合众包任务，`GET /tasks` 与 `/content` 的 `tasks` 已移除，对应 Lite 实践页一并下线）。**qtclass 不设侧车、不自持内容存储**（无自有 OSS 桶、无侧车 JSON、无 `go:embed`）——任何上游数据都从所属云经 API 聚合、下发。`src/lite/` 只留壳——页面、路由、样式、文案；不在 lite 里新增课程内容数据文件。改内容 = 改所属云的写入面（课程云 / 学习云），不改代码、不发版。
+
+## 文档
+
+文档站源在 `docs/`，由 `docs/*` tag 触发构建部署。文档按读者和变化频率分为四个区，同一事实只在一个区写：
+
+| 分区 | 读者 | 只写 | 不写 | 更新触发 |
+| :-- | :-- | :-- | :-- | :-- |
+| `docs/intro/` | 第一次接触课堂的人 | 稳定的产品定位、角色、核心概念与职责边界 | 入口、页面、按钮、字段、当前功能清单、实现细节 | 定位或核心概念变化 |
+| `docs/user-guide/` | 当前版本的学员 | 按当前界面完成任务的步骤与可见状态 | 架构、数据归属、接口字段、历史决议 | 界面或流程发布 |
+| `docs/dev-guide/` | 开发者与维护者 | 架构关系、数据归属、设计决议、实现约束与验证 | 用户操作步骤、接口字段表、页面线框 | 架构或设计决议变化 |
+| `docs/api-references/` | 接口调用方与页面实现者 | Provider 契约（路径、认证、参数、响应、错误码）与页面参考（路由、线框、状态规则、边界） | 产品定位、架构论证、历史决议、实现路径 | 接口或页面契约发布 |
+
+- 介绍只写不会随平台迭代变化的定义；会随版本变化的流程、页面名和功能细节都不进介绍。
+- 同一事实只写一处：操作步骤放用户指南，数据归属与原因放开发者指南，字段/错误码/线框放 API 参考。
+- 文档改动记入 `docs/CHANGELOG.md` 的 `[Unreleased]`；`docs/` 发版以 `docs/CHANGELOG.md` 定版 + `docs/vX.Y.Z` tag + GitHub Release 为准，版本号由用户定。
+- `docs/ROADMAP.md` 与 `docs/TODO.md` 是 scope 规划文件，不进 `docs/myst.yml` 站点目录。
+- 修改正式页后运行 `qtcloud-docs docs format <file>`，确认格式无越界。
 
 ## 测试
 
@@ -29,7 +47,7 @@
 ## 提交与发布
 
 - 提交信息用 Conventional Commits：`feat(provider): …`、`fix(lite): …`、`docs: …`。
-- 版本记录在各组件 CHANGELOG（`src/site/`、`src/lite/`、`src/studio/`、`src/provider/`），根 `CHANGELOG.md` 只在跨组件变更时记一笔。
+- 版本记录在各组件 CHANGELOG（`src/site/`、`src/lite/`、`src/studio/`、`src/provider/`）与 `docs/CHANGELOG.md`，根 `CHANGELOG.md` 只在跨组件变更时记一笔。
 - 发版三处同笔：`package.json`（或 Go 侧对应文件）+ 组件 CHANGELOG 定版 + tag；lite 用 `lite/vX.Y.Z`，provider 用 `provider/vX.Y.Z`。版本号由用户定。
 - 每个 tag 必须建 GitHub Release（标题 = tag 名，正文取该版本 CHANGELOG 段；预发布勾 Pre-release）。只有 tag 没有 Release 算没发完。
 - lite 的 CHANGELOG 历史上出现过重复的 `## [Unreleased]` 锚点，定版时锚定文件开头的 `# CHANGELOG\n\n## [Unreleased]`。
