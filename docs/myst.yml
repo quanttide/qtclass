@@ -25,6 +25,7 @@ project:
             - file: api-references/lite/index.md
             - file: api-references/lite/classroom.md
             - file: api-references/lite/learning.md
+            - file: api-references/lite/class.md
             - file: api-references/lite/mine.md
             - file: api-references/lite/works.md
             - file: api-references/lite/work-detail.md

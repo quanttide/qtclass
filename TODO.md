@@ -17,11 +17,12 @@
 | **lite** | **正式 `v0.7.3`（2026-12-28）**；历史 `v0.7.2` / alpha.1..3 / beta.1 | **`v0.7.3` 已发布** | `alpha.1..3✅→beta.1✅→v0.7.3✅`（跳过 RC，用户发令） | tag `lite/v0.7.3`，run `52341023247` success；线上 `0.7.3`、bundle `index-tut3wgw9.js` 200；`/learning/works` 与连连看深链 200 |
 | **docs** | 预发布 `docs/v0.1.0-beta.2`（2026-12-30，此前 alpha.1..4 / beta.1） | `docs/v0.1.0` 首次正式版 | `alpha.1..4✅→beta.1✅→beta.2✅→rc.1（需发令）→v0.1.0（需发令）` | tag `docs/v0.1.0-beta.2`（2026-12-30）；Deploy Docs run `52722872738` success；GitHub Release Pre-release；关键页 12 个 `.html` 回读 200；预发布推进见 `docs/TODO.md`，正式线见 `docs/ROADMAP.md` |
 | 跨仓网关 | qtclass 现有 `/content /me /enroll* /wallet* /orders /pay` 等 | 新增 **qtclass 对外稳定路由**指向 qtclass FC | 已登记 `/qtclass/portfolios` 与 `/qtclass/learners/{learnerSlug}/portfolios/{workSlug}`（commit `4fd9250`），公网回读均 200 | 本轮已落地；`deploy.sh` 在全量幂等比对中因无关路由 `qtcloud-execute-lists` 漂移更新失败而 exit 1（新路由已在失败前登记并生效）；内容由档案里的绝对地址直取，无需 content 网关路由 |
-| R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约） | provider `v0.6.2` / lite `v0.7.4` | 待身份映射 |
+| 下一候选（lite） | 正式 `lite/v0.7.3` | 学习功能重整：学习以班级为中心组织作业、以作业为中心组织作品；学习 Tab 只列我的班，新增班级页/作业页，作品归作业，取消全站 Gallery | 版本号待用户定 | 规划中，见 `src/lite/ROADMAP.md`；依赖学习云/provider 作业与作品归属契约 |
+| R3 候选 | — | 账号对齐「我的作品」（同样走 qtclass 契约）；排在班级→作业→作品重整之后 | provider `v0.6.2` / lite 版本待用户定 | 待身份映射与作业模型 |
 
 > tag 轴独立、**一条 tag 一推**；预发布 tag 触发真实 CI/部署；已发 tag 不覆盖不重打。
 >
-> 文档站 scope 与 provider / lite 并列：预发布执行单 [`docs/TODO.md`](docs/TODO.md)，正式线 [`docs/ROADMAP.md`](docs/ROADMAP.md)。当前预发布基线 `docs/v0.1.0-beta.2`（2026-12-30，run `52722872738`）；下一预发布 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）；首次正式 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，四区边界按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「文档」节执行，规划文件不进 MyST 站点目录；R3「我的作品」落地后的文档同步挂 `docs/v0.2.0` 候选。
+> 文档站 scope 与 provider / lite 并列：预发布执行单 [`docs/TODO.md`](docs/TODO.md)，正式线 [`docs/ROADMAP.md`](docs/ROADMAP.md)。当前预发布基线 `docs/v0.1.0-beta.2`（2026-12-30，run `52722872738`）；下一预发布 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）；首次正式 `docs/v0.1.0` 需用户发令。文档站只讲已成立内容，四区边界按 [`CONTRIBUTING.md`](CONTRIBUTING.md) 的「文档」节执行，规划文件不进 MyST 站点目录；Lite 学习重整与 R3「我的作品」落地后的文档同步挂 `docs/v0.2.0` 候选。
 
 ## 文档站 scope（docs）
 

@@ -1,71 +1,63 @@
 # qtclass-lite ROADMAP
 
-qtclass 学员端（`src/lite/`，React 19 + Vite + TypeScript + react-router-dom 7 + SWR）。当前版本 `v0.7.2`：
-微信式外壳「课程 / 学习 / 我的」三 Tab，`ContentGate` 内容闸门、报名/课时进度/钱包/FAQ 已上线，约 120 测试。
-下一版建议 `v0.7.3`：在「**学习**」Tab（该 Tab 对应学习云）内部新增「**学员作品**」分区与作品档案压入页，
-调用链 `Learning 分区 → PortfolioGallery/Detail → services/portfolios.ts 默认 qtclass 同源 /portfolios（provider v0.6.1 稳定契约）→ qtclass-provider → 学习云内容端点`。
-**2026-12-28 最终方向（用户拍板）：必须经 qtclass provider 集成，保持 qtclass 接口稳定、供跨服务继承**；`QTCLOUD_LEARN_API_BASE_URL` 直连仅作本地/网关未就绪的临时降级。
-页面/服务结构见 [README.md](README.md)。
+qtclass 学员端（`src/lite/`，React 19 + Vite + TypeScript + react-router-dom 7 + SWR）。当前正式基线 `v0.7.3`（2026-12-28）：微信式三 Tab“课程 / 学习 / 我的”，学习 Tab 为“我的班 + 学员作品”平铺，作品另有全站 Gallery 与详情页。
 
-## v0.7.3：学习 Tab 内的学员作品（只读）
+## 方向修正：学习以班级为中心组织作业，以作业为中心组织作品
 
-把学习云已在 `lite.learn.cloud.quanttide.com` 验证的作品集体验，按 qtclass 的外壳与路由惯例接进「学习」Tab。
-**不新增底部 Tab、不改三 Tab 结构、不接 Gitea**；作品数据**默认经 qtclass provider 稳定接口**（`QTCLASS_API_BASE_URL` → `/portfolios` 与两级档案；provider `v0.6.1` 集成学习云 beta.1），
-仅本地开发/网关未就绪时用 `QTCLOUD_LEARN_API_BASE_URL` **临时直连学习云降级**（CORS 与重试已具备；`/portfolios` 404 回退 `/artifacts`+`/learners` join）。渲染层移植学习云 lite 的**纯前端模式**：
-`contentFetch` 瞬时 502 重试、HTML `fetch → srcdoc`（注入 `<base href>`、解析开场页跳转）、图片/视频 `fetch → blob URL`。
+当前实现把学员作品平铺在学习 Tab 与全站 Gallery，按班级/类型筛选，缺作业层级，方向不对。后续按以下层级组织：
 
-### 做
+- 学习以**班级**为中心：学习 Tab 只列学员报的班，不再平铺作品。
+- 班级以**作业**为中心：进入班级后看到该班的作业，按教学顺序排列。
+- 作业以**作品**为中心：进入作业后看到该作业下的作品，作品详情归属到作业与班级。
+- 全站作品 Gallery 取消；作品不再脱离班级和作业单独浏览。
 
-| 项 | 对应位置 | 验收 |
-|:---|:---------|:-----|
-| 作品 API 服务 | 新增 `src/services/portfolios.ts`（类型 `Portfolio`、`listPortfolios/getPortfolio`、双基址） | 默认基址 `bases.qtclass`（`QTCLASS_API_BASE_URL`，provider v0.6.1 稳定契约）；`QTCLOUD_LEARN_API_BASE_URL` 存在时切直连降级；qtclass `/portfolios` 未就绪时回退 `/artifacts`+join；单测覆盖基址选择与回退 |
-| 内容重试/渲染工具 | 新增 `src/services/contentFetch.ts`（移植学习云：429/502/503/504 与网络错最多 3 次退避，404 不重试）与 `src/components/PortfolioFrame.tsx`（`srcdoc`/blob/死链回退） | 单测模拟首次 502 第二次 200；HTML/图片/视频/空 `hosted_url` 四态渲染正确；无 token 出现在前端 |
-| 学习 Tab 作品分区 | 改 `src/pages/Learning.tsx`：在「我的班」之后（或无报名时也可见）加「学员作品」区，展示按班级分组的作品卡 + 「查看全部」 | 未登录/无报名学员仍能浏览公开作品；现有 `ClassPlan`、进度、报名逻辑零回归 |
-| 作品集压入页 | 新增 `src/pages/PortfolioGallery.tsx`（班级/学员筛选、作品网格）与 `src/pages/PortfolioDetail.tsx`（标题/班级/状态 + `PortfolioFrame` + 原始出处） | 390px 单列、无横向溢出；详情为压入页，`TabBar` 隐藏，顶栏返回 `/learning/works` |
-| 路由与导航 | 改 `src/routes.ts`：新增 `portfolioGallery:'/learning/works'`、`portfolioDetail:'/learning/works/:learnerSlug/:workSlug'`；`App.tsx` 加两条 `<Route>`；确认 `isTabPath` 对新路径返回 false | 浏览器后退/深链刷新可用；现有 `/courses/:slug`、`/lessons/:name`、`/mine/*` 不回归 |
-| 测试 | 新增 `PortfolioGallery.test.tsx`、`PortfolioDetail.test.tsx`、`contentFetch.test.ts`；扩充 `Learning.test.tsx` | `npm test` 全绿（现有约 120 + 新增），`npm run lint`、`npm run build` 通过 |
-| 真浏览器验收 | 本地 `npm run dev`/preview + 线上发布后 390×844 实测 | 从「学习」Tab 点作品 → 游戏/图片可见可交互 → 返回；弱网/瞬时 502 自动重试；死链显示原始出处而非白屏 |
+当前上游前提：学习云与 qtclass provider 的 `/portfolios` 只带 `class_id/class_name`，尚无作业归属；需先补班级作业清单与作品归属契约，Lite 不在前端把全站作品自行拼成作业。
+
+## 下一版本（版本号待用户定）：学习功能重整
+
+### 页面与路由
+
+| 页面 | 路由 | 职责 | 入口 |
+|:--|:--|:--|:--|
+| 学习 Tab | `/learning` | 只列“我的班”卡片与学习进度/待续课时 | 底部 Tab |
+| 班级页 | `/learning/classes/:classId` | 班级信息 + 按教学顺序列作业；已登录且已报名显示个人进度 | 学习 Tab 的班级卡片、课程主页班级入口或公开深链 |
+| 作业页 | `/learning/classes/:classId/assignments/:assignmentId` | 作业标题/说明 + 该作业下的作品卡清单 | 班级页的作业卡 |
+| 作品详情 | `/learning/works/:learnerSlug/:workSlug` | 保留现有作品渲染与体验；显示所属班级与作业，返回作业页 | 作业页作品卡或旧深链 |
+| 旧作品 Gallery | `/learning/works` | 取消，重定向回 `/learning` | 旧链接兼容 |
+
+### 实现范围
+
+1. **数据层**：作品模型补作业归属（作业 id/标题）；新增按班级取作业、按作业取作品的读取能力；作品列表不再由全站 `/portfolios` 在前端按班级/类型筛选；保留单件作品档案与内容 get 取数。生产默认走 qtclass provider 稳定契约，直连学习云仅作本地/网关未就绪的临时降级。
+2. **学习 Tab**：移除“学员作品”分区、作品卡与“查看全部”入口；班级卡片保留现有进度/待续课时/标记学完，增加进入班级页的入口；接管现有空态、失败提示与换号线不串数据规则。
+3. **班级页**：新增压入页，展示班级课程/期次/状态；已登录且已报名显示个人进度，未登录/未报名只读看作业；加载/失败/无作业均有状态与去向。
+4. **作业页**：取代原 Gallery；只列该作业下的作品；整卡进入作品详情，无 slug 回退原始出处，dead 显示“已失效”；不做班级/类型全局筛选、不做搜索。
+5. **作品详情**：保留 `PortfolioFrame` 渲染、重试与异常回退；展示班级与作业元信息；顶栏返回所属作业页，深链直达回 `/learning`，404 回退学习 Tab；旧作品详情地址保持可用。
+6. **清理与兼容**：移除全站作品 Gallery 页面与学习 Tab 作品分区组件；不在前端做学员目录 join 生成作品归属；`/learning/works` 重定向回学习 Tab，作品详情路由保留。
+7. **测试**：覆盖 Learning 只列班且无作品分区、班级页作业顺序/空态/失败、作业页只展示本作业作品、详情返回层级、旧 Gallery 重定向、未登录/未报名只读、进度换号不串数据；现有课程/课时/报名/钱包/我的主链回归通过。
+
+### 验收
+
+- 学员只能沿“学习 Tab → 我的班 → 班级页 → 作业页 → 作品详情”找到作品；学习 Tab 和班级页不直接平铺全部作品，不存在全站作品 Gallery 或班级/类型筛选。
+- 作品必归属到班级下的某个作业；作业页只展示该作业内作品；作品详情显示所属班级与作业，返回落在作业页。
+- 班级/作业/作品公开只读；个人进度只在登录并报名后出现；加载/失败/空态不白屏。
+- 班级、作业、作品数据经 qtclass provider 稳定契约取得；未补作业契约前不假装按作业分组上线。
 
 ### 不做
 
-- 不新增底部第四个 Tab（用户已拍板：作品放在「学习」内部）；不改 `TabBar` 的三 Tab 与图标体系；
-- 不在 qtclass lite 接 Gitea token、不做 `srcdoc` 之外的源码抓取/镜像、不把作品文件放进 `public/`；
-- 不做作品评论/点赞/提交/反馈写操作；不做「我的作品」（依赖 R3 账号映射，`v0.7.4` 候选）；
-- 不重构 `ContentGate`、`EnrollmentProvider`、SWR 配置、登录/支付/FAQ 等既有链路；
-- 不改课程内容契约 `/content` v4 与 `models/content.ts`。
+- 不新增第四个底部 Tab，不改三 Tab 语义。
+- 不做作品写操作（评论/点赞/提交）、不做作业提交/批改，不在 lite 持有学习云/Gitea 凭据。
+- 不在前端把全站作品按作业分组、不保留全站作品墙或 Gallery。
+- 不改 `/content` v4、报名、支付、钱包、FAQ 既有链路。
+- 不在本批做 R3“我的作品”。
 
-### 约束
+## 后续候选：R3「我的作品」
 
-- **基址与环境变量**：qtclass lite 的变量不带 `VITE_` 前缀，由 `vite.config.ts` 的 `injectEnv` 映射（见 README）；
-  作品默认走 qtclass 同源 `QTCLASS_API_BASE_URL` 的稳定接口；`QTCLOUD_LEARN_API_BASE_URL` 仅作直连降级，不新造 `VITE_*`。
-- **路由/尾斜杠**：qtclass 走 CDN/OSS SPA fallback 与 react-router（不同于学习云私有 OSS 的尾斜杠坑）；内部 `Link to=` 用路由常量，
-  深链刷新依赖现有 SPA fallback；发布后实测 `/learning/works` 与一条详情深链直接刷新为 200。
-- **样式**：只用 `src/index.css`/`App.css` 既有 CSS 变量与组件风格，作品卡复用学习云 lite 的信息结构但 class 命名纳入 qtclass 体系；
-  移动端优先，桌面端网格自适应。
-- **只读与公开范围**：作品仅展示学习云 `quanttide-class` limited 组织下已对齐的公开投影；不展示 `proposal_ref` 等内部字段，
-  不输出任何凭据；未授权/死链作品给占位与原始出处。
-- **版本节奏**：正式版线的兼容新增建议 `v0.7.3`（patch）；版本号/tag/发版由用户拍板，本文件不改 `package.json`/CHANGELOG 版本节。
-  qtclass lite 发版走 `.github/workflows/deploy-lite.yml`（`lite/*` tag → OSS `qtclass-lite` + CDN `lite.class.quanttide.com`）。
+- 排在班级 → 作业 → 作品重整之后；依赖身份云 `sub` 与学习云 `learner_id`/slug 的账号映射。
+- 映射就绪后，在“学习 Tab → 班级 → 作业”的层级下提供登录学员自己的作品视图；不在前端硬编码对照表，不倒退为全站作品平铺。
+- 版本号与预发布序列待用户确认后另立 TODO。
 
-## v0.7.4（候选）：我的作品（R3，待账号对齐）
+## 明确不做（全线）
 
-- 登录学员按身份云 `sub` ↔ 学习云 `learner_id`/slug 映射，在「学习」Tab 增加「我的作品」；
-- 映射未就绪前继续展示公开作品集与本机选择身份（不硬编码对照表）。
-
-## 验证
-
-```bash
-cd src/lite
-npm run lint
-npm test
-npm run build
-npm run preview -- --host 0.0.0.0
-```
-
-线上验收（`lite/v0.7.3` 发布后）：
-
-- 打开 `https://lite.class.quanttide.com/learning` → 不登录也能看到「学员作品」分区；
-- 进入 `/learning/works` → 班级分组与作品卡齐全；点 `lianliankan-onet` → iframe `srcdoc` 内游戏可玩；
-- 390px 视口无横向滚动，详情页无底部 TabBar，返回回到作品集；
-- 断网/模拟 502 时出现重试或可重试错误卡，不白屏；
-- 回归：课程 Tab、课时详情、报名、我的/钱包/FAQ 主链各点一条。
+- 不接 Gitea、不搬 token、不把作品文件放进 `public/`；不缓存作品源码/静态资源。
+- 不重构 ContentGate、EnrollmentProvider、SWR 配置、登录/支付/FAQ 等既有链路。
+- 不新增路由/状态/UI 依赖（react-router 与 SWR 已够）。

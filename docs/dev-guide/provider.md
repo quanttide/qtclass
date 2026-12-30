@@ -82,6 +82,8 @@ qtclass provider 通过 `<API_BASE>/qtcloud-course` 读取，不直接访问课�
 
 学习云管理班级、学员归属、报名、学习进度与学员作品，不再采用旧 Completion 记账模型。
 
+> 规划依赖：Lite 学习功能改为“班级 → 作业 → 作品”组织。当前学习云契约只有班级与作品归属，没有作业实体；需先补班级作业清单与作品归属（`assignment`），qtclass provider 再做稳定集成。在契约补齐前不把全站作品在客户端按作业分组。
+
 核心实体：
 
 - `Class`：学习班级，含核心字段（`id` / `course` / `name` / `status` / `start` / `quota` / `window` / `apply` / 时间戳）与展示投影（`signup` / `note` / `sections`）。

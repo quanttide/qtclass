@@ -49,8 +49,9 @@ qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**�
 | 已发布基线 | provider `v0.6.0` / lite `v0.7.2` | `/content` v4 学年模型；三 Tab；报名/钱包/FAQ | 线上正式（2026-12-23/24） |
 | 已发布（收口） | provider `v0.6.1` / lite `v0.7.3` | 学员作品稳定集成层 + 学习 Tab 学员作品（alpha.1..5 / alpha.1..3 → beta.1 → 正式，跳过 RC） | 线上正式（2026-12-28） |
 | 已发预发布 | docs `v0.1.0-beta.1` → `beta.2` | 文档站边界与内容整理：`beta.1` intro 重写与对齐现行产品；`beta.2` 四区边界写入 `CONTRIBUTING.md`、intro 收束、用户/开发/API 参考归位 | 2026-12-30（见 `docs/ROADMAP.md`、`docs/TODO.md`） |
-| 文档正式候选 | docs `v0.1.0` | 以 `beta.2` 为基线冻结校验后首次正式版 | 需用户发令；预发布推进见 `docs/TODO.md` |
-| R3 候选 | provider `v0.6.2` / lite `v0.7.4` | 账号对齐、「我的作品」（同样经 qtclass 稳定接口）；文档同步候补 docs `v0.2.0` | 待身份映射 |
+| 下一候选（版本号待用户定） | lite 学习功能重整 | 学习以班级为中心组织作业，以作业为中心组织作品；学习 Tab 只列我的班，新增班级页、作业页，作品列表归作业，取消全站作品 Gallery；依赖学习云/provider 补作业与作品归属契约 | 规划中，见 `src/lite/ROADMAP.md` |
+| 文档正式候选 | docs `v0.1.0` | 以 `beta.2` 为基线，待 lite 学习重整实装并同步后冻结校验 | 需用户发令；预发布推进见 `docs/TODO.md` |
+| R3 候选 | provider `v0.6.2` / lite 版本待用户定 | 账号对齐、「我的作品」（同样经 qtclass 稳定接口）；排在作业模型之后，文档同步候补 docs `v0.2.0` | 待身份映射与作业模型 |
 
 > 版本纪律：provider `0.6.0→0.6.1`、lite `0.7.2→0.7.3` 是兼容增量（新增只读端点/页面/可选字段），不因是功能跳 minor；
 > 删除/改名/收紧契约、改底部 Tab 结构等破坏性变更才进下一 minor（由用户定版本位）。
@@ -59,7 +60,7 @@ qtclass 是课堂应用的**集成端与稳定门面（facade / 防腐层）**�
 
 文档站 scope 与 provider / lite 并列，正式线规划见 [`docs/ROADMAP.md`](docs/ROADMAP.md)，预发布执行单见 [`docs/TODO.md`](docs/TODO.md)。当前预发布基线 `docs/v0.1.0-beta.2`（2026-12-30，Deploy Docs run `52722872738` success）：四区边界写入 `CONTRIBUTING.md`，intro 三篇收束为稳定定位与概念，用户指南承接当前版本操作，开发者指南与 API 参考归位。
 
-- **正式线**：`docs/v0.1.0` 首次正式版，按 `docs/ROADMAP.md` 完成冻结校验后由用户发令发 tag；`docs/v0.2.0` 候选跟随 R3「我的作品」与 Studio 等产品版本同步，intro 不随界面细节变化。
+- **正式线**：`docs/v0.1.0` 首次正式版，按 `docs/ROADMAP.md` 在 Lite 学习功能重整实装并同步后完成冻结校验，再由用户发令发 tag；`docs/v0.2.0` 候选跟随 Lite 学习重整、R3「我的作品」与 Studio 等产品版本同步，intro 不随界面细节变化。
 - **预发布线**：下一批 `docs/v0.1.0-rc.1`（冻结回归，需用户发令）→ 正式版；`docs/v0.2.0-alpha.1` 候选待产品版本触发后启动。规划文件不进 MyST 站点目录；文档四区边界按 `CONTRIBUTING.md` 的「文档」节执行。
 
 ## 目标调用链（集成形态）
@@ -82,5 +83,6 @@ Gitea quanttide-class raw（token 仅学习云持有；qtclass 不持凭据）
 
 - **事实源唯一、契约在 qtclass 稳定**：Gitea 接入、巡检、内容 Range/ETag、快照迁移归学习云；qtclass 做集成、适配、稳定化与课堂体验，不重复实现上游重逻辑。
 - **网关是跨仓发布收尾（agent 自行推进，不再上抛授权选择）**：正本 `categories/quanttide-platform/scripts/api-gateway/deploy.sh`；内部服务回源已改为 learn FC 直连（alpha.4 `QTCLASS_LEARN_API_BASE_URL`），公网网关只负责 qtclass 对外 3 条稳定路由，由 agent 在发布窗口登记并 DeployApi 回读；未登记前功能经 qtclass FC 域名验收，不阻塞。
-- **账号对齐（R3）未就绪**：学习云学员尚无账号，`learner_id` 与身份云 `sub` 仅在报名链路部分对齐；「我的作品」在映射前不做，本期为公开作品集。
+- **学习组织模型**：学习以班级为中心组织作业，以作业为中心组织作品；班级、作业、作品由学习云维护，qtclass 只集成与只读呈现。当前 provider `/portfolios` 尚无作业归属，学习云/provider 先补作业清单与作品归属契约后 Lite 再上线重整页面，不在前端把全站作品自行按作业分组。
+- **账号对齐（R3）未就绪**：学习云学员尚无账号，`learner_id` 与身份云 `sub` 仅在报名链路部分对齐；「我的作品」在映射与作业模型之前不做，当前为公开只读作品。
 - **只读边界**：作品线无写操作（不评论/点赞/提交）；不缓存作品字节、不新增作品 OSS/NAS。

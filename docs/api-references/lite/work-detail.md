@@ -1,8 +1,8 @@
-# 学员作品 Detail `/learning/works/:learnerSlug/:workSlug`（压入页）
+# 作品详情 `/learning/works/:learnerSlug/:workSlug`（压入页）
 
-> 主线位置：**页内直接玩/看作品**——主线“被看见”的落点。
-> 所属：压入页（隐藏 TabBar；顶栏 ← 返回 Gallery；深链直达时 ← 回 `/learning/works`）。
-> 状态：**已上线**（`lite/v0.7.3`）。
+> 主线位置：**页内直接玩/看作品**——主线“被看见”的落点；位于“班级 → 作业 → 作品”的最末层。
+> 所属：压入页（隐藏 TabBar；顶栏 ← 返回所属作业页；深链直达时 ← 回 `/learning`）。
+> 状态：**规划中**（路由保留，返回层级与所属作业随学习重整更新）。
 
 ## 1. 线框：HTML 互动作品
 
@@ -11,7 +11,7 @@
 │ [←]  连连看 ONET                     [头像]    │  ← AppBar 压入态
 ├──────────────────────────────────────────────┤
 │ 连连看 ONET · 量潮 2.0                         │
-│ AI编程班 · 已完成                    [可互动]  │
+│ AI编程班 · 作业 01 · 已完成           [可互动]  │
 │                                               │
 │ ┌──────────────────────────────────────────┐ │
 │ │ ┌──────────────────────────────────────┐ │ │
@@ -23,7 +23,7 @@
 │ └──────────────────────────────────────────┘ │
 │ 作品说明：三关可玩，含计分与关卡（note，可选）   │
 │                                               │
-│ 学员：李婕菡 · 班级：AI编程班                  │
+│ 学员：李婕菡 · 班级：AI编程班 · 作业：做一个可玩的开场页 │
 │ 〔↗ 原始出处〕  〔重新加载〕                   │
 └──────────────────────────────────────────────┘
 ```
@@ -31,7 +31,8 @@
 ## 2. 渲染规则
 
 - 取 `hostedUrl` 文本，解析开场页 `location.href='x.html'` / meta refresh（最多跟随 3 跳），注入 `<base href=最终目录>`，在沙箱 `iframe srcDoc` 中渲染。
-- 沙箱属性：`allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-downloads allow-popups`；`allow="fullscreen; autoplay"`；`loading=lazy`；iframe 有 `title`。
+- 沙箱允许脚本、同源、指针锁定、表单、下载与弹窗；允许全屏与自动播放。
+- iframe 有 `title`，懒加载。
 - 不直接顶层导航内容地址（默认域名对顶层 HTML 响应 `Content-Disposition: attachment`），通过 fetch + srcDoc 绕开。
 - 取最终内容前先把相对路径解析到 qtclass provider 基址；绝对/blob/data URL 原样。
 
@@ -67,16 +68,18 @@
 
 - 502/503/504/429/网络错误自动退避重试 3 次；404/403 等确定性错误立即显示回退。
 - “重新加载”重新触发内容加载，不走缓存。
-- 顶栏 ←：有浏览历史 `navigate(-1)` 回 Gallery；深链直达回 `/learning/works`。
+- 顶栏 ←：有浏览历史 `navigate(-1)` 回所属作业页；深链直达回 `/learning`。
 
 ## 4. 数据
 
 - 页面取数：调 qtclass 稳定接口 `GET /learners/{learnerSlug}/portfolios/{workSlug}`（`Portfolio` 字段见 Provider API 参考）。
-- 页面用到的 `Portfolio` 字段：`title/note/className/state/contentKind/linkStatus/hostedUrl/url/learnerName/learnerSlug/slug`。
-- 取不到档案（404）：整页空态“作品不存在或已下架”，附回 Gallery 的入口。
+- 页面展示标题、备注、班级、作业、状态、内容类型、链接状态、托管地址、原始出处与学员身份；字段定义见 Provider API 参考。
+- 页面展示所属班级与作业；有作业信息时返回作业页，没有则回学习 Tab。
+- 取不到档案（404）：整页空态“作品不存在或已下架”，附回学习 Tab 的入口。
 
 ## 5. 边界
 
 - 不做作品内交互数据的回写（分数/评论/点赞不传到服务端）；iframe 内脚本只在沙箱内跑。
-- 不在 Detail 放筛选/列表（归 Gallery）；不内嵌本站其他页面（只渲染该作品内容）。
+- 不在 Detail 放筛选/列表（归作业页）；不内嵌本站其他页面（只渲染该作品内容）。
 - 不在 lite 持任何凭据或直连 Gitea/学习云；内容一律经 qtclass provider 集成层回源。
+- 不保留全站作品 Gallery；详情返回以作业页为准。

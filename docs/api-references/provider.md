@@ -205,6 +205,8 @@ GET /cohorts
 
 学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 经 `internal/learn` 集成后，对 lite / studio / cli 与跨服务调用方提供**统一、稳定的 qtclass 接口与 DTO**；学习云字段或域名演进由集成层吸收。以下接口均无需认证、只读，错误体为 qtclass 扁平 `{"error":"<code>"}`。
 
+> 组织依赖：Lite 学习功能按“班级 → 作业 → 作品”组织。当前 `/portfolios` 只带 `class_id/class_name`，尚无作业归属；学习云与 provider 需先补班级作业清单与作品归属（`assignment`）契约，Lite 不在前端把全站作品自行按作业分组。
+
 ### 作品集列表
 
 ```http
