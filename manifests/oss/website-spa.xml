@@ -4,11 +4,11 @@
 <WebsiteConfiguration>
   <IndexDocument>
     <Suffix>index.html</Suffix>
-    <SupportSubDir>false</SupportSubDir>
+    <SupportSubDir>true</SupportSubDir>
     <Type>0</Type>
   </IndexDocument>
   <ErrorDocument>
     <Key>404.html</Key>
-    <HttpStatus>200</HttpStatus>
+    <HttpStatus>404</HttpStatus>
   </ErrorDocument>
 </WebsiteConfiguration>
