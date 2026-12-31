@@ -2,17 +2,16 @@
 
 ## [Unreleased]
 
-### Changed（破坏性）
-
-- 移除聚合接口 `GET /content`（连同 `ContentVersion`、`litePayload` 与 `content.Content`）；内容按资源拆成五个只读接口：`GET /levels`（学年字典）、`GET /courses`（课程目录，与 Studio 共用一份投影，补 `sourceCourseId` / `slug` / `level` / `audience` / `description` / `summary` / `modules`）、`GET /classes`（班级）、`GET /examples`（示例）、`GET /lessons`（已发布课时）
+## [0.7.0-alpha.1] - 2026-12-31
 
 ### Changed（破坏性）
 
-- 班级口径统一为 class：`GET /cohorts` → `GET /classes`，`/content` 载荷键 `cohorts` → `classes`，报名入参与响应字段 `cohortId` → `classId`，后台过滤参数 `?cohortId=` → `?classId=`，错误码改为 `classId required` / `class not found` / `class not open for enrollment`；内部 `Cohort*` 类型、文件与路由处理器统一直读改为 `Class*`
+- 班级口径统一为 class：`GET /cohorts` → `GET /classes`，报名入参与响应字段 `cohortId` → `classId`，后台过滤参数 `?cohortId=` → `?classId=`，错误码改为 `classId required` / `class not found` / `class not open for enrollment`；内部 `Cohort*` 类型、文件与路由处理器改为 `Class*`。
+- 移除聚合接口 `GET /content`（连同 `ContentVersion`、`litePayload` 与 `content.Content`）；内容按资源拆成五个只读接口：`GET /levels`（学年字典）、`GET /courses`（课程目录，与 Studio 共用一份投影，补 `sourceCourseId` / `slug` / `level` / `audience` / `description` / `summary` / `modules`）、`GET /classes`（班级）、`GET /examples`（示例）、`GET /lessons`（已发布课时）。
 
 ### Removed
 
-- 移除班级写回接口 `PUT /admin/cohorts/{id}`（连同 `internal/handler` 班级处理器、`content.UpdateCohort`、`learn.UpdateClass` 与对应测试）：班级状态与字段由学习云自己的写入面管理，课堂端不再代理管理写入
+- 移除班级写回接口 `PUT /admin/cohorts/{id}`（连同 `internal/handler` 班级处理器、`content.UpdateCohort`、`learn.UpdateClass` 与对应测试）：班级状态与字段由学习云写入面管理，课堂端不再代理管理写入。
 
 ## [0.6.1] - 2026-12-28
 
