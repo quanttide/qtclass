@@ -6,7 +6,8 @@
 ## 当前版本
 
 - 正式版：`v0.7.3`（2026-12-28），tag `lite/v0.7.3`，Deploy Lite run `52341023247` success；线上版本 `0.7.3`，bundle `assets/index-tut3wgw9.js` 200。
-- 预发布版：无未收口；上一序列 `v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（跳过 rc，用户发令）。
+- 当前预发布版：`v0.7.4-alpha.2`（2026-12-31），tag `lite/v0.7.4-alpha.2`，Deploy Lite run `52938483460` success；线上 `lite.class.quanttide.com` 已切五个内容接口。上一批 `v0.7.4-alpha.1`（2026-12-31，Deploy Lite `52938172719` failure：报名载荷 classId 撞名，已由 alpha.2 修复）。
+- 上一正式序列：`v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（跳过 rc，用户发令）。
 - 发布记录：`lite/v0.7.3` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，GitHub Release 已据 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
 
 ## 当前实现

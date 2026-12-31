@@ -9,7 +9,7 @@
 
 - [x] 内容装载改分接口取数：`loadContent()` 并发请求 `/levels` `/courses` `/classes` `/examples` `/lessons` 并各自校验后汇总；移除 `version` 与 `/content` 聚合校验。
 - [x] 班级模型与文案统一为 class：`models/class.ts`、`classId` 字段、样式类与载荷键改名。
-- [ ] 与 provider `v0.7.0` 同窗发布：先发 `lite/v0.7.4-alpha.1`（`npm run lint && npm test && npm run build` 通过、tag、Deploy Lite success、线上回读），再按需 beta.1 → 正式版 `lite/v0.7.4`。
+- [x] 与 provider `v0.7.0` 同窗发布：`lite/v0.7.4-alpha.1` 构建失败（Duplicate identifier classId），已由 `lite/v0.7.4-alpha.2` 修复并上线（Deploy Lite run `52938483460` success，线上 JS 含五个内容接口路径）；再按需 beta.1 → 正式版 `lite/v0.7.4`。
 - [ ] 正式版 tag 需用户发令；旧版 lite（v0.7.3）调 `/cohorts` 与 `/content`，新 provider 上线后会 404，不可隔批发布。
 
 ### 后续正式版（版本号待用户确定）：学习以班级为中心组织作业，以作业为中心组织作品

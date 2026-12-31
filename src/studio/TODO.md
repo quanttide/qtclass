@@ -21,7 +21,7 @@
 
 - [x] 班级页改只读（随 provider 移除 `PUT /admin/cohorts/{id}`）：删 `ClassApi.writeBack`、三态迁移与「下一步」「编辑字段」按钮，首页待处理只按报名人数列出。
 - [x] class 口径：`class_state.dart` / `class_api.dart` / `class_screen.dart` / `class_detail_screen.dart`，读 `GET /classes`。
-- [ ] 切 `pubspec.yaml` 版本到 `0.3.2-alpha.3`；闸门（`flutter analyze`、`flutter test`）通过；发 tag `studio/v0.3.2-alpha.3`；Deploy Studio success；回读 `version.json` 为 `0.3.2-alpha.3`。
+- [x] 切 `pubspec.yaml` 版本到 `0.3.2-alpha.3`；闸门（`flutter analyze`、`flutter test`）通过；发 tag `studio/v0.3.2-alpha.3`；Deploy Studio run `52938173377` success；回读 `version.json` 为 `0.3.2-alpha.3`。
 - [ ] 旧版 `v0.3.2-alpha.2`（线上）调 `/cohorts`，新 provider 上线后 404；须与 provider `v0.7.0` 同窗，不可隔批。
 
 ### 上一预发布版 `v0.3.2-alpha.2`（2026-12-22，已上线）

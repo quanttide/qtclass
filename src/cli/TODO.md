@@ -12,6 +12,6 @@
 
 ### `cli/v0.1.0-alpha.1`（首个预发布，已定号）
 
-- [ ] 本地门禁：`cargo fmt --check`、`cargo test` 通过；构建可执行文件并本地安装验证 `qtclass content validate --base-url …` 对五个内容接口可用。
-- [ ] 版本源与 tag 对齐：`Cargo.toml` 保持 `0.1.0-alpha.1`，发 tag `cli/v0.1.0-alpha.1`（需用户发令）；GitHub Release 勾 Pre-release；确认 cli 发布通道（仓内暂无 cli 工作流）。
-- [ ] 前置：provider `v0.7.0` 已上线五个内容接口，否则校验必 404。
+- [x] 本地门禁：`cargo fmt --check`、`cargo test` 通过；`cargo build --release` 通过，`qtclass content validate --base-url https://api.quanttide.com/qtclass` 线上校验通过。
+- [x] 版本源与 tag 对齐：`Cargo.toml` 与 tag `cli/v0.1.0-alpha.1` 一致；GitHub Release Pre-release 已建（仓内暂无 cli 发布工作流，未推 crates.io）。
+- [x] 前置：provider `v0.7.0-alpha.2` 已上线五个内容接口。

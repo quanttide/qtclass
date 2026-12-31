@@ -26,7 +26,8 @@
 - [x] class 更名：`/cohorts`→`/classes`、`/content` 键 `cohorts`→`classes`、报名 `cohortId`→`classId`、错误码 `classId required` / `class not found` / `class not open for enrollment`。
 - [x] `/content` 拆为 `/levels` `/courses` `/classes` `/examples` `/lessons`；`/courses` 与 Studio 共用课程投影并补 Lite 课程字段。
 - [x] 移除班级写回接口 `PUT /admin/cohorts/{id}`（连同处理器、`content.UpdateCohort`、`learn.UpdateClass` 与测试）。
-- [ ] 闸门与发布：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过；CHANGELOG 定版 `[0.7.0-alpha.1]`；发 `provider/v0.7.0-alpha.1` 单独推 tag，盯 Deploy Provider run 结论，回读 qtclass FC 新路径 200、`/content` 404 与报名 `classId`。
+- [x] 闸门与发布：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过；CHANGELOG 定版 `[0.7.0-alpha.1]`；发 `provider/v0.7.0-alpha.1` 单独推 tag，Deploy Provider run `52937701433` success，回读网关五个内容接口 200、`/qtclass/content` 与 `/qtclass/cohorts` 404。
+- [x] 修缺发 `provider/v0.7.0-alpha.2`（run `52938904130` success）：场景 `choices` 空数组补齐，CLI 线上校验通过。
 - [ ] 不做：不在本批加兼容路由；跨仓网关登记按发布顺序在 alpha.1 之前完成（需发令）。
 
 ## v0.7.0-alpha.2 班级报名用例落地

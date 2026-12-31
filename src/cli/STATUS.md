@@ -5,8 +5,9 @@
 ## 版本现状
 
 - 正式版：无。
-- 预发布版：无已发布预发布版；`Cargo.toml` 为 `0.1.0-alpha.1`，无 tag、无 GitHub Release，不计作已发布预发布版。
-- 版本号与是否发布待用户确定，规划见 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)。
+- 当前预发布版：`cli/v0.1.0-alpha.1`（2026-12-31），tag `cli/v0.1.0-alpha.1`，GitHub Release Pre-release；`Cargo.toml` 为 `0.1.0-alpha.1`。
+- 发布验证：`cargo fmt --check`、`cargo test`、release 构建通过；对公网网关校验通过（课程 11、课时 71、场景 250、验收标准 303）。
+- 正式版号待用户确定，规划见 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)。
 
 ## 当前能力
 

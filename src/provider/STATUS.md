@@ -1,13 +1,14 @@
 # qtclass-provider 状态报告
 
-> 更新日期：2026-12-30
+> 更新日期：2026-12-31
 > 规划见 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)。
 
 ## 当前版本
 
 - 正式版：`v0.6.1`（2026-12-28），tag `provider/v0.6.1`，Deploy Provider run `52340838721` success。
-- 预发布版：无未收口；上一序列 `v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（跳过 rc，用户发令）。
-- 发布记录：`provider/v0.6.1` 与上一批 alpha/beta tag 均已推远端、Deploy 成功，GitHub Release 已据 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）。
+- 当前预发布版：`v0.7.0-alpha.2`（2026-12-31），tag `provider/v0.7.0-alpha.2`，Deploy Provider run `52938904130` success；上一批 `v0.7.0-alpha.1`（2026-12-31，run `52937701433` success）。
+- 上一正式序列：`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（跳过 rc，用户发令）。
+- 发布记录：`provider/v0.7.0-alpha.1`、`v0.7.0-alpha.2` tag 已推远端、Deploy 成功、GitHub Release Pre-release 已建；公网网关五个内容接口 200、`/qtclass/content` 与 `/qtclass/cohorts` 404。
 
 ## 当前能力
 

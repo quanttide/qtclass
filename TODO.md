@@ -8,11 +8,11 @@
 
 ### 0. 发版窗口（本轮顺序）
 
-- [ ] 网关先备（跨仓生产变更，需发令）：`categories/quanttide-platform/scripts/api-gateway/deploy.sh` 登记 `/qtclass/levels` `/qtclass/examples` `/qtclass/lessons`，撤 `/qtclass/content`。
-- [ ] provider `v0.7.0-alpha.1`：闸门绿、CHANGELOG 定版、tag、Deploy Provider success、回读新接口 200 与 `/content` 404、报名 `classId`。
-- [ ] 同窗紧跟：lite `lite/v0.7.4-alpha.1`（Deploy Lite + 线上回读）与 studio `studio/v0.3.2-alpha.3`（Deploy Studio + `version.json` 回读）。
-- [ ] docs `docs/v0.1.3`（发令定版 + tag + GitHub Release + Deploy Docs + 回读）。
-- [ ] cli `cli/v0.1.0-alpha.1`（本地门禁 + 构建安装验证 + tag + GitHub Release Pre-release，需发令）。
+- [x] 网关先备：`deploy.sh` 登记 `/qtclass/classes` 与 `/qtclass/levels` `/qtclass/examples` `/qtclass/lessons`，撤 `/qtclass/cohorts` `/qtclass/content` `/qtclass/tasks` `/qtclass/admin/cohorts/{id}`；平台仓 `531c8a4`。
+- [x] provider：`v0.7.0-alpha.1`（run `52937701433`）与修缺 `v0.7.0-alpha.2`（run `52938904130`）均 success；网关五个内容接口 200、`/qtclass/content` 与 `/qtclass/cohorts` 404。
+- [x] 同窗紧跟：studio `studio/v0.3.2-alpha.3`（run `52938173377` success，`version.json`=0.3.2-alpha.3）；lite `lite/v0.7.4-alpha.1` 构建失败，已发 `lite/v0.7.4-alpha.2`（run `52938483460` success，线上 JS 含五接口路径）。
+- [x] docs `docs/v0.1.3`：定版 + tag + GitHub Release 正式版 + Deploy Docs run `52938710056` success + 关键页回读 200。
+- [x] cli `cli/v0.1.0-alpha.1`：本地门禁与 release 构建通过，线上网关校验通过，tag 与 GitHub Release Pre-release 已建。
 
 ### 1. provider（`v0.7.0`，破坏性，已定号）
 
