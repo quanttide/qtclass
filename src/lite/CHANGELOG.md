@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.7.4-alpha.2] - 2026-12-31
+
+### Fixed
+
+- 修报名载荷别名重复：`RawEnrollment` 的 `cohortId` 改 `classId` 后与既有 `classId` 撞名，导致 `tsc -b` 构建失败（`Duplicate identifier 'classId'`）；保留 `classId` / `class_id` 两个别名。
+
 ## [0.7.4-alpha.1] - 2026-12-31
 
 ### Changed

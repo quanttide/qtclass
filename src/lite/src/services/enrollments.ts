@@ -14,12 +14,11 @@ export interface Enrollment {
   createdAt: string
 }
 
-/** 学习云载荷可能用的键名：classId / class_id 与 classId 同义 */
+/** 学习云载荷可能用的键名：classId / class_id 同义 */
 type RawEnrollment = {
   id?: string | number
   subject?: string
   username?: string
-  classId?: string
   classId?: string
   class_id?: string
   learner_id?: string
@@ -28,7 +27,7 @@ type RawEnrollment = {
 
 /** 学习云回的报名记录 → 本端形状；缺班级 id 视为载荷不对，不静默成空记录 */
 function normalizeEnrollment(raw: RawEnrollment): Enrollment {
-  const classId = raw.classId ?? raw.classId ?? raw.class_id
+  const classId = raw.classId ?? raw.class_id
   if (!classId) {
     throw new EnrollmentError('报名数据格式不对')
   }
