@@ -26,3 +26,5 @@ cd src/studio && flutter analyze && flutter test
 ```
 
 端到端：`./tests/provider-lite-e2e.sh` 起真栈验内容载荷与学员站渲染；界面走查用 `./tests/run-tests.sh`。测试夹具一律合成数据，不拿线上数据当夹具。
+
+改接口前先看 [Provider API 参考](../api-references/provider.md) 的字段与错误码；为什么这么设计不写在本页，归软件工程档案。

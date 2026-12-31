@@ -1,6 +1,6 @@
 # qtclass-provider TODO
 
-本文件只写 provider 的预发布节奏与当前批可勾选细单；业务定位与正式版规划见 [`ROADMAP.md`](ROADMAP.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)，规划决策理由见 [2026-12-31 应用层定性（用户批评原话）与本轮核对](../../docs/dev-guide/provider.md#2026-12-31-应用层定性用户批评原话与本轮核对)。版本号由用户拍板，改动只在这一处。
+本文件只写 provider 的预发布节奏与当前批可勾选细单；业务定位与正式版规划见 [`ROADMAP.md`](ROADMAP.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)；规划决策理由归软件工程档案（不在文档站）。版本号由用户拍板，改动只在这一处。
 
 ## 当前正式版基线
 

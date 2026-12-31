@@ -4,11 +4,15 @@
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-31
+
 ### Changed
 
 - 文档站只留读者要读的内容：移除实现细节（内部包与装配、缓存与降级参数、环境变量、一致性测试、验证命令中的内部路径、集成层回退口径、鉴权验签方式），工程认识与设计判断改由软件工程档案承载
-- `docs/dev-guide/provider.md` 收束为课程云/学习云的关联设计（职责、数据归属、关联方式、上架口径、边界）；`docs/dev-guide/index.md` 只留各端分工与本地验证
+- 开发者指南按两页组织：`docs/dev-guide/index.md` 为入口（各端分工、仓结构、本地验证），并指明改接口看 API 参考、设计原因不在站点；`docs/dev-guide/provider.md` 收束为课程云/学习云的关联设计（职责、数据归属、关联方式、上架口径、边界）
 - 移除 `docs/dev-guide/studio.md`（架构决议）与 `docs/dev-guide/use-cases/class-enrollment.md`（层层走查的用例记录），并从站点目录注销
+- `docs/api-references/provider.md` 作品集示例脱敏：学员姓名与 slug 改为示例值
+- `src/provider/ROADMAP.md` 与 `src/provider/TODO.md` 移除指向已删小节的失效链接
 
 ## [0.1.1] - 2026-12-31
 
