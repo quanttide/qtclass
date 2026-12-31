@@ -1,34 +1,69 @@
 # qtclass-provider TODO
 
-> 配套 [`ROADMAP.md`](ROADMAP.md)（仅正式版）；现状见 [`STATUS.md`](STATUS.md)。
-> 发布授权：alpha/beta 预发布完成本地门禁、构建与线上回读后按授权默认发布；rc/正式版 tag、跨仓网关生产变更需用户发令。
+本文件只写 provider 的预发布节奏与当前批可勾选细单；业务定位与正式版规划见 [`ROADMAP.md`](ROADMAP.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)。版本号由用户拍板，改动只在这一处。
 
-## 正式版
+## 当前正式版基线
 
-### 下一正式版（版本号待用户确定）
+- 正式版：`provider/v0.6.1`（2026-12-28），版本源与 tag 一致。
+- 已发序列：`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → `v0.6.1`（跳过 rc，用户发令）；历史见 [`CHANGELOG.md`](CHANGELOG.md)。
+- 发布授权照仓根 CONTRIBUTING 与 AGENTS：alpha/beta 本地闸门绿即发 tag 并回读；rc.1、正式 tag、网关生产变更、terraform、submodule 指针需发令。
 
-- [ ] 等学习云提供班级作业清单与作品所属作业的数据；未提供前不在 provider 构造假数据。
-- [ ] 接入学习云作业与作业作品归属：补客户端类型、读取、缓存/错误映射与测试。
-- [ ] 对外提供稳定只读接口：班级作业列表与按作业读取作品；作品带作业与班级归属。
-- [ ] 保持现有 `/portfolios`、`/learners/...`、`/content` v4、报名、支付、钱包与身份接口不破坏。
-- [ ] 不做：不持作品数据、不接 Gitea token、不缓存作品字节、不做作品写操作。
-- [ ] 正式版 tag 与 GitHub Release 需用户发令；发布后回读 qtclass FC 与公网网关。
+## 预发布序列表
 
-### R3「我的作品」（版本号待用户确定）
+| 版本 | 范围 | 出口判据 |
+|:--|:--|:--|
+| v0.6.2-alpha.1（当前批） | 作业与作品归属透传 | 新端点线上 200/401 符合预期；零新增投影单测在 CI 跑过；既有契约无回归 |
+| v0.6.2-alpha.2 | 字段溯源表与正名 | 溯源表行数等于对外字段数；无理由变换逐条处置；测试全绿 |
+| v0.6.2-alpha.3 | 应用层收口（不改对外契约） | 报名相关测试全绿且新增失败路径测试；管理员判定矩阵覆盖 4 种组合；`go vet`/`go test` 全绿 |
+| v0.6.2-beta.1 | 冻结端点/字段/错误码；lite 用新端点联调；网关登记两条新路由（需发令）；文档成稿；发 beta.1 并回读 | Deploy Provider 结论 success，qtclass FC 与网关回读通过 |
+| rc.1 | 只修阻塞缺陷 | 发令后发；阻塞缺陷清零，全量回归通过 |
+| v0.6.2 | 发令后切版本字段、CHANGELOG 正式节、tag、生产发布与三层指针 | 发令完成；生产发布与回读通过；三层指针更新并回读 |
 
-- [ ] 等作业与作品归属正式版上线、身份云 `sub` 与学习云 `learner_id`/slug 映射就绪后再启动。
-- [ ] 不在 provider 硬编码学员对照表。
+## v0.6.2-alpha.1（当前批）作业与作品归属透传
 
-## 预发布版
+- [ ] 学习云客户端补作业与作品归属：`internal/learn/client.go` 新增类型与读取（班级作业清单、按作业的作品列表），走既有 `do`/`upstream` 与缓存陈旧降级；错误映射照既有 `APIError`。验收：mock 上游单测覆盖 200/404/409/5xx，字段逐个对上学习云响应。
+- [ ] 对外两条只读端点：`GET /classes/{classId}/assignments` 与 `GET /assignments/{assignmentId}/works`，挂在 `cmd/server/main.go` 既有装配处，鉴权照现有 `requireAuth`/`requireAdmin` 约定（公开只读不写）；在 `internal/handler` 新增文件。验收：状态码、空数组而非 null、未登录/无权各一例。
+- [ ] 零新增投影硬约束：出站结构只映射学习云已有字段，不合成、不补齐、不猜默认值；逐字段在 alpha.2 的溯源表登记。验收：单测断言响应键集合等于学习云字段集合的子集，多一个键即失败。
+- [ ] 回归：既有 `/portfolios`、`/learners/...` 档案与内容代理、`/content` v4、报名、支付、钱包、身份的测试全绿。
+- [ ] 文档：`docs/api-references/provider.md` 增两条端点；未上线前不写成当前产品事实，标规划中。
+- [ ] 闸门与发布：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过；本地构建镜像起得来；发 `provider/v0.6.2-alpha.1` 单独推 tag，盯 Deploy Provider run 结论，回读 qtclass FC 新路径 200 与受保护端点 401。
 
-### 已发布
+出口判据：新端点线上 200/401 符合预期；零新增投影的单测在 CI 里跑过；既有契约无回归。
 
-`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release），Deploy run `52340838721` success、线上回读已完成。
+## v0.6.2-alpha.2 字段溯源表与正名
 
-### 下一批（版本号待用户确定）
+- [ ] 在 `docs/dev-guide/provider.md` 新增「字段溯源表」：每行 `对外字段 | 来源（哪朵云的哪个字段） | 变换（直取/改名/回退/合成） | 理由`。覆盖现有 `/portfolios`、`/content` v4、两条新端点的全部字段。
+- [ ] 审计点名的无理由变换逐条处置（补理由或删）：`stages` 缺失合成 `all/课时`、`stages` 外课时合成 `other/其他`、Studio `meta` 只给 `modules` 数量、`courseKey` 用 `Name` 回退、`studioLessonOf` 只投四字段、Lite `Modules` nil 改空数组、课时 `Title` 回退 `LiteID`、`steps` 为空造课件块。
+- [ ] `ContentVersion` 注释正名为「载荷 schema 版本」并写明它只约束前置渲染、不是领域契约（值仍 4，字段名不动）。
+- [ ] 删死常量 `internal/content/cloud.go` 的 `upstreamFailureCooldown`（无引用）。
 
-- [ ] alpha：完成作业与作品归属的客户端接入与单测；`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过后发布并回读。
-- [ ] beta：完成 handler/路由联调与线上回读；检查错误映射、缓存与旧接口回归。
-- [ ] rc 与正式版 tag 需用户发令；只收阻塞缺陷。
-- [ ] 跨仓网关新增路由的生产变更需用户单独发令。
-- 出口：新接口在 qtclass FC 与公网网关回读通过，现有 `/portfolios`、`/content` v4、报名、支付、钱包、身份无回归。
+验收：溯源表行数等于对外字段数（脚本核对）；每处变换要么有理由要么已被删；`go test` 全绿。
+
+## v0.6.2-alpha.3 应用层收口（不改对外契约）
+
+- [ ] 把报名收成一个显式用例函数（入口 → 鉴权 → 调用 → 失败语义在一处），幂等键来源、失败后不可自愈的部分、未来补偿接缝写成注释；行为与现在逐字一致。
+- [ ] 权限去掉 token roles 短路，统一以 `/userinfo` 为唯一事实源并加短缓存；删掉与代码矛盾的注释；补一条「token 有 admin 而 `/userinfo` 不可达」的回归测试，明确结果。
+- [ ] `Source` 拆成读接口与写接口（内部重构，路径与字段不动）。
+
+验收：报名相关测试全绿且新增一条失败路径测试；管理员判定矩阵测试覆盖 4 种组合；`go vet`/`go test` 全绿。
+
+## v0.6.2-beta.1
+
+- [ ] 冻结端点/字段/错误码；lite 用 provider 新端点联调；网关登记两条新路由（生产变更需发令）；文档成稿；发 beta.1 并回读。
+
+## rc.1 与 v0.6.2
+
+- [ ] rc.1 只修阻塞、发令后发；v0.6.2 发令后切版本字段、CHANGELOG 正式节、tag、生产发布与三层指针。
+
+## 不做
+
+- 不构造假数据（学习云数据未就绪时只本地提交不发 tag）。
+- 不改 `ContentVersion` 值。
+- 不动既有端点。
+- 不建通用用例层或事务框架。
+- 不新增投影。
+- 不顺带改别的 scope 版本。
+
+## 待定
+
+- 学习云尚未提供班级作业清单与作品所属作业数据（[`STATUS.md`](STATUS.md) 记为当前缺口），数据一到即从 alpha.1 起跑。
