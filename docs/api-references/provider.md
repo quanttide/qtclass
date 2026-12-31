@@ -241,16 +241,16 @@ GET /portfolios?class_id={classId}&learner_slug={slug}&limit={n}
 ```json
 [
   {
-    "id": "learner-01-lijiehan-06",
-    "learner_id": "learner-01-lijiehan",
-    "learner_slug": "lijiehan",
-    "learner_name": "李婕菡",
+    "id": "learner-01-demo-06",
+    "learner_id": "learner-01-demo",
+    "learner_slug": "demo",
+    "learner_name": "示例学员",
     "class_id": "ai-programming-1",
     "class_name": "AI编程班",
     "title": "连连看 ONET",
     "state": "已完成",
     "slug": "lianliankan-onet",
-    "hosted_url": "/learners/lijiehan/portfolios/lianliankan-onet/content/index.html",
+    "hosted_url": "/learners/demo/portfolios/lianliankan-onet/content/index.html",
     "content_kind": "html",
     "entry_path": "index.html",
     "link_status": "unknown"
