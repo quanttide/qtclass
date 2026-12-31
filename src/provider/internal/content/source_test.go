@@ -64,32 +64,44 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 		t.Fatalf("classes 不应再带 signup: %.200s", classes)
 	}
 
-	body, err := src.Content()
+	lessons, err := src.Lessons()
 	if err != nil {
-		t.Fatalf("Content: %v", err)
+		t.Fatalf("Lessons: %v", err)
 	}
 	for _, want := range []string{
-		`"version":4`, `"levels":`, `"courses":`, `"classes":`, `"examples":`, `"lessons":`,
-		`"sourceCourseId":"demo-create"`, `"sourceLessonId":"create-01-one"`,
+		`"sourceLessonId":"create-01-one"`,
 		`"content":{"id":"create-01-one","courseId":"demo-create","title":"示例创意第一课","description":"示例创意第一课描述","status":"published","criteria":["create-01-one-c1"]}`,
 		`"scenes":[{`, `"criteria":[{`,
-		`"examples":[{"course":"demo-code","title":"示例游戏","action":"试玩游戏","url":"https://demo.example.com/game","note":"示例说明一，仅用于测试。"}`,
 	} {
-		if !strings.Contains(string(body), want) {
-			t.Fatalf("content 载荷缺 %s", want)
+		if !strings.Contains(string(lessons), want) {
+			t.Fatalf("lessons 载荷缺 %s", want)
 		}
 	}
 	// v4：课程只留一个学年 level，track / difficulty 退场
 	for _, gone := range []string{`"track":`, `"difficulty":`} {
-		if strings.Contains(string(body), gone) {
-			t.Fatalf("content 载荷不应再含 %s: %.400s", gone, body)
+		if strings.Contains(string(courses), gone) {
+			t.Fatalf("courses 载荷不应再含 %s: %.400s", gone, courses)
 		}
 	}
 	// 众包任务面已下线：载荷里不应再有 tasks / taskProgress
 	for _, gone := range []string{`"tasks":`, `"taskProgress":`} {
-		if strings.Contains(string(body), gone) {
-			t.Fatalf("content 载荷不应再含 %s: %.400s", gone, body)
+		if strings.Contains(string(lessons), gone) {
+			t.Fatalf("lessons 载荷不应再含 %s: %.400s", gone, lessons)
 		}
+	}
+	levels, err := src.Levels()
+	if err != nil {
+		t.Fatalf("Levels: %v", err)
+	}
+	if !strings.Contains(string(levels), `"sortOrder":1`) {
+		t.Fatalf("levels 缺学年字典项: %.200s", levels)
+	}
+	examples, err := src.Examples()
+	if err != nil {
+		t.Fatalf("Examples: %v", err)
+	}
+	if !strings.Contains(string(examples), `"title":"示例游戏"`) {
+		t.Fatalf("examples 缺课程示例: %.200s", examples)
 	}
 }
 
@@ -119,9 +131,9 @@ func TestDirSourceReadsFresh(t *testing.T) {
 	dir := t.TempDir()
 	writeFixture(t, dir)
 	src := NewDirSource(dir, &fakeLearning{})
-	body, err := src.Content()
+	body, err := src.Lessons()
 	if err != nil {
-		t.Fatalf("Content: %v", err)
+		t.Fatalf("Lessons: %v", err)
 	}
 	if !strings.Contains(string(body), `"l1"`) {
 		t.Fatalf("内容缺课时: %.200s", body)
@@ -132,9 +144,9 @@ func TestDirSourceReadsFresh(t *testing.T) {
 	if err := os.WriteFile(path, []byte(fresh), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err = src.Content()
+	body, err = src.Lessons()
 	if err != nil {
-		t.Fatalf("Content: %v", err)
+		t.Fatalf("Lessons: %v", err)
 	}
 	if !strings.Contains(string(body), `"l1-new"`) {
 		t.Fatalf("内容没有跟着文件走: %.200s", body)
@@ -152,8 +164,8 @@ func TestDirSourceMissingFileFails(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, "cloud", "lessons.json")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := src.Content(); err == nil {
-		t.Fatal("Content 应该报错（缺课程云课时）")
+	if _, err := src.Lessons(); err == nil {
+		t.Fatal("Lessons 应该报错（缺课程云课时）")
 	}
 }
 
@@ -174,12 +186,8 @@ func TestAggregate_EntitiesFromCloud(t *testing.T) {
 	if !strings.Contains(string(studio), `"云上标题"`) {
 		t.Fatalf("Studio 目录未取课程云标题: %.200s", studio)
 	}
-	lite, err := src.Content()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(lite), `"云上标题"`) {
-		t.Fatalf("Lite 载荷未取课程云标题: %.200s", lite)
+	if !strings.Contains(string(studio), `"cloud"`) && !strings.Contains(string(studio), `"云上标题"`) {
+		t.Fatalf("课程目录未取课程云标题: %.200s", studio)
 	}
 }
 
@@ -241,7 +249,7 @@ func TestAggregate_DraftLessonHidden(t *testing.T) {
 	if err := os.WriteFile(path, []byte(fresh), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	body, err := NewDirSource(dir, &fakeLearning{}).Lessons()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -260,13 +268,6 @@ func TestAggregate_OfflineCourseHiddenFromBoth(t *testing.T) {
 		t.Fatal(err)
 	}
 	src := NewDirSource(dir, &fakeLearning{})
-	lite, err := src.Content()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(lite), `"slug":"c1"`) || strings.Contains(string(lite), `"name":"课程一"`) {
-		t.Fatalf("online=false 课程不应下发到课堂: %.200s", lite)
-	}
 	studio, err := src.Courses()
 	if err != nil {
 		t.Fatal(err)
@@ -309,7 +310,7 @@ func TestAggregate_PublishedLessonIncluded(t *testing.T) {
 	if err := os.WriteFile(cloud, []byte(`[{"title":"课时一","id":"l1","courseId":"c1","content":"","status":"published"},{"title":"云上新增课时","id":"l2","courseId":"c1","content":"","status":"published"}]`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	body, err := NewDirSource(dir, &fakeLearning{}).Lessons()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -334,22 +335,22 @@ func TestAggregate_LessonSortOrderFollowsCourseCloud(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "cloud", "lessons.json"), []byte(lessons), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	body, err := NewDirSource(dir, &fakeLearning{}).Lessons()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var payload litePayload
+	var payload []liteLessonPayload
 	if err := json.Unmarshal(body, &payload); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Lessons) != 2 {
-		t.Fatalf("lessons = %d, want 2", len(payload.Lessons))
+	if len(payload) != 2 {
+		t.Fatalf("lessons = %d, want 2", len(payload))
 	}
-	if payload.Lessons[0].Name != "l2" || payload.Lessons[1].Name != "l1" {
-		t.Fatalf("课时顺序应按课程云返回顺序 = [l2 l1], got %v", []string{payload.Lessons[0].Name, payload.Lessons[1].Name})
+	if payload[0].Name != "l2" || payload[1].Name != "l1" {
+		t.Fatalf("课时顺序应按课程云返回顺序 = [l2 l1], got %v", []string{payload[0].Name, payload[1].Name})
 	}
-	if payload.Lessons[0].SortOrder != 0 || payload.Lessons[1].SortOrder != 1 {
-		t.Fatalf("sortOrder = [%d %d], want [0 1]", payload.Lessons[0].SortOrder, payload.Lessons[1].SortOrder)
+	if payload[0].SortOrder != 0 || payload[1].SortOrder != 1 {
+		t.Fatalf("sortOrder = [%d %d], want [0 1]", payload[0].SortOrder, payload[1].SortOrder)
 	}
 }
 
@@ -365,11 +366,11 @@ func TestAggregate_ExamplesFromCloud(t *testing.T) {
 	if err := os.WriteFile(cloud, []byte(courses), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	body, err := NewDirSource(dir, &fakeLearning{}).Examples()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(body), `"examples":[{"course":"c1","title":"上线示例","action":"试玩","url":"https://example.com/a","note":"示例说明"}]`) {
+	if !strings.Contains(string(body), `[{"course":"c1","title":"上线示例","action":"试玩","url":"https://example.com/a","note":"示例说明"}]`) {
 		t.Fatalf("示例应从已上架课程云实体装配: %.400s", body)
 	}
 	if strings.Contains(string(body), "未上架示例") {
@@ -391,25 +392,33 @@ func TestAggregate_LevelsProjectionAndUnknownLevel(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "cloud", "courses.json"), []byte(courses), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	body, err := NewDirSource(dir, &fakeLearning{}).Content()
+	body, err := NewDirSource(dir, &fakeLearning{}).Levels()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var payload litePayload
-	if err := json.Unmarshal(body, &payload); err != nil {
+	var levelsOut []liteLevel
+	if err := json.Unmarshal(body, &levelsOut); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.Levels) != 2 {
-		t.Fatalf("levels = %+v", payload.Levels)
+	if len(levelsOut) != 2 {
+		t.Fatalf("levels = %+v", levelsOut)
 	}
-	if payload.Levels[0].Key != "大一" || payload.Levels[0].Label != "" || payload.Levels[0].SortOrder != 1 {
-		t.Fatalf("levels[0] = %+v", payload.Levels[0])
+	if levelsOut[0].Key != "大一" || levelsOut[0].Label != "" || levelsOut[0].SortOrder != 1 {
+		t.Fatalf("levels[0] = %+v", levelsOut[0])
 	}
-	if payload.Levels[1].Key != "大二" || payload.Levels[1].Label != "二年级" || payload.Levels[1].SortOrder != 2 {
-		t.Fatalf("levels[1] = %+v", payload.Levels[1])
+	if levelsOut[1].Key != "大二" || levelsOut[1].Label != "二年级" || levelsOut[1].SortOrder != 2 {
+		t.Fatalf("levels[1] = %+v", levelsOut[1])
 	}
-	if len(payload.Courses) != 2 || payload.Courses[0].Level != "研一" || payload.Courses[1].Level != "" {
-		t.Fatalf("未知/空学年应原样透传: %+v", payload.Courses)
+	coursesBody, err := NewDirSource(dir, &fakeLearning{}).Courses()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var coursePayload studioPayload
+	if err := json.Unmarshal(coursesBody, &coursePayload); err != nil {
+		t.Fatal(err)
+	}
+	if len(coursePayload.Courses) != 2 || coursePayload.Courses[0].Level != "研一" || coursePayload.Courses[1].Level != "" {
+		t.Fatalf("未知/空学年应原样透传: %+v", coursePayload.Courses)
 	}
 }
 
@@ -420,8 +429,8 @@ func TestAggregate_LevelsMissingFails(t *testing.T) {
 	if err := os.Remove(filepath.Join(dir, "cloud", "levels.json")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewDirSource(dir, &fakeLearning{}).Content(); err == nil {
-		t.Fatal("缺学年字典时 Content 应报错")
+	if _, err := NewDirSource(dir, &fakeLearning{}).Levels(); err == nil {
+		t.Fatal("缺学年字典时 Levels 应报错")
 	}
 }
 
@@ -432,7 +441,7 @@ func TestAggregate_InvalidCloudJSON(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "cloud", "courses.json"), []byte(`{`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewDirSource(dir, &fakeLearning{}).Content(); err == nil {
+	if _, err := NewDirSource(dir, &fakeLearning{}).Courses(); err == nil {
 		t.Fatal("非法课程云 JSON 应报错")
 	}
 }

@@ -27,7 +27,7 @@ E2E_KEEP=1 python3 -m pytest            # 失败排查：保留工作目录与�
 | 场景 | 验什么 | 文件 |
 |------|--------|------|
 | 01 | 注册拿真 RS256 token → 用它取 `/userinfo` 得 `sub` → provider `/me` 认同一 token | `test_01_register.py` |
-| 02 | 匿名可取内容；五类齐全且 `version=4`（含 `levels` 学年字典）；预检放行 `Authorization` | `test_02_content.py` |
+| 02 | 匿名可取内容五接口；五类齐全（含 `levels` 学年字典）；`/content` 与 `/tasks` 已下线 404；预检放行 `Authorization` | `test_02_content.py` |
 | 03 | 无凭据 401 / 假 token 401 且不落记录 / 真 token 201 / 重复报名 200 幂等 / 名单 / 未知班 404 / 非招生中 409 | `test_03_enroll.py` |
 | 04 | 重启 provider 后名单不变（验的是落盘，不是内存） | `test_04_persist.py` |
 | 05 | 浏览器里点「报名这个班」→ 页面变「已报名」且 provider 真落了记录；未登录访客只给登录入口 | `test_05_lite_click.py` |
@@ -41,7 +41,7 @@ E2E_KEEP=1 python3 -m pytest            # 失败排查：保留工作目录与�
 
 ```
 lite（静态站 :18096）
-   │  GET /content、POST /enroll（Bearer）
+   │  GET /levels /courses /classes /examples /lessons、POST /enroll（Bearer）
    ▼
 provider（:18081）── 身份核对 ──► 本地网关（:18080）── /qtcloud-auth/* ──► 身份云（:18090, SQLite 内存）
    │                           └─ /qtcloud-learn/classes ──► 合成夹具回放
@@ -56,7 +56,7 @@ provider（:18081）── 身份核对 ──► 本地网关（:18080）──
 ## 设计取舍
 
 - **不桩替身份云**：注册场景要真签发 JWT、真回 `sub`，桩替不掉这两件事。身份云本地只要 `DB_SQLITE_DSN=:memory:` 和一把现生成的 RSA 私钥，没有外部依赖。
-- **断言取实际返回值**：内容条数、班级 id 从 `/content` 现读，不写死。内容改了测试不用跟着改。
+- **断言取实际返回值**：内容条数、班级 id 从内容接口现读，不写死。内容改了测试不用跟着改。
 - **夹具自备前置**：token、招生中班级、落盘记录都由夹具现取，不靠执行顺序，`-k` 单跑也不会缺前置。
 - **反例也断言**：401 不只查状态码，还查「没落记录」；未登录不只查文案，还查「没有报名按钮」。
 
@@ -64,7 +64,8 @@ provider（:18081）── 身份核对 ──► 本地网关（:18080）──
 
 端到端场景已从 shell（`run-e2e.sh` + `0*.sh` + `lib/{assert,stack}.sh`）重构为 pytest，旧脚本已删除。
 
-以下属早期 studio（Flutter）界面验证，靠窗口截图比对，与现在的 provider / lite 链路无关，未移植、未清理：
+以下属早期 studio（Flutter）界面验证，靠窗口截图比对，与现在的 provider / lite 链路无关，未移植：
 
-- `run-tests.sh`、`find-position.sh`、`lib/common.sh`、`screenshots/`、`report.txt`
-- `provider-lite-e2e.sh`：较早的集成脚本，验 provider 内容 → lite 壳渲染（不含身份与报名）。栈搭建已收进本目录。
+- `screenshots/`、`report.txt`
+
+测试一律用 pytest（`tests/test_*.py`），仓内不再保留 `.sh` 测试脚本。

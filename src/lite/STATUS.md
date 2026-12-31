@@ -15,7 +15,7 @@
 - 学习 Tab `/learning`：我的班卡片 + 学员作品分区；我的班含进度、待续课时与“标记学完”；学员作品直接展示公开作品，含“查看全部”。
 - 全站作品 Gallery `/learning/works`：按班级/类型筛选；作品详情 `/learning/works/:learnerSlug/:workSlug` 支持 HTML srcDoc、图片、视频渲染与重试。
 - 作品数据默认经 qtclass provider 的 `/portfolios`、两级档案；`QTCLOUD_LEARN_API_BASE_URL` 直连仅作本地/网关未就绪降级。
-- 课程内容 `/content` v4、报名、支付、钱包、FAQ、我的主链已上线；作品只读，无写操作。
+- 课程内容（`/levels` `/courses` `/classes` `/examples` `/lessons`）、报名、支付、钱包、FAQ、我的主链已上线；作品只读，无写操作。
 
 ## 与目标方向的差距
 

@@ -121,18 +121,25 @@ def admin_token(http: requests.Session, auth: str) -> str:
 
 @pytest.fixture(scope="session")
 def content(http: requests.Session, prov: str) -> dict:
-    """匿名可取的内容载荷。"""
-    resp = http.get(f"{prov}/content", timeout=20)
-    assert resp.status_code == 200, f"/content 失败 {resp.status_code}"
-    return resp.json()
+    """匿名可取的五类内容接口，汇总成一份字典供断言使用。"""
+    out = {}
+    for key in ("levels", "classes", "examples", "lessons"):
+        resp = http.get(f"{prov}/{key}", timeout=20)
+        assert resp.status_code == 200, f"/{key} 失败 {resp.status_code}"
+        out[key] = resp.json()
+    resp = http.get(f"{prov}/courses", timeout=20)
+    assert resp.status_code == 200, f"/courses 失败 {resp.status_code}"
+    out["courses"] = resp.json().get("courses")
+    assert isinstance(out["courses"], list), "/courses 缺 courses 数组"
+    return out
 
 
 @pytest.fixture(scope="session")
 def recruiting_class(content: dict) -> str:
     """一条招生中的班——报名场景的前提。"""
-    for class in content["classes"]:
-        if class.get("status") == "recruiting":
-            return class["id"]
+    for cls in content["classes"]:
+        if cls.get("status") == "recruiting":
+            return cls["id"]
     pytest.skip("内容里没有招生中的班，报名场景无从谈起")
 
 

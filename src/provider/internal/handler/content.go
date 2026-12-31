@@ -19,15 +19,24 @@ func NewContentHandler(src content.Source) *ContentHandler {
 	return &ContentHandler{src: src}
 }
 
-// List GET /courses：课程目录契约（{"courses":[...]}，Studio / Lite 共用）。
+// List GET /courses：课程目录契约（{"courses":[...]}，Studio 与 Lite 共用一份课程投影）。
 func (h *ContentHandler) List(w http.ResponseWriter, _ *http.Request) {
 	h.serve(w, h.src.Courses)
 }
 
-// Content GET /content：Lite 内容载荷——课程、班级、示例、课时一次拿全。
-// 带 version 字段，Lite 按版本决定能否渲染；数据不同步时给提示而不是猜字段。
-func (h *ContentHandler) Content(w http.ResponseWriter, _ *http.Request) {
-	h.serve(w, h.src.Content)
+// Levels GET /levels：学年字典（课程云学年字典的投影，按 sortOrder 升序）。
+func (h *ContentHandler) Levels(w http.ResponseWriter, _ *http.Request) {
+	h.serve(w, h.src.Levels)
+}
+
+// Examples GET /examples：已上架课程的示例展示投影。
+func (h *ContentHandler) Examples(w http.ResponseWriter, _ *http.Request) {
+	h.serve(w, h.src.Examples)
+}
+
+// Lessons GET /lessons：已上架课程的已发布课时（含课程云课时内容、场景与验收标准）。
+func (h *ContentHandler) Lessons(w http.ResponseWriter, _ *http.Request) {
+	h.serve(w, h.src.Lessons)
 }
 
 // Classes GET /classes：班级载荷（招生状态、限额、报名窗口与入口）。

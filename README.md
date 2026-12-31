@@ -53,7 +53,7 @@ qtclass/
 | Provider 单元 | `cd src/provider && go test ./...` |
 | Lite 单测 / 组件 | `cd src/lite && npm test` |
 | Studio 单测 | `cd src/studio && flutter test` |
-| 端到端场景 | `./tests/run-e2e.sh`（起真栈：身份云 → 网关 → provider → lite） |
+| 端到端场景 | `python3 -m pytest`（起真栈：身份云 → 网关 → provider → lite） |
 
 端到端的场景依赖与栈拓扑见 [tests/README.md](tests/README.md)；改动流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 

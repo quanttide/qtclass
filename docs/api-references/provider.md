@@ -1,12 +1,12 @@
 # Provider API 参考
 
-qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/报名/学习进度/学员作品、身份云（qtcloud-auth）的账号信息，并代理支付（qtcloud-pay）；向 Lite / Studio / Site / CLI 与跨服务调用方交付内容契约、报名与学习通道，以及学员作品稳定只读接口。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。原众包任务面（`/tasks` 与 `/content` 的 `tasks` / `taskProgress`）已随 Lite 实践页下线。
+qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/报名/学习进度/学员作品、身份云（qtcloud-auth）的账号信息，并代理支付（qtcloud-pay）；向 Lite / Studio / Site / CLI 与跨服务调用方交付内容契约、报名与学习通道，以及学员作品稳定只读接口。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。原众包任务面（`/tasks`）已随 Lite 实践页下线；聚合接口 `/content` 已拆为 `/levels` `/courses` `/classes` `/examples` `/lessons` 五个只读接口。
 
 ## 通用约定
 
 - 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）；
 - 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
-认证：只读接口（`/courses`、`/content`、`/classes`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
+认证：只读接口（`/courses`、`/classes`、`/levels`、`/examples`、`/lessons`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 
 `/me`、`/enroll`、`/enrollments`、`/admin/enrollments` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
 - 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；qtclass 不存副本、无侧车。
@@ -22,14 +22,21 @@ qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服�
 GET /courses
 ```
 
-Studio 课程列表的数据源形态。课程与课时实体（含展示字段与阶段编排）均来自课程云，按 `Course.stages` 编排：
+Studio 课程列表与 Lite 课程卡片共用的课程数据源。课程与课时实体（含展示字段与阶段编排）均来自课程云：
 
 ```json
 {
   "courses": [
     {
       "id": "production-internship",
+      "sourceCourseId": "<课程云 Course.id>",
       "name": "生产实习",
+      "slug": "production-internship",
+      "level": "大一",
+      "audience": "想进真实业务线的人",
+      "description": "走进真实业务",
+      "summary": "走进真实业务",
+      "modules": ["四周任务"],
       "online": true,
       "icon": "🏭",
       "badge": "生产实习 · 微型创业",
@@ -53,8 +60,11 @@ Studio 课程列表的数据源形态。课程与课时实体（含展示字段�
 
 字段说明：
 
-- `id`：课程键，后续接口的路径参数；
+- `id` / `slug`：课程键，后续接口的路径参数；
+- `sourceCourseId`：课程云 `Course.id`；
 - `name`：显示名（课程云 `title`，缺省回退课程键）；
+- `level`：学年字典 `key`（取自课程云 `Course.level`），空值表示未指定学年；
+- `audience` / `description` / `summary` / `modules`：课程云 `Course` 实体的展示字段；`summary` 是 `description` 的兼容别名，值相同；`modules` 为模块展示名列表（不是模块 ID）；
 - `online`：课堂货架上架开关，来自课程云 `Course.online`；目录只返回 `online=true` 的课程；
 - `desc`：课程云描述；
 - `stages`：阶段编排，来自课程云 `Course.stages`；无编排但有课时时，合成单阶段 `{id:"all", name:"课时"}`；
@@ -68,124 +78,122 @@ Studio 课程列表的数据源形态。课程与课时实体（含展示字段�
 
 以上为课程目录的装配口径。
 
-### Lite 内容载荷
+### 学年字典
 
 ```http
-GET /content
+GET /levels
 ```
 
-Lite 页面的内容载荷——学年字典、课程、班级、示例、课时五类一次拿全（`levels` 来自课程云 `GET /levels`，`classes` 来自学习云 `GET /classes`）：
+学年字典（课程云 `GET /levels` 的投影），按 `sortOrder` 升序：
 
 ```json
-{
-  "version": 4,
-  "levels": [
-    { "key": "大一", "sortOrder": 1 },
-    { "key": "大二", "sortOrder": 2 },
-    { "key": "大三", "sortOrder": 3 },
-    { "key": "大四", "sortOrder": 4 },
-    { "key": "研一", "sortOrder": 5 },
-    { "key": "研二", "sortOrder": 6 }
-  ],
-  "courses": [
-    {
-      "id": "vibe-coding",
-      "sourceCourseId": "<课程云 Course.id>",
-      "name": "AI编程",
-      "slug": "vibe-coding",
-      "level": "大一",
-      "audience": "不会写代码、想把想法做成能玩的东西的人",
-      "description": "借助 AI 助手的编程方式，零基础也能产出可用代码。",
-      "summary": "借助 AI 助手的编程方式，零基础也能产出可用代码。",
-      "modules": ["照着做", "换个壳", "自己设计", "拿出去"],
-      "online": true
-    }
-  ],
-  "classes": [],
-  "examples": [],
-  "lessons": [
-    {
-      "id": "production-internship-first-tasks",
-      "sourceLessonId": "<课程云 Lesson.id>",
-      "name": "production-internship-first-tasks",
-      "course": "production-internship",
-      "status": "published",
-      "sortOrder": 1,
-      "kicker": "生产实习 · 第 1 周",
-      "phase": "四周任务",
-      "lede": "这一周不考技能，只摸底……",
-      "content": {
-        "id": "<课程云 Lesson.id>",
-        "courseId": "<课程云 Course.id>",
-        "title": "第一周：四条业务线各试用一遍",
-        "description": "四份测评是必做任务……",
-        "status": "published",
-        "criteria": ["<课时级 Criterion.id>"]
-      },
-      "scenes": [
-        {
-          "id": "<Criterion.id>",
-          "lessonId": "<课程云 Lesson.id>",
-          "title": "领任务：四个测评是必做，不是四选一",
-          "slug": "…",
-          "body": "Markdown 正文……",
-          "choices": [],
-          "sortOrder": 1,
-          "criteria": ["<场景级 Criterion.id>"]
-        }
-      ],
-      "criteria": [
-        {
-          "id": "<Criterion.id>",
-          "lessonId": "<课程云 Lesson.id>",
-          "title": "完成课时",
-          "description": "完成本课时全部场景"
-        }
-      ],
-      "steps": [
-        {
-          "num": 1,
-          "title": "领任务：四个测评是必做，不是四选一",
-          "do": "按课程说明完成本周测评……",
-          "blocks": [
-            { "kind": "note", "label": "四个站与各自的主路径", "lines": ["……"] }
-          ]
-        }
-      ],
-      "tip": "……",
-      "foot": "……"
-    }
-  ]
-}
+[
+  { "key": "大一", "sortOrder": 1 },
+  { "key": "大二", "sortOrder": 2 },
+  { "key": "大三", "sortOrder": 3 },
+  { "key": "大四", "sortOrder": 4 },
+  { "key": "研一", "sortOrder": 5 },
+  { "key": "研二", "sortOrder": 6 }
+]
 ```
 
-字段说明：
+- 每项字段 `key` / `label?` / `sortOrder`；Lite 按 `sortOrder` 分组，标题取 `label ?? key`；
+- 字典外学年（含空值）不判载荷非法，由 Lite 归尾降级。
 
-- `version`：内容载荷契约版本，当前 `4`；v4 为学年模型（课程单一学年 `level` + `levels` 学年字典，`track` / `difficulty` 退场，不设 v3 兼容期）。
-- Lite 按 `version` 判断能否渲染；版本不认识时页面给提示，不猜字段。
-- `levels`：学年字典（课程云 `GET /levels` 的投影：`key` / `label?` / `sortOrder`，按 `sortOrder` 升序）。
-- Lite 按 `levels` 分组，标题取 `label ?? key`；字典外学年（含空值）不判载荷非法，由 Lite 归尾降级。
-- `courses` / `lessons`：按白名单装配（见下）；课堂课程/课时带自身 `id` 与课程云来源 `sourceCourseId` / `sourceLessonId`；
-- Lite 侧课时 `id` 为兼容旧深链使用课程云 `Lesson.liteId` 别名（如 `hello-world`）；跨系统关联一律用 `sourceLessonId` / `content.id`（课程云 `Lesson.id`）；
-- `courses[].level`：学年字典 `key`（取自课程云 `Course.level`），空值表示未指定学年；
-- `courses[].description`：课程简介，取自课程云 `Course.description`；`courses[].summary` 是兼容旧 Lite 的别名，值相同；
-- `classes`：学习云 `GET /classes` 的班级实体原样下发（核心字段与展示投影 `note` / `sections` 都来自学习云）。
-- 报名入口只有一条：学习云报名（`POST /enroll` → `POST /classes/{id}/enrollments`）；外部报名链接 `signup` 已下线，云端班级数据不再携带。
-- `examples`：课程云 `Course.examples` 实体的展示投影（装配时补上 `course` 键，只汇总已上架课程）。
-- 众包任务面已下线：载荷不再有 `tasks` / `taskProgress`（两个键均已移除）。
+### 示例
 
-组装规则（课堂货架白名单）：
+```http
+GET /examples
+```
 
-- 课程：课程云 `Course.online=true` 才下发；展示与编排字段直接取自课程实体（`level` 学年、`audience`、`modules`、`description` → `description`/`summary`）。
-- 旧字段 `track` / `difficulty` 已退场。
+课程云 `Course.examples` 实体的展示投影（装配时补上 `course` 键，只汇总已上架课程）：
+
+```json
+[
+  {
+    "course": "demo-code",
+    "title": "示例游戏",
+    "action": "试玩游戏",
+    "url": "https://demo.example.com/game",
+    "note": "示例说明。"
+  }
+]
+```
+
+### 课时
+
+```http
+GET /lessons
+```
+
+已上架课程的已发布课时（含课程云课时内容、场景与验收标准），只包含 `Course.online=true` 课程的 `Lesson.status=published` 课时：
+
+```json
+[
+  {
+    "id": "production-internship-first-tasks",
+    "sourceLessonId": "<课程云 Lesson.id>",
+    "name": "production-internship-first-tasks",
+    "course": "production-internship",
+    "status": "published",
+    "sortOrder": 1,
+    "kicker": "生产实习 · 第 1 周",
+    "phase": "四周任务",
+    "lede": "这一周不考技能，只摸底……",
+    "content": {
+      "id": "<课程云 Lesson.id>",
+      "courseId": "<课程云 Course.id>",
+      "title": "第一周：四条业务线各试用一遍",
+      "description": "四份测评是必做任务……",
+      "status": "published",
+      "criteria": ["<课时级 Criterion.id>"]
+    },
+    "scenes": [
+      {
+        "id": "<Criterion.id>",
+        "lessonId": "<课程云 Lesson.id>",
+        "title": "领任务：四个测评是必做，不是四选一",
+        "slug": "…",
+        "body": "Markdown 正文……",
+        "choices": [],
+        "sortOrder": 1,
+        "criteria": ["<场景级 Criterion.id>"]
+      }
+    ],
+    "criteria": [
+      {
+        "id": "<Criterion.id>",
+        "lessonId": "<课程云 Lesson.id>",
+        "title": "完成课时",
+        "description": "完成本课时全部场景"
+      }
+    ],
+    "steps": [
+      {
+        "num": 1,
+        "title": "领任务：四个测评是必做，不是四选一",
+        "do": "按课程说明完成本周测评……",
+        "blocks": [
+          { "kind": "note", "label": "四个站与各自的主路径", "lines": ["……"] }
+        ]
+      }
+    ],
+    "tip": "……",
+    "foot": "……"
+  }
+]
+```
+
+字段与装配规则：
+
 - 课时：课程云 `Lesson.status=published` 才下发——`draft` 课时不下发，列表与深链都取不到；
-- `lessons[].content / scenes / criteria` 为课程云课时内容（`LessonContent / Scene / Criterion`），场景与验收随课程云下发；
-- `lessons[].steps` 为课堂侧展示步骤（来自课程云 `Lesson.steps`，含 `blocks`），用于课堂 Lite 的分步正文与复制块；空时回退为课件提示；
-- `lessons[].status` 取自课程云 `Lesson.status`（能出现在载荷里的都是 `published`）；
-- `lessons[].sortOrder` 是课堂课时顺序，直接沿用课程云 `/lessons` 的返回顺序（课程蓝图摊平：章序 → 章内序）。
-- qtclass 不再按 `Course.stages` 重排（`stages` 只用于 Studio 阶段编排）；课堂 Lite 按 `sortOrder` 排序，缺省时退回短名排序。
+- 课堂课时带自身 `id` 与课程云来源 `sourceLessonId`；Lite 侧课时 `id` 为兼容旧深链使用课程云 `Lesson.liteId` 别名（如 `hello-world`），跨系统关联一律用 `sourceLessonId` / `content.id`；
+- `content` / `scenes` / `criteria` 为课程云课时内容（`LessonContent / Scene / Criterion`），场景与验收随课程云下发；
+- `steps` 为课堂侧展示步骤（来自课程云 `Lesson.steps`，含 `blocks`），用于 Lite 分步正文与复制块；空时回退为课件提示；
+- `sortOrder` 是课堂课时顺序，直接沿用课程云 `/lessons` 的返回顺序（课程蓝图摊平：章序 → 章内序）；qtclass 不按 `Course.stages` 重排，Lite 按 `sortOrder` 排序，缺省时退回短名排序；
+- 旧字段 `track` / `difficulty` 已退场；众包任务面已下线，不下发 `tasks` / `taskProgress`。
 
-内容载荷的字段与装配规则如上。
+内容接口的字段与装配规则如上。
 
 ### 班级
 

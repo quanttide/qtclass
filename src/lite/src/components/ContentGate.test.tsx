@@ -36,10 +36,22 @@ describe('内容闸门', () => {
   })
 
   it('网关 504 提示正在唤醒，点重试后恢复', async () => {
-    const mock = vi
-      .fn()
-      .mockResolvedValueOnce({ ok: false, status: 504, json: () => Promise.resolve({}) })
-      .mockResolvedValueOnce({ ok: true, status: 200, json: () => Promise.resolve(testContent) })
+    const bodies: Record<string, unknown> = {
+      '/levels': testContent.levels,
+      '/courses': { courses: testContent.courses },
+      '/classes': testContent.classes,
+      '/examples': testContent.examples,
+      '/lessons': testContent.lessons,
+    }
+    let failOnce = true
+    const mock = vi.fn().mockImplementation(async (input: string) => {
+      if (failOnce) {
+        failOnce = false
+        return { ok: false, status: 504, json: () => Promise.resolve({}) }
+      }
+      const path = Object.keys(bodies).find((p) => String(input).endsWith(p))
+      return { ok: true, status: 200, json: () => Promise.resolve(path ? bodies[path] : []) }
+    })
     vi.stubGlobal('fetch', mock)
     window.history.pushState({}, '', '/classroom')
     render(<App />)
@@ -47,21 +59,27 @@ describe('内容闸门', () => {
     expect(await screen.findByText('内容服务正在唤醒，稍后再试')).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: '重新加载' }))
     expect(await screen.findByText('示例创意')).toBeInTheDocument()
-    expect(mock).toHaveBeenCalledTimes(2)
+    expect(mock.mock.calls.length).toBeGreaterThanOrEqual(6)
   })
 
-  it('版本不兼容：说清版本号，不猜字段', async () => {
+  it('内容接口结构不合法：说清哪项字段不对，不猜字段', async () => {
+    const bodies: Record<string, unknown> = {
+      '/levels': [{ key: '大一' }],
+      '/courses': { courses: testContent.courses },
+      '/classes': testContent.classes,
+      '/examples': testContent.examples,
+      '/lessons': testContent.lessons,
+    }
     vi.stubGlobal(
       'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-        status: 200,
-        json: () => Promise.resolve({ ...testContent, version: 99 }),
+      vi.fn().mockImplementation(async (input: string) => {
+        const path = Object.keys(bodies).find((p) => String(input).endsWith(p))
+        return { ok: true, status: 200, json: () => Promise.resolve(path ? bodies[path] : []) }
       }),
     )
     window.history.pushState({}, '', '/classroom')
     render(<App />)
-    expect(await screen.findByText(/内容版本 99 与本端不兼容/)).toBeInTheDocument()
+    expect(await screen.findByText(/sortOrder/)).toBeInTheDocument()
   })
 })
 

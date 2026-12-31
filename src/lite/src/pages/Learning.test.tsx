@@ -297,7 +297,7 @@ describe('学习页', () => {
       'fetch',
       vi.fn(async (url: string) => {
         const path = String(url)
-        if (path.endsWith('/content')) return new Promise(() => {})
+        if (path.endsWith('/levels')) return new Promise(() => {})
         if (path.endsWith('/portfolios')) return { ok: true, status: 200, json: async () => [] }
         if (path.endsWith('/learners')) return { ok: true, status: 200, json: async () => [] }
         return { ok: true, status: 200, json: async () => [] }

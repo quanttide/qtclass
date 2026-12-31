@@ -131,69 +131,105 @@ func TestTasksOffline(t *testing.T) {
 	}
 }
 
-func TestContent(t *testing.T) {
+func TestContentEndpoints(t *testing.T) {
 	srv, _ := newTestServer(t)
+	get := func(path string) []byte {
+		t.Helper()
+		resp, err := http.Get(srv.URL + path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close() //nolint:errcheck
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("%s status = %d", path, resp.StatusCode)
+		}
+		body, err := io.ReadAll(resp.Body)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return body
+	}
+
+	var levels []json.RawMessage
+	if err := json.Unmarshal(get("/levels"), &levels); err != nil {
+		t.Fatalf("levels is not valid JSON: %v", err)
+	}
+	if len(levels) == 0 {
+		t.Fatal("levels is empty")
+	}
+
+	var courses struct {
+		Courses []json.RawMessage `json:"courses"`
+	}
+	coursesBody := get("/courses")
+	if err := json.Unmarshal(coursesBody, &courses); err != nil {
+		t.Fatalf("courses is not valid JSON: %v", err)
+	}
+	if len(courses.Courses) == 0 {
+		t.Fatal("courses is empty")
+	}
+	// 学年模型：课程只留一个 level（学年），track / difficulty 退场
+	for _, gone := range []string{`"track":`, `"difficulty":`} {
+		if strings.Contains(string(coursesBody), gone) {
+			t.Fatalf("courses 载荷不应再含 %s", gone)
+		}
+	}
+	for _, gone := range []string{`"tasks":`, `"taskProgress":`} {
+		if strings.Contains(string(coursesBody), gone) {
+			t.Fatalf("courses 载荷不应再含 %s", gone)
+		}
+	}
+	if strings.Contains(string(coursesBody), "demo-hidden") {
+		t.Fatal("online=false 课程不应下发到课程目录")
+	}
+	for _, want := range []string{`"slug":`, `"level":`, `"audience":`, `"description":`, `"modules":[`} {
+		if !strings.Contains(string(coursesBody), want) {
+			t.Fatalf("/courses 缺 Lite 课程字段 %s", want)
+		}
+	}
+
+	var classes []json.RawMessage
+	if err := json.Unmarshal(get("/classes"), &classes); err != nil {
+		t.Fatalf("classes is not valid JSON: %v", err)
+	}
+	if len(classes) == 0 {
+		t.Fatal("classes is empty")
+	}
+
+	var examples []json.RawMessage
+	if err := json.Unmarshal(get("/examples"), &examples); err != nil {
+		t.Fatalf("examples is not valid JSON: %v", err)
+	}
+	if len(examples) == 0 {
+		t.Fatal("examples is empty")
+	}
+
+	lessonsBody := get("/lessons")
+	var lessons []json.RawMessage
+	if err := json.Unmarshal(lessonsBody, &lessons); err != nil {
+		t.Fatalf("lessons is not valid JSON: %v", err)
+	}
+	// 课堂货架：只有 online 课程 + published 课时下发（draft 不出现）
+	if len(lessons) != 15 {
+		t.Fatalf("lessons = %d, want 15", len(lessons))
+	}
+	if strings.Contains(string(lessonsBody), "office-99-draft") {
+		t.Fatal("draft 课时不应下发到课堂载荷")
+	}
+	if !strings.Contains(string(lessonsBody), `"sourceLessonId":"create-01-one"`) ||
+		!strings.Contains(string(lessonsBody), `"scenes":[`) ||
+		!strings.Contains(string(lessonsBody), `"criteria":[`) {
+		t.Fatal("课时载荷缺课程云内容（content / scenes / criteria）")
+	}
+
+	// 聚合接口已拆：/content 不再存在
 	resp, err := http.Get(srv.URL + "/content")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer resp.Body.Close() //nolint:errcheck
-	if resp.StatusCode != http.StatusOK {
-		t.Fatalf("status = %d", resp.StatusCode)
-	}
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var payload struct {
-		Version  int               `json:"version"`
-		Levels   []json.RawMessage `json:"levels"`
-		Courses  []json.RawMessage `json:"courses"`
-		Classes  []json.RawMessage `json:"classes"`
-		Examples []json.RawMessage `json:"examples"`
-		Lessons  []json.RawMessage `json:"lessons"`
-	}
-	if err := json.Unmarshal(body, &payload); err != nil {
-		t.Fatalf("payload is not valid JSON: %v", err)
-	}
-	if payload.Version != 4 {
-		t.Fatalf("version = %d", payload.Version)
-	}
-	// 五类集合一次给全，缺一类页面就少一块
-	for name, n := range map[string]int{
-		"levels": len(payload.Levels), "courses": len(payload.Courses), "classes": len(payload.Classes),
-		"examples": len(payload.Examples), "lessons": len(payload.Lessons),
-	} {
-		if n == 0 {
-			t.Fatalf("content.%s is empty", name)
-		}
-	}
-	// 学年模型：课程只留一个 level（学年），track / difficulty 退场
-	for _, gone := range []string{`"track":`, `"difficulty":`} {
-		if strings.Contains(string(body), gone) {
-			t.Fatalf("content 载荷不应再含 %s", gone)
-		}
-	}
-	// 众包任务面已下线：/content 不再下发 tasks / taskProgress
-	for _, gone := range []string{`"tasks":`, `"taskProgress":`} {
-		if strings.Contains(string(body), gone) {
-			t.Fatalf("content 载荷不应再含 %s", gone)
-		}
-	}
-	// 课堂货架：只有 online 课程 + published 课时下发（draft 不出现）
-	if len(payload.Lessons) != 15 {
-		t.Fatalf("lessons = %d, want 15", len(payload.Lessons))
-	}
-	if strings.Contains(string(body), "office-99-draft") {
-		t.Fatal("draft 课时不应下发到课堂载荷")
-	}
-	if strings.Contains(string(body), "demo-hidden") {
-		t.Fatal("online=false 课程不应下发到课堂载荷")
-	}
-	if !strings.Contains(string(body), `"sourceLessonId":"create-01-one"`) ||
-		!strings.Contains(string(body), `"scenes":[`) ||
-		!strings.Contains(string(body), `"criteria":[`) {
-		t.Fatal("课时载荷缺课程云内容（content / scenes / criteria）")
+	resp.Body.Close() //nolint:errcheck
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("/content status = %d, want 404", resp.StatusCode)
 	}
 }
 
@@ -229,7 +265,7 @@ func TestMeProxiesUserinfo(t *testing.T) {
 
 func TestCORS(t *testing.T) {
 	srv, _ := newTestServer(t)
-	req, err := http.NewRequest(http.MethodOptions, srv.URL+"/content", nil)
+	req, err := http.NewRequest(http.MethodOptions, srv.URL+"/levels", nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -247,13 +283,13 @@ func TestCORS(t *testing.T) {
 		t.Fatalf("allow-origin = %q", got)
 	}
 
-	get, err := http.Get(srv.URL + "/content")
+	get, err := http.Get(srv.URL + "/levels")
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer get.Body.Close() //nolint:errcheck
 	if get.StatusCode != http.StatusOK {
-		t.Fatalf("content status = %d", get.StatusCode)
+		t.Fatalf("levels status = %d", get.StatusCode)
 	}
 }
 

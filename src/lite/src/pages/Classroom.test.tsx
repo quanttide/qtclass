@@ -22,7 +22,7 @@ describe('课程页学年顺序', () => {
   })
   afterEach(cleanup)
 
-  it('分组按学年字典 sortOrder 铺开，不跟随 /content 的课程先后', () => {
+  it('分组按学年字典 sortOrder 铺开，不跟随 /courses 的课程先后', () => {
     const courses = [...testContent.courses].reverse()
     setContentForTest({ ...testContent, courses })
     render(<App />)
@@ -63,7 +63,7 @@ describe('课程页学年顺序', () => {
     expect(groupHeadings()).toEqual(['大一', '大三', '大四'])
   })
 
-  it('同学年组内保持 /content 的课程顺序', () => {
+  it('同学年组内保持 /courses 的课程顺序', () => {
     const courses = [...testContent.courses].reverse()
     setContentForTest({ ...testContent, courses })
     render(<App />)

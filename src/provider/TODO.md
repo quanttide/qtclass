@@ -28,7 +28,7 @@
 - [ ] admin 取消报名入口（`running`/`closed` 规则按第 0 节第 3 条），未消耗已扣费部分走支付云退款流水（如支付云无退款端点则写「等支付云退款端点」并在缺口表标出）。验收：`recruiting` 学员可自助取消、`running` 仅 admin、`closed` 拒绝；未消耗已扣费产生退款流水或明确阻塞项。
 - [ ] 重复报名幂等语义写成测试（`200` + `created=false`、不改状态）。验收：重复请求单测断言记录数不增、状态不变。
 - [ ] 不做：报名不引入下单/支付分支；不新增成员名单视图；不建去重表。
-- [ ] 回归：既有 `/portfolios`、`/learners/...`、`/content` v4、报名、支付、钱包、身份的测试全绿。
+- [ ] 回归：既有 `/portfolios`、`/learners/...`、内容接口（`/levels` `/courses` `/classes` `/examples` `/lessons`）、报名、支付、钱包、身份的测试全绿。
 - [ ] 闸门与发布：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过；本地构建镜像起得来；发 `provider/v0.6.2-alpha.1` 单独推 tag，盯 Deploy Provider run 结论，回读 qtclass FC 报名链路（成功/重复/未登录/不可报名）与受保护端点 401。
 
 出口判据：用例文档与第 0 节判断落定；报名用例函数、`recruiting`/学籍前置校验、admin 取消、幂等测试完成；既有契约无回归；线上回读符合预期。
@@ -38,7 +38,7 @@
 - [ ] 学习云客户端补作业与作品归属：`internal/learn/client.go` 新增类型与读取（班级作业清单、按作业的作品列表），走既有 `do`/`upstream` 与缓存陈旧降级；错误映射照既有 `APIError`。验收：mock 上游单测覆盖 200/404/409/5xx，字段逐个对上学习云响应。
 - [ ] 对外两条只读端点：`GET /classes/{classId}/assignments` 与 `GET /assignments/{assignmentId}/works`，挂在 `cmd/server/main.go` 既有装配处，鉴权照现有 `requireAuth`/`requireAdmin` 约定（公开只读不写）；在 `internal/handler` 新增文件。验收：状态码、空数组而非 null、未登录/无权各一例。
 - [ ] 零新增投影硬约束：出站结构只映射学习云已有字段，不合成、不补齐、不猜默认值；逐字段在 alpha.3 的溯源表登记。验收：单测断言响应键集合等于学习云字段集合的子集，多一个键即失败。
-- [ ] 回归：既有 `/portfolios`、`/learners/...` 档案与内容代理、`/content` v4、报名、支付、钱包、身份的测试全绿。
+- [ ] 回归：既有 `/portfolios`、`/learners/...` 档案与内容代理、内容接口、报名、支付、钱包、身份的测试全绿。
 - [ ] 文档：`docs/api-references/provider.md` 增两条端点；未上线前不写成当前产品事实，标规划中。
 - [ ] 闸门与发布：`gofmt -l .` 无输出、`go vet ./...`、`go test ./... -count=1` 通过；本地构建镜像起得来；发 `provider/v0.6.2-alpha.2` 单独推 tag，盯 Deploy Provider run 结论，回读 qtclass FC 新路径 200 与受保护端点 401。
 
@@ -46,7 +46,7 @@
 
 ## v0.6.2-alpha.3 字段溯源表与正名
 
-- [ ] 在 `docs/dev-guide/provider.md` 新增「字段溯源表」：每行 `对外字段 | 来源（哪朵云的哪个字段） | 变换（直取/改名/回退/合成） | 理由`。覆盖现有 `/portfolios`、`/content` v4、两条新端点的全部字段。
+- [ ] 在 `docs/dev-guide/provider.md` 新增「字段溯源表」：每行 `对外字段 | 来源（哪朵云的哪个字段） | 变换（直取/改名/回退/合成） | 理由`。覆盖现有 `/portfolios`、内容接口、两条新端点的全部字段。
 - [ ] 审计点名的无理由变换逐条处置（补理由或删）：`stages` 缺失合成 `all/课时`、`stages` 外课时合成 `other/其他`、Studio `meta` 只给 `modules` 数量、`courseKey` 用 `Name` 回退、`studioLessonOf` 只投四字段、Lite `Modules` nil 改空数组、课时 `Title` 回退 `LiteID`、`steps` 为空造课件块。
 - [ ] `ContentVersion` 注释正名为「载荷 schema 版本」并写明它只约束前置渲染、不是领域契约（值仍 4，字段名不动）。
 - [ ] 删死常量 `internal/content/cloud.go` 的 `upstreamFailureCooldown`（无引用）。

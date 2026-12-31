@@ -12,7 +12,7 @@
 ## 当前能力
 
 - 作品只读稳定接口：`GET /portfolios`（`class_id`/`learner_slug`/`limit`）、`GET /learners/{learnerSlug}/portfolios/{workSlug}`、`GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}`。
-- `/content` v4、报名、支付、钱包、身份接口保持运行；不持作品数据、不接 Gitea token、不缓存作品字节、不做作品写操作。
+- 内容接口（`/levels` `/courses` `/classes` `/examples` `/lessons`）、报名、支付、钱包、身份接口保持运行；不持作品数据、不接 Gitea token、不缓存作品字节、不做作品写操作。
 - 线上证据：qtclass FC `/portfolios` 返回 17 条，均带 slug、无 note；档案 200；公网网关 `/qtclass/portfolios` 与 `/qtclass/learners/lijiehan/portfolios/lianliankan-onet` 回读 200。
 
 ## 当前缺口

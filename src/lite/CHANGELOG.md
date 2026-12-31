@@ -4,6 +4,10 @@
 
 ### Changed
 
+- 内容装载改为分接口取数：`loadContent()` 并发请求 `/levels` `/courses` `/classes` `/examples` `/lessons` 并各自校验后在内存汇总；移除 `Content.version` / `SUPPORTED_CONTENT_VERSION` 与 `/content` 聚合载荷校验
+
+### Changed
+
 - 班级模型与文案统一为 class：`models/cohort.ts` → `models/class.ts`，`Cohort*` / `cohorts` / `cohortId` 改为 `Class*` / `classes` / `classId`，样式类与内容载荷键同步改名为 class
 
 ## [0.7.3] - 2026-12-28

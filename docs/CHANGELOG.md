@@ -6,6 +6,9 @@
 
 ### Changed
 
+- `GET /content` 聚合接口拆除：Provider API 参考改为 `/levels` `/courses` `/classes` `/examples` `/lessons` 五个只读接口，去掉 `version` 与聚合载荷字段说明；课程目录补 Lite 课程字段
+- 测试目录不再保留 `.sh` 脚本：删除 `provider-lite-e2e.sh`、`run-tests.sh`、`find-position.sh`、`lib/common.sh`，端到端一律走 pytest
+
 - 文档按班级口径统一为 class：Provider API 参考的 `/classes` 路由、`/content` 的 `classes` 键、`classId` 字段与 `class not found` 等错误码同步改写
 
 ### Changed

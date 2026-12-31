@@ -1,12 +1,14 @@
-// 课堂内容载荷的运行时校验（应用侧契约）。
-// 校验深度：顶层对象、版本、五类集合存在性，以及每类元素的必填字段、字段类型、
-// 嵌套对象与数组结构；学年字典校验结构（唯一 key、有序字段），课程 level 只校验为字符串，
-// 字典外学年（含空值）不判整份载荷非法（归尾降级）；课时内容按课程云 LessonContent / Scene / Criterion 校验。
-import {
-  ContentError,
-  SUPPORTED_CONTENT_VERSION,
-  type Content,
-} from '../models/content'
+// 课堂内容接口的运行时校验（应用侧契约）。
+// 每个内容接口各有一个解析函数：/levels、/courses、/classes、/examples、/lessons。
+// 校验每类元素的必填字段、字段类型、嵌套对象与数组结构；学年字典校验结构（唯一 key、
+// 有序字段），课程 level 只校验为字符串，字典外学年（含空值）不判载荷非法（归尾降级）；
+// 课时内容按课程云 LessonContent / Scene / Criterion 校验。
+import { ContentError } from '../models/content'
+import type { Class } from '../models/class'
+import type { Course } from '../models/course'
+import type { Example } from '../models/example'
+import type { Lesson } from '../models/lesson'
+import type { Level } from '../models/level'
 
 type Obj = Record<string, unknown>
 
@@ -271,35 +273,46 @@ function validateLesson(raw: unknown, path: string): void {
   })
 }
 
-/** 解析课堂内容载荷：版本不认识、集合缺失或元素不合契约就抛 ContentError(kind=parse) */
-export function parseContent(body: unknown): Content {
-  if (!isObj(body)) {
-    fail('内容载荷不是对象')
-  }
-  if (typeof body.version !== 'number') {
-    fail('内容载荷缺 version')
-  }
-  if (body.version !== SUPPORTED_CONTENT_VERSION) {
-    fail(`内容版本 ${body.version} 与本端不兼容（本端支持 ${SUPPORTED_CONTENT_VERSION}）`)
-  }
-  for (const key of ['levels', 'courses', 'classes', 'examples', 'lessons'] as const) {
-    if (!Array.isArray(body[key])) {
-      fail(`内容载荷缺 ${key}`)
-    }
-  }
+/** 解析 /levels 学年字典：校验结构，重复 key 判非法 */
+export function parseLevels(body: unknown): Level[] {
+  const items = expectArray(body, 'levels')
   const levelKeys = new Set<string>()
-  expectArray(body.levels, 'levels').forEach((item, i) => {
+  items.forEach((item, i) => {
     const key = validateLevel(item, `levels[${i}]`)
     if (levelKeys.has(key)) {
       fail(`内容载荷字段不合法：levels 存在重复 key（${key}）`)
     }
     levelKeys.add(key)
   })
-  expectArray(body.courses, 'courses').forEach((item, i) => validateCourse(item, `courses[${i}]`))
-  expectArray(body.classes, 'classes').forEach((item, i) => validateClass(item, `classes[${i}]`))
-  expectArray(body.examples, 'examples').forEach((item, i) =>
-    validateExample(item, `examples[${i}]`),
-  )
-  expectArray(body.lessons, 'lessons').forEach((item, i) => validateLesson(item, `lessons[${i}]`))
-  return body as unknown as Content
+  return items as unknown as Level[]
+}
+
+/** 解析 /courses：{"courses":[...]}，课程投影含 Lite 所需字段 */
+export function parseCourses(body: unknown): Course[] {
+  if (!isObj(body)) fail('内容载荷缺 courses')
+  if (!Array.isArray(body.courses)) fail('内容载荷缺 courses')
+  const items = expectArray(body.courses, 'courses')
+  items.forEach((item, i) => validateCourse(item, `courses[${i}]`))
+  return items as unknown as Course[]
+}
+
+/** 解析 /classes 学习云班级 */
+export function parseClasses(body: unknown): Class[] {
+  const items = expectArray(body, 'classes')
+  items.forEach((item, i) => validateClass(item, `classes[${i}]`))
+  return items as unknown as Class[]
+}
+
+/** 解析 /examples 课程示例 */
+export function parseExamples(body: unknown): Example[] {
+  const items = expectArray(body, 'examples')
+  items.forEach((item, i) => validateExample(item, `examples[${i}]`))
+  return items as unknown as Example[]
+}
+
+/** 解析 /lessons 课时（含课程云内容、场景与验收标准） */
+export function parseLessons(body: unknown): Lesson[] {
+  const items = expectArray(body, 'lessons')
+  items.forEach((item, i) => validateLesson(item, `lessons[${i}]`))
+  return items as unknown as Lesson[]
 }

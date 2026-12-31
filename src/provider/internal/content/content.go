@@ -14,19 +14,16 @@ import (
 	course "github.com/quanttide/quanttide-course-toolkit/packages/go/pkg"
 )
 
-// ContentVersion 内容载荷契约版本。
-// Lite 按它判断自己能否渲染：版本不认识时页面给提示，不猜字段。
-// v4：课程只留一个 level（学年字典 key）+ levels 学年字典，去 track / difficulty。
-const ContentVersion = 4
-
 // lessonStatusPublished 是课程云课时上架状态；只有该状态才进课堂。
 const lessonStatusPublished = "published"
 
-// Source 是对外下发的契约入口（Studio 目录 / 班级 / Lite 载荷）。
+// Source 是对外下发的契约入口（课程 / 班级 / 学年字典 / 示例 / 课时）。
 type Source interface {
-	Courses() ([]byte, error) // GET /courses 的课程目录（Studio 契约）
-	Classes() ([]byte, error) // GET /classes 的班级载荷
-	Content() ([]byte, error) // GET /content 的装配载荷
+	Courses() ([]byte, error)  // GET /courses 的课程目录（Studio 与 Lite 共用）
+	Classes() ([]byte, error)  // GET /classes 的班级载荷
+	Levels() ([]byte, error)   // GET /levels 的学年字典
+	Examples() ([]byte, error) // GET /examples 的课程示例
+	Lessons() ([]byte, error)  // GET /lessons 的课时载荷
 }
 
 // ── 下发契约模型 ──
@@ -45,15 +42,22 @@ type studioStage struct {
 }
 
 type studioCourse struct {
-	ID         string         `json:"id"`
-	Name       string         `json:"name"`
-	Online     bool           `json:"online"`
-	Icon       string         `json:"icon,omitempty"`
-	Badge      string         `json:"badge,omitempty"`
-	BadgeClass string         `json:"badgeClass,omitempty"`
-	Desc       string         `json:"desc,omitempty"`
-	Meta       map[string]any `json:"meta,omitempty"`
-	Stages     []studioStage  `json:"stages"`
+	ID             string         `json:"id"`
+	SourceCourseID string         `json:"sourceCourseId,omitempty"`
+	Name           string         `json:"name"`
+	Slug           string         `json:"slug"`
+	Level          string         `json:"level"`
+	Audience       string         `json:"audience"`
+	Description    string         `json:"description"`
+	Summary        string         `json:"summary"`
+	Modules        []string       `json:"modules"`
+	Online         bool           `json:"online"`
+	Icon           string         `json:"icon,omitempty"`
+	Badge          string         `json:"badge,omitempty"`
+	BadgeClass     string         `json:"badgeClass,omitempty"`
+	Desc           string         `json:"desc,omitempty"`
+	Meta           map[string]any `json:"meta,omitempty"`
+	Stages         []studioStage  `json:"stages"`
 }
 
 type studioPayload struct {
@@ -66,19 +70,6 @@ type liteLevel struct {
 	Key       string `json:"key"`
 	Label     string `json:"label,omitempty"`
 	SortOrder int    `json:"sortOrder"`
-}
-
-type liteCoursePayload struct {
-	ID             string   `json:"id"`
-	SourceCourseID string   `json:"sourceCourseId,omitempty"`
-	Name           string   `json:"name"`
-	Slug           string   `json:"slug"`
-	Level          string   `json:"level"` // 学年字典 key；空值表示未指定学年
-	Audience       string   `json:"audience"`
-	Description    string   `json:"description"`
-	Summary        string   `json:"summary"` // 兼容旧 Lite 的别名，值与 Description 相同
-	Modules        []string `json:"modules"`
-	Online         bool     `json:"online"`
 }
 
 type liteLessonPayload struct {
@@ -116,15 +107,6 @@ type liteExample struct {
 	Action string `json:"action"`
 	URL    string `json:"url"`
 	Note   string `json:"note"`
-}
-
-type litePayload struct {
-	Version  int                 `json:"version"`
-	Levels   []liteLevel         `json:"levels"`
-	Courses  []liteCoursePayload `json:"courses"`
-	Classes  json.RawMessage     `json:"classes"`
-	Examples []liteExample       `json:"examples"`
-	Lessons  []liteLessonPayload `json:"lessons"`
 }
 
 // ── 聚合实现 ──
@@ -197,16 +179,27 @@ func (a *aggregate) Courses() ([]byte, error) {
 		if len(c.Modules) > 0 {
 			meta["modules"] = len(c.Modules)
 		}
+		mods := c.Modules
+		if mods == nil {
+			mods = []string{}
+		}
 		out = append(out, studioCourse{
-			ID:         key,
-			Name:       name,
-			Online:     c.Online,
-			Icon:       c.Icon,
-			Badge:      c.Badge,
-			BadgeClass: c.BadgeClass,
-			Desc:       c.Description,
-			Meta:       meta,
-			Stages:     buildStages(c, lessonsOfCourse(lessons, c)),
+			ID:             key,
+			SourceCourseID: c.ID,
+			Name:           name,
+			Slug:           key,
+			Level:          c.Level,
+			Audience:       c.Audience,
+			Description:    c.Description,
+			Summary:        c.Description,
+			Modules:        mods,
+			Online:         c.Online,
+			Icon:           c.Icon,
+			Badge:          c.Badge,
+			BadgeClass:     c.BadgeClass,
+			Desc:           c.Description,
+			Meta:           meta,
+			Stages:         buildStages(c, lessonsOfCourse(lessons, c)),
 		})
 	}
 	return json.Marshal(studioPayload{Courses: out})
@@ -272,52 +265,54 @@ func examplesOfCourses(courses []cloudCourse) []liteExample {
 	return out
 }
 
-// Content 组装 Lite 内容载荷：学年字典 / 课程 / 班级 / 示例 / 课时一次下发，version 固定 4。
-func (a *aggregate) Content() ([]byte, error) {
-	rawClasses, err := a.classesPayload()
-	if err != nil {
-		return nil, err
-	}
+// Levels 下发学年字典（课程云 GET /levels 的投影，按 sortOrder 升序）。
+func (a *aggregate) Levels() ([]byte, error) {
 	levels, err := a.cloud.Levels(context.Background())
 	if err != nil {
 		return nil, err
 	}
+	out := make([]liteLevel, 0, len(levels))
+	for _, lv := range levels {
+		out = append(out, liteLevel{Key: lv.Key, Label: lv.Label, SortOrder: lv.SortOrder})
+	}
+	return json.Marshal(out)
+}
+
+// Examples 下发已上架课程的示例（课程云 Course.examples 的展示投影）。
+func (a *aggregate) Examples() ([]byte, error) {
+	courses, _, err := a.cloud.Load(context.Background())
+	if err != nil {
+		return nil, err
+	}
+	return json.Marshal(examplesOfCourses(courses))
+}
+
+// Lessons 下发已上架课程的已发布课时（含课程云课时内容、场景与验收标准）。
+func (a *aggregate) Lessons() ([]byte, error) {
 	courses, lessons, err := a.cloud.Load(context.Background())
 	if err != nil {
 		return nil, err
 	}
-	examples := examplesOfCourses(courses)
-
-	liteLevels := make([]liteLevel, 0, len(levels))
-	for _, lv := range levels {
-		liteLevels = append(liteLevels, liteLevel{Key: lv.Key, Label: lv.Label, SortOrder: lv.SortOrder})
+	lite, err := liteLessonsOf(a, courses, lessons)
+	if err != nil {
+		return nil, err
 	}
+	return json.Marshal(lite)
+}
 
-	liteCourses := []liteCoursePayload{}
+// liteLessonsOf 组装课时载荷：只保留已上架课程的已发布课时。
+// 课时顺序只认课程云 /lessons 的返回顺序（课程云已按蓝图摊平：章序 → 章内序），
+// qtclass 不拿 Course.stages 重算——stages 是 Studio 阶段编排，不承担课时顺序。
+// sortOrder 取返回顺序的下标，供 Lite 稳定按序渲染。
+func liteLessonsOf(a *aggregate, courses []cloudCourse, lessons []cloudLesson) ([]liteLessonPayload, error) {
 	keyOfCourseID := map[string]string{}
 	for _, c := range courses {
 		if !c.Online {
-			continue // 课程云未上架（online=false）的课程不进课堂
+			continue
 		}
-		key := courseKey(c)
-		keyOfCourseID[c.ID] = key
-		name := c.Title
-		if name == "" {
-			name = key
-		}
-		mods := c.Modules
-		if mods == nil {
-			mods = []string{}
-		}
-		liteCourses = append(liteCourses, liteCoursePayload{
-			ID: key, SourceCourseID: c.ID, Name: name, Slug: key, Level: c.Level,
-			Audience: c.Audience, Description: c.Description, Summary: c.Description, Modules: mods, Online: c.Online,
-		})
+		keyOfCourseID[c.ID] = courseKey(c)
 	}
 
-	// 课时顺序只认课程云 /lessons 的返回顺序：课程云已按课程蓝图摊平（章序 → 章内序），
-	// qtclass 不再拿 Course.stages 重算——stages 是 Studio 阶段编排，不承担课时顺序。
-	// sortOrder 取返回顺序的下标，供 Lite 稳定按序渲染。
 	orderOf := make(map[string]int, len(lessons))
 	for i, l := range lessons {
 		orderOf[l.ID] = i
@@ -365,15 +360,7 @@ func (a *aggregate) Content() ([]byte, error) {
 			Scenes: scenes, Criteria: criteria, Steps: steps,
 		})
 	}
-
-	return json.Marshal(litePayload{
-		Version:  ContentVersion,
-		Levels:   liteLevels,
-		Courses:  liteCourses,
-		Classes:  json.RawMessage(rawClasses),
-		Examples: examples,
-		Lessons:  liteLessons,
-	})
+	return liteLessons, nil
 }
 
 func fallbackSteps(l cloudLesson) json.RawMessage {

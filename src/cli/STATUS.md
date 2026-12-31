@@ -10,4 +10,4 @@
 
 ## 当前能力
 
-- 内容校验已同步 `/content` v4 与五类集合（levels / courses / classes / lessons / examples）；已下线字段不再校验。
+- 内容校验已同步五个内容接口（levels / courses / classes / lessons / examples）；已下线字段不再校验。

@@ -1,4 +1,4 @@
-// 内容服务：版本闸、失败重试、载荷校验——页面能否渲染全看这几条
+// 内容服务：分接口装载、失败重试、载荷校验——页面能否渲染全看这几条
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   ContentError,
@@ -9,12 +9,26 @@ import {
   hasContent,
 } from './content'
 import { testContent } from '../test/content'
+import type { Content } from '../models/content'
 
-function stubFetch(body: unknown, status = 200) {
-  const mock = vi.fn().mockResolvedValue({
-    ok: status >= 200 && status < 300,
-    status,
-    json: () => Promise.resolve(body),
+type Responder = { status?: number; body?: unknown }
+
+function endpointBodies(content: Content = testContent): Record<string, Responder> {
+  return {
+    '/levels': { body: content.levels },
+    '/courses': { body: { courses: content.courses } },
+    '/classes': { body: content.classes },
+    '/examples': { body: content.examples },
+    '/lessons': { body: content.lessons },
+  }
+}
+
+function stubFetch(responses: Record<string, Responder>) {
+  const mock = vi.fn().mockImplementation(async (input: string) => {
+    const path = Object.keys(responses).find((p) => String(input).endsWith(p))
+    const r = path ? responses[path] : { status: 404, body: {} }
+    const status = r.status ?? 200
+    return { ok: status >= 200 && status < 300, status, json: async () => r.body }
   })
   vi.stubGlobal('fetch', mock)
   return mock
@@ -34,8 +48,8 @@ describe('内容服务', () => {
     expect(() => currentContent()).toThrow(/尚未装载/)
   })
 
-  it('一次拿全五类数据（含学年字典）', async () => {
-    stubFetch(testContent)
+  it('分五个接口取回并汇总五类数据（含学年字典）', async () => {
+    stubFetch(endpointBodies())
     const content = await loadContent()
     expect(content.levels.length).toBe(testContent.levels.length)
     expect(content.courses.length).toBe(testContent.courses.length)
@@ -44,47 +58,44 @@ describe('内容服务', () => {
     expect(content.examples.length).toBe(testContent.examples.length)
   })
 
-  it('版本不认识：抛 ContentError，不拿字段硬渲染', async () => {
-    stubFetch({ ...testContent, version: 99 })
-    await expect(reloadContent()).rejects.toBeInstanceOf(ContentError)
-    await expect(reloadContent()).rejects.toThrow(/不兼容/)
+  it('courses 接口缺 courses 键：抛 ContentError 并点名', async () => {
+    stubFetch({ ...endpointBodies(), '/courses': { body: {} } })
+    await expect(reloadContent()).rejects.toThrow(/缺 courses/)
   })
 
-  it('缺集合：抛 ContentError 并点名缺哪一类', async () => {
-    const rest: Record<string, unknown> = { ...testContent }
-    delete rest.lessons
-    stubFetch(rest)
-    await expect(reloadContent()).rejects.toThrow(/缺 lessons/)
-  })
-
-  it('缺 levels 学年字典：抛 ContentError 并点名', async () => {
-    const rest: Record<string, unknown> = { ...testContent }
-    delete rest.levels
-    stubFetch(rest)
-    await expect(reloadContent()).rejects.toThrow(/缺 levels/)
+  it('lessons 接口不是数组：抛 ContentError 并点名', async () => {
+    stubFetch({ ...endpointBodies(), '/lessons': { body: {} } })
+    await expect(reloadContent()).rejects.toThrow(/lessons 应为数组/)
   })
 
   it('levels 字典项结构不合法或 key 重复：抛 ContentError', async () => {
     stubFetch({
-      ...testContent,
-      levels: [{ key: '大一', sortOrder: 1 }, { key: '大一', sortOrder: 2 }],
+      ...endpointBodies(),
+      '/levels': {
+        body: [
+          { key: '大一', sortOrder: 1 },
+          { key: '大一', sortOrder: 2 },
+        ],
+      },
     })
     await expect(reloadContent()).rejects.toThrow(/重复 key/)
-    stubFetch({ ...testContent, levels: [{ key: '大一' }] })
+    stubFetch({ ...endpointBodies(), '/levels': { body: [{ key: '大一' }] } })
     await expect(reloadContent()).rejects.toThrow(/sortOrder/)
   })
 
-  it('字典外学年不判整份载荷非法（归尾降级由页面负责）', async () => {
+  it('字典外学年不判载荷非法（归尾降级由页面负责）', async () => {
     stubFetch({
-      ...testContent,
-      courses: [{ ...testContent.courses[0], level: '研三' }],
+      ...endpointBodies(),
+      '/courses': {
+        body: { courses: [{ ...testContent.courses[0], level: '研三' }] },
+      },
     })
     const content = await reloadContent()
     expect(content.courses[0].level).toBe('研三')
   })
 
   it('网关 504：带状态码抛出，闸门据此提示「正在唤醒」', async () => {
-    stubFetch({}, 504)
+    stubFetch({ ...endpointBodies(), '/lessons': { status: 504, body: {} } })
     await expect(reloadContent()).rejects.toMatchObject({ status: 504 })
   })
 
@@ -95,15 +106,21 @@ describe('内容服务', () => {
   })
 
   it('并发装载只发一次请求', async () => {
-    const mock = stubFetch(testContent)
+    const mock = stubFetch(endpointBodies())
     await Promise.all([loadContent(), loadContent(), loadContent()])
-    expect(mock).toHaveBeenCalledTimes(1)
+    expect(mock).toHaveBeenCalledTimes(5)
   })
 
   it('注入夹具后不再走网络', async () => {
-    const mock = stubFetch({ ...testContent, version: 99 })
+    const mock = stubFetch(endpointBodies())
     setContentForTest(testContent)
     await expect(loadContent()).resolves.toBe(testContent)
     expect(mock).not.toHaveBeenCalled()
+  })
+
+  it('内容错误类型带 kind 与 status', () => {
+    const err = new ContentError('x', 503, 'http')
+    expect(err.kind).toBe('http')
+    expect(err.status).toBe(503)
   })
 })

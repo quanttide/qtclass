@@ -6,7 +6,7 @@
 
 Web 形态（不发小程序），React + Vite + TypeScript，与 `src/site` 同构；部署走 `.github/workflows/deploy-lite.yml`（`lite/*` tag → OSS 桶 `qtclass-lite` + CDN `lite.class.quanttide.com`）。
 
-课程内容全部来自 qtclass-provider：构建注入 `QTCLASS_API_BASE_URL`（repo var `QTCLASS_API_BASE_URL`，值 `https://api.quanttide.com/qtclass`），页面启动拉一次 `GET /content`。环境变量一律不带 `VITE_` 前缀，由 `vite.config.ts` 的 `injectEnv` 映射进 `import.meta.env`。
+课程内容全部来自 qtclass-provider：构建注入 `QTCLASS_API_BASE_URL`（repo var `QTCLASS_API_BASE_URL`，值 `https://api.quanttide.com/qtclass`），页面启动拉一次 `GET /levels` `/courses` `/classes` `/examples` `/lessons`。环境变量一律不带 `VITE_` 前缀，由 `vite.config.ts` 的 `injectEnv` 映射进 `import.meta.env`。
 
 账号能力接量潮账号（qtcloud-auth，与身份云 Lite 同一账号系统）：「我的」页未登录点登录卡弹登录窗（登录／注册两态，注册即进登录态），已登录展示账号卡进个人信息页；认证服务地址由构建注入 `QTCLOUD_AUTH_BASE_URL`（repo var `QTCLOUD_AUTH_BASE_URL`）。
 
@@ -33,7 +33,7 @@ src/
 
 ## 数据面
 
-契约静态先行：页面只认 `models/lesson.ts` 等模型的形状，数据源当前由 provider `GET /content` 下发（学年字典 / 课程 / 班级 / 示例 / 课时五类，`version: 4`）；provider 版本升级时页面不动。提交通道未开放，课时详情只读。
+契约静态先行：页面只认 `models/lesson.ts` 等模型的形状，数据源由 provider 五个内容接口下发（学年字典 / 课程 / 班级 / 示例 / 课时）；provider 字段升级时页面不动。提交通道未开放，课时详情只读。
 
 **实践页已下线**：原货架（任务书、两把尺筛选、任务详情、评语页）与任务模型整体移除，`/practice`、`/tasks/:slug`、`/feedback` 重定向回课程页。任务书归 `qtcloud-crowd`，当前不再进入课堂；需要回到课堂时走课程云的课时（如生产实习阶段二）。
 

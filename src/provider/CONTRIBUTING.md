@@ -9,7 +9,7 @@ qtclass-provider 的目录约定、改动流程与发版口径。项目介绍与
 | `cmd/server/` | 进程入口与路由组装（`buildRouter`）；新增端点在这里挂一行 |
 | `internal/config/` | 环境变量集中读取与派生（`AuthBase`），别处不直接读 `os.Getenv` |
 | `internal/auth/` | 本地 RS256 验签中间件与认证主体上下文（`authtest/` 为测试密钥与令牌工具） |
-| `internal/content/` | 上游聚合与装配：`Source` 接口（`Courses` / `Classes` / `Content`），课程云与学习云两者装配；无自有存储 |
+| `internal/content/` | 上游聚合与装配：`Source` 接口（`Courses` / `Classes` / `Levels` / `Examples` / `Lessons`），课程云与学习云两者装配；无自有存储 |
 | `internal/learn/` | 学习云客户端（班级与报名） |
 | `internal/handler/` | HTTP 处理器：内容下发、身份转发、班级/报名代理；不存数据、不读盘 |
 | `docs/dev-guide/` | 设计取舍留档（云回归、账号与支付），一次决策一篇，带日期 |
@@ -58,7 +58,7 @@ go test ./...
 
 **测试不用真实数据**：夹具一律用合成数据（`tests/fixtures/sample-content/` 或测试内联），按云分目录（`cloud/` 课程云导出、`learn/` 学习云导出），字段形状照契约，不拿真实站点或真实链接当夹具。学习云在测试里用 mock/fake，不读真实上游。
 
-集成验证在仓根跑 `./tests/provider-lite-e2e.sh`——起 provider、校验 `/content` 与跨域预检、以其为内容源构建 lite、无头浏览器验渲染。改端点、改 lite 取数、改 `version` 必跑。
+集成验证在仓根跑 `python3 -m pytest`——起真栈校验内容接口（`/levels` `/courses` `/classes` `/examples` `/lessons`）、跨域预检、报名与 lite 渲染。改端点或改 lite 取数必跑。
 
 ## 提交与发版
 

@@ -1,4 +1,4 @@
-"""场景 02 · 内容契约（匿名可读）。
+"""场景 02 · 内容接口契约（匿名可读）。
 
 不依赖 01——内容本来就是公开的，匿名读不到才是 bug。
 断言取实际返回值，不写死条数：内容改了测试不用跟着改。
@@ -9,15 +9,15 @@ from __future__ import annotations
 import requests
 
 
-def test_content_is_anonymous(http: requests.Session, prov: str) -> None:
-    """GET /content 可匿名取。"""
-    resp = http.get(f"{prov}/content", timeout=20)
-    assert resp.status_code == 200, resp.text[:300]
+def test_content_endpoints_are_anonymous(http: requests.Session, prov: str) -> None:
+    """五个内容接口均可匿名取。"""
+    for path in ("/levels", "/courses", "/classes", "/examples", "/lessons"):
+        resp = http.get(f"{prov}{path}", timeout=20)
+        assert resp.status_code == 200, f"{path} 失败 {resp.status_code}"
 
 
 def test_content_contract(http: requests.Session, prov: str, content: dict) -> None:
-    """五类内容齐全、version=4、有招生中的班；众包任务面已下线，学年模型去 track / difficulty。"""
-    assert content.get("version") == 4, f"version={content.get('version')}"
+    """五类内容齐全、有招生中的班；众包任务面已下线，学年模型去 track / difficulty。"""
     for key in ("levels", "courses", "classes", "examples", "lessons"):
         assert isinstance(content.get(key), list) and content[key], f"{key} 缺失或为空"
     for gone in ("tasks", "taskProgress"):
@@ -29,13 +29,13 @@ def test_content_contract(http: requests.Session, prov: str, content: dict) -> N
     assert recruiting, "没有招生中的班，报名场景无从谈起"
 
 
-def test_other_public_endpoints(http: requests.Session, prov: str) -> None:
-    """/classes、/courses、/healthz 同样匿名可读；/tasks 已下线（404）。"""
-    for path in ("/classes", "/courses", "/healthz"):
-        resp = http.get(f"{prov}{path}", timeout=20)
-        assert resp.status_code == 200, f"GET {path} 期望 200，实得 {resp.status_code}"
-    gone = http.get(f"{prov}/tasks", timeout=20)
-    assert gone.status_code == 404, f"GET /tasks 期望 404，实得 {gone.status_code}"
+def test_content_endpoints_and_removed(http: requests.Session, prov: str) -> None:
+    """/content 聚合接口与 /tasks 已下线（404）；/healthz 匿名可读。"""
+    for path in ("/content", "/tasks"):
+        gone = http.get(f"{prov}{path}", timeout=20)
+        assert gone.status_code == 404, f"GET {path} 期望 404，实得 {gone.status_code}"
+    resp = http.get(f"{prov}/healthz", timeout=20)
+    assert resp.status_code == 200, f"GET /healthz 期望 200，实得 {resp.status_code}"
 
 
 def test_preflight_returns_204(http: requests.Session, prov: str, lite: str) -> None:

@@ -1,6 +1,6 @@
 # qtclass-provider
 
-qtclass 的数据面，应用侧集成层：**只做聚合，不自持内容、不设侧车存储**。**课程 / 课时 / 示例（含展示与编排投影）来自课程云 API**（`<API_BASE>/qtcloud-course`）；**班级（含 `note` / `sections` 展示投影）与报名来自学习云**（`<API_BASE>/qtcloud-learn`），报名入口只有学习云报名（`POST /enroll`），外部报名链接 `signup` 已下线；身份令牌经本地 RS256 验签（公钥来自身份云 `qtcloud-auth` 的 `/jwks` 或静态公钥），账号资料与平台角色仍回查 `/userinfo`。二进制不带内容数据——改内容与展示投影走对应云，不改代码、不发版。众包任务面（原 `GET /tasks`、`/content` 的 `tasks` 与 qtcloud-crowd 上游）已随 Lite 实践页下线。
+qtclass 的数据面，应用侧集成层：**只做聚合，不自持内容、不设侧车存储**。**课程 / 课时 / 示例（含展示与编排投影）来自课程云 API**（`<API_BASE>/qtcloud-course`）；**班级（含 `note` / `sections` 展示投影）与报名来自学习云**（`<API_BASE>/qtcloud-learn`），报名入口只有学习云报名（`POST /enroll`），外部报名链接 `signup` 已下线；身份令牌经本地 RS256 验签（公钥来自身份云 `qtcloud-auth` 的 `/jwks` 或静态公钥），账号资料与平台角色仍回查 `/userinfo`。二进制不带内容数据——改内容与展示投影走对应云，不改代码、不发版。众包任务面（原 `GET /tasks` 与 qtcloud-crowd 上游）已随 Lite 实践页下线；旧聚合接口 `/content` 已拆为五个只读内容接口。
 
 ## 运行
 
@@ -33,9 +33,11 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 
 | 方法 | 路径 | 说明 |
 |------|------|------|
-| GET | `/courses` | 课程目录契约（`{"courses":[...]}`），Studio 目录与 Lite 共用 |
+| GET | `/courses` | 课程目录契约（`{"courses":[...]}`），Studio 目录与 Lite 课程卡片共用（含 `slug` / `level` / `audience` / `description` / `summary` / `modules`） |
 | GET | `/classes` | 班级载荷：学习云 `GET /classes` 的班级实体（核心字段与展示投影 `note` / `sections` 都来自学习云），原样下发；报名入口统一为 `POST /enroll`，不带外部报名链接 `signup` |
-| GET | `/content` | **Lite 内容载荷**：学年字典、课程、班级、示例、课时五类一次下发，带 `version`（当前 `4`；Lite 按版本判断能否渲染） |
+| GET | `/levels` | 学年字典（课程云 `GET /levels` 投影：`key` / `label?` / `sortOrder`，按 `sortOrder` 升序） |
+| GET | `/examples` | 已上架课程的示例展示投影（补 `course` 键） |
+| GET | `/lessons` | 已上架课程的已发布课时（含课程云内容 `content` / `scenes` / `criteria` 与课堂 `steps`、`sortOrder`） |
 | GET | `/healthz` | 健康检查 |
 
 原 `GET /tasks`（众包任务清单）已下线，请求落入未匹配路由（404）。
@@ -76,7 +78,7 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 | 数据 | 上游 | 取回方式 |
 |------|------|---------|
 | 课程 / 课时实体及展示投影（`level` 学年 / `levels` 学年字典、`icon` `badge` `badgeClass` `audience` `modules` `stages`；`liteId` `kicker` `phase` `lede` `steps` `tip` `foot` `type` `duration`） | 课程云 | `<API_BASE>/qtcloud-course` 的 `/courses`、`/lessons`、`/levels` |
-| 课程示例（`examples`：`title` / `action` / `url` / `note`） | 课程云 `Course.examples` | 同上（`/content` 下发时补上 `course` 键） |
+| 课程示例（`examples`：`title` / `action` / `url` / `note`） | 课程云 `Course.examples` | 同上（`/examples` 下发时补上 `course` 键） |
 | 课时场景与验收标准 | 课程云 | `/lessons/{id}/scenes`、`/lessons/{id}/criteria` |
 | 班级（核心字段 + `note` / `sections` 展示投影）与报名 | 学习云 | `<API_BASE>/qtcloud-learn`（`/classes`、`/enrollments` 等） |
 
@@ -84,7 +86,7 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 
 **课堂上架由课程云控制**（课程云是内容库也是货架开关源）：
 - 课程级：课程云 `Course.online=true` 才进课堂；
-- 课时级：课程云 `Lesson.status=published`；`draft` 课时不会下发到 `/content`（深链也取不到）；
+- 课时级：课程云 `Lesson.status=published`；`draft` 课时不会下发到 `/lessons`（深链也取不到）；
 - 上架/下架与全部展示投影走课程云写入面；Studio `/courses` 只下发 `Course.online=true` 的课程（带 `online` 字段）。
 
 课程云请求超时 5 秒、缓存 60 秒，拉取失败时用上一份好的（仅内存），从没成功过才 503；学习云读接口 60 秒缓存、失败陈旧降级（仅内存）。上游缺失或为空整体 503，不给半份载荷。

@@ -1,12 +1,17 @@
-// 内容服务：课堂 Lite 只留壳，课程、班级、示例、课时由 qtclass-provider 下发。
+// 内容服务：课堂 Lite 只留壳，学年字典、课程、班级、示例、课时由 qtclass-provider 各接口下发。
 // 本仓保留内存缓存、装载与载荷校验；字段归属见 models/content.ts。
 import {
   ContentError,
-  SUPPORTED_CONTENT_VERSION,
   type Content,
   type ContentErrorKind,
 } from '../models/content'
-import { parseContent } from './contentValidation'
+import {
+  parseClasses,
+  parseCourses,
+  parseExamples,
+  parseLessons,
+  parseLevels,
+} from './contentValidation'
 
 /** 内容基址：qtclass-provider（`GET /content`），构建注入 `QTCLASS_API_BASE_URL` */
 export const CONTENT_API_BASE_URL: string =
@@ -24,7 +29,7 @@ function learnBaseFrom(contentBase: string): string {
 export const LEARN_API_BASE_URL: string =
   import.meta.env.QTCLOUD_LEARN_API_BASE_URL || learnBaseFrom(CONTENT_API_BASE_URL)
 
-export { ContentError, SUPPORTED_CONTENT_VERSION }
+export { ContentError }
 export type { Content, ContentErrorKind }
 
 let loaded: Content | null = null
@@ -55,10 +60,10 @@ export function setContentForTest(content: Content): void {
   inflight = null
 }
 
-async function fetchContent(): Promise<Content> {
+async function fetchJSON(path: string): Promise<unknown> {
   let resp: Response
   try {
-    resp = await fetch(`${CONTENT_API_BASE_URL}/content`, {
+    resp = await fetch(`${CONTENT_API_BASE_URL}${path}`, {
       headers: { Accept: 'application/json' },
     })
   } catch {
@@ -68,16 +73,25 @@ async function fetchContent(): Promise<Content> {
   if (!resp.ok) {
     throw new ContentError('内容加载失败', resp.status, 'http')
   }
-  let body: unknown
   try {
-    body = await resp.json()
+    return await resp.json()
   } catch {
     throw new ContentError('内容载荷不是合法 JSON', undefined, 'parse')
   }
-  return parseContent(body)
 }
 
-/** 装载内容：并发调用合并成一次请求，装好后复用 */
+async function fetchContent(): Promise<Content> {
+  const [levels, courses, classes, examples, lessons] = await Promise.all([
+    fetchJSON('/levels').then(parseLevels),
+    fetchJSON('/courses').then(parseCourses),
+    fetchJSON('/classes').then(parseClasses),
+    fetchJSON('/examples').then(parseExamples),
+    fetchJSON('/lessons').then(parseLessons),
+  ])
+  return { levels, courses, classes, examples, lessons }
+}
+
+/** 装载内容：并发调用合并成一组请求，装好后复用 */
 export function loadContent(): Promise<Content> {
   if (loaded) {
     return Promise.resolve(loaded)

@@ -1,23 +1,20 @@
-//! 课堂内容载荷（qtclass provider `GET /content`）的契约校验。
+//! 课堂内容接口（qtclass provider `GET /levels` `/courses` `/classes` `/examples` `/lessons`）的契约校验。
 //!
 //! 课堂侧字段由本模块校验；课时内嵌的课程云内容用标准库
 //! `quanttide_course::{LessonContent, Scene, Criterion}` 解析与校验。
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use quanttide_course::{Criterion, LessonContent, Scene};
 use serde::Deserialize;
 use serde_json::Value;
 
-/// 当前支持的 `/content` 契约版本（对齐 qtclass-provider `content.ContentVersion`）。
-pub const SUPPORTED_CONTENT_VERSION: u64 = 4;
-
-const COLLECTIONS: [&str; 5] = ["levels", "courses", "classes", "examples", "lessons"];
+/// 内容接口清单：分别拉取、一起校验。
+pub const ENDPOINTS: [&str; 5] = ["levels", "courses", "classes", "examples", "lessons"];
 
 /// 校验通过后的载荷摘要。
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Summary {
-    pub version: u64,
     pub courses: usize,
     pub lessons: usize,
     pub scenes: usize,
@@ -52,9 +49,9 @@ struct ClassroomLesson {
     criteria: Vec<Criterion>,
 }
 
-/// 从 provider 拉取 `/content` 原文。
-pub fn fetch_content(base_url: &str) -> Result<String, String> {
-    let url = format!("{}/content", base_url.trim_end_matches('/'));
+/// 从 provider 拉取一个内容接口的原文。
+pub fn fetch_endpoint(base_url: &str, endpoint: &str) -> Result<String, String> {
+    let url = format!("{}/{}", base_url.trim_end_matches('/'), endpoint);
     let resp = ureq::get(&url).call().map_err(|e| match e {
         ureq::Error::Status(code, _) => format!("请求 {} 失败（HTTP {}）", url, code),
         other => format!("请求 {} 失败：{}", url, other),
@@ -63,67 +60,73 @@ pub fn fetch_content(base_url: &str) -> Result<String, String> {
         .map_err(|e| format!("读取 {} 响应失败：{}", url, e))
 }
 
-/// 解析并校验 `/content` 载荷原文。
-pub fn validate_content(raw: &str) -> Result<Summary, Vec<String>> {
-    let value: Value =
-        serde_json::from_str(raw).map_err(|e| vec![format!("内容载荷不是合法 JSON：{}", e)])?;
-    validate_value(&value)
+/// 依次拉取五个内容接口，返回「接口名 → 原文」。
+pub fn fetch_all(base_url: &str) -> Result<HashMap<String, String>, String> {
+    let mut out = HashMap::new();
+    for endpoint in ENDPOINTS {
+        out.insert(endpoint.to_string(), fetch_endpoint(base_url, endpoint)?);
+    }
+    Ok(out)
 }
 
-/// 校验已解析的 `/content` 载荷。
-pub fn validate_value(value: &Value) -> Result<Summary, Vec<String>> {
-    let Some(root) = value.as_object() else {
-        return Err(vec!["内容载荷应为 JSON 对象".to_string()]);
-    };
+/// 解析并校验一组内容接口原文。
+pub fn validate_content(raws: &HashMap<String, String>) -> Result<Summary, Vec<String>> {
+    let mut values: HashMap<&str, Value> = HashMap::new();
     let mut errors = Vec::new();
-
-    let version = match root.get("version") {
-        Some(v) => match v.as_u64() {
-            Some(v) if v == SUPPORTED_CONTENT_VERSION => v,
-            Some(v) => {
-                errors.push(format!(
-                    "不支持的 /content 版本 {}（当前支持 {}）",
-                    v, SUPPORTED_CONTENT_VERSION
-                ));
-                0
-            }
-            None => {
-                errors.push("内容载荷字段不合法：version 应为数字".to_string());
-                0
-            }
-        },
-        None => {
-            errors.push("内容载荷缺 version 字段".to_string());
-            0
-        }
-    };
-
-    for key in COLLECTIONS {
-        match root.get(key) {
-            Some(v) if v.is_array() => {}
-            Some(_) => errors.push(format!("内容载荷字段不合法：{} 应为数组", key)),
-            None => errors.push(format!("内容载荷缺集合 {}", key)),
+    for endpoint in ENDPOINTS {
+        match raws.get(endpoint) {
+            None => errors.push(format!("缺 {} 接口原文", endpoint)),
+            Some(raw) => match serde_json::from_str::<Value>(raw) {
+                Ok(v) => {
+                    values.insert(endpoint, v);
+                }
+                Err(e) => errors.push(format!("{} 不是合法 JSON：{}", endpoint, e)),
+            },
         }
     }
+    if !errors.is_empty() {
+        return Err(errors);
+    }
+    validate_values(&values)
+}
 
-    let level_items = root
-        .get("levels")
-        .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[]);
+fn validate_values(values: &HashMap<&str, Value>) -> Result<Summary, Vec<String>> {
+    let mut errors = Vec::new();
+
+    let empty: Vec<Value> = Vec::new();
+    let level_items: &[Value] = match values.get("levels").and_then(Value::as_array) {
+        Some(items) => items.as_slice(),
+        None => {
+            errors.push("内容载荷字段不合法：levels 应为数组".to_string());
+            &empty
+        }
+    };
     validate_levels(level_items, &mut errors);
 
-    let course_items = root
+    let course_items: &[Value] = match values
         .get("courses")
+        .and_then(|v| v.get("courses"))
         .and_then(Value::as_array)
-        .map(Vec::as_slice)
-        .unwrap_or(&[]);
+    {
+        Some(items) => items.as_slice(),
+        None => {
+            errors.push("内容载荷缺 courses".to_string());
+            &empty
+        }
+    };
     let course_slugs = validate_courses(course_items, &mut errors);
+
+    for endpoint in ["classes", "examples"] {
+        match values.get(endpoint).and_then(Value::as_array) {
+            Some(_) => {}
+            None => errors.push(format!("内容载荷字段不合法：{} 应为数组", endpoint)),
+        }
+    }
 
     let mut lessons = 0;
     let mut scenes = 0;
     let mut criteria = 0;
-    if let Some(items) = root.get("lessons").and_then(Value::as_array) {
+    if let Some(items) = values.get("lessons").and_then(Value::as_array) {
         for (index, raw) in items.iter().enumerate() {
             match serde_json::from_value::<ClassroomLesson>(raw.clone()) {
                 Ok(lesson) => {
@@ -138,11 +141,12 @@ pub fn validate_value(value: &Value) -> Result<Summary, Vec<String>> {
                 )),
             }
         }
+    } else {
+        errors.push("内容载荷字段不合法：lessons 应为数组".to_string());
     }
 
     if errors.is_empty() {
         Ok(Summary {
-            version,
             courses: course_items.len(),
             lessons,
             scenes,
@@ -324,53 +328,56 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    fn valid_payload() -> Value {
-        json!({
-            "version": 4,
-            "levels": [
-                {"key": "大二", "sortOrder": 2},
-                {"key": "大一", "label": "第一学年", "sortOrder": 1}
-            ],
-            "courses": [{"id": "prod", "slug": "prod", "level": "大一"}],
-            "classes": [],
-            "examples": [],
-            "lessons": [{
-                "id": "lesson-1",
-                "sourceLessonId": "less-1",
-                "name": "lesson-1",
-                "course": "prod",
-                "content": {
-                    "id": "less-1",
-                    "courseId": "cour-1",
-                    "title": "课时",
-                    "criteria": ["cri-1"]
-                },
-                "scenes": [{
-                    "id": "scen-1",
-                    "lessonId": "less-1",
-                    "slug": "open",
-                    "body": "正文",
-                    "choices": [],
-                    "criteria": ["cri-1"]
-                }],
-                "criteria": [{
-                    "id": "cri-1",
-                    "lessonId": "less-1",
-                    "sceneId": "scen-1",
-                    "title": "标准",
-                    "description": "判定"
-                }]
+    fn valid_raws() -> HashMap<String, String> {
+        let levels = json!([
+            {"key": "大二", "sortOrder": 2},
+            {"key": "大一", "label": "第一学年", "sortOrder": 1}
+        ]);
+        let courses = json!({"courses": [{"id": "prod", "slug": "prod", "level": "大一"}]});
+        let classes = json!([]);
+        let examples = json!([]);
+        let lessons = json!([{
+            "id": "lesson-1",
+            "sourceLessonId": "less-1",
+            "name": "lesson-1",
+            "course": "prod",
+            "content": {
+                "id": "less-1",
+                "courseId": "cour-1",
+                "title": "课时",
+                "criteria": ["cri-1"]
+            },
+            "scenes": [{
+                "id": "scen-1",
+                "lessonId": "less-1",
+                "slug": "open",
+                "body": "正文",
+                "choices": [],
+                "criteria": ["cri-1"]
+            }],
+            "criteria": [{
+                "id": "cri-1",
+                "lessonId": "less-1",
+                "sceneId": "scen-1",
+                "title": "标准",
+                "description": "判定"
             }]
-        })
+        }]);
+        HashMap::from([
+            ("levels".to_string(), levels.to_string()),
+            ("courses".to_string(), courses.to_string()),
+            ("classes".to_string(), classes.to_string()),
+            ("examples".to_string(), examples.to_string()),
+            ("lessons".to_string(), lessons.to_string()),
+        ])
     }
 
     #[test]
     fn accepts_valid_payload() {
-        let summary = validate_value(&valid_payload()).unwrap();
+        let summary = validate_content(&valid_raws()).unwrap();
         assert_eq!(
             summary,
             Summary {
-                version: 4,
                 courses: 1,
                 lessons: 1,
                 scenes: 1,
@@ -380,67 +387,63 @@ mod tests {
     }
 
     #[test]
-    fn rejects_unsupported_version() {
-        let mut payload = valid_payload();
-        payload["version"] = json!(2);
-        let errors = validate_value(&payload).unwrap_err();
-        assert!(errors.iter().any(|e| e.contains("版本 2")));
-    }
-
-    #[test]
-    fn rejects_missing_collection() {
-        let mut payload = valid_payload();
-        payload.as_object_mut().unwrap().remove("levels");
-        let errors = validate_value(&payload).unwrap_err();
-        assert!(errors.iter().any(|e| e.contains("缺集合 levels")));
+    fn rejects_missing_endpoint() {
+        let mut raws = valid_raws();
+        raws.remove("levels");
+        let errors = validate_content(&raws).unwrap_err();
+        assert!(errors.iter().any(|e| e.contains("缺 levels")));
     }
 
     #[test]
     fn rejects_duplicate_level_key() {
-        let mut payload = valid_payload();
-        payload["levels"][0]["key"] = json!("大一");
-        let errors = validate_value(&payload).unwrap_err();
+        let mut raws = valid_raws();
+        raws.insert(
+            "levels".to_string(),
+            json!([{"key": "大一", "sortOrder": 1}, {"key": "大一", "sortOrder": 2}]).to_string(),
+        );
+        let errors = validate_content(&raws).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("重复 key")));
     }
 
     #[test]
     fn rejects_malformed_level() {
-        let mut payload = valid_payload();
-        payload["levels"][0]
-            .as_object_mut()
-            .unwrap()
-            .remove("sortOrder");
-        let errors = validate_value(&payload).unwrap_err();
+        let mut raws = valid_raws();
+        raws.insert("levels".to_string(), json!([{"key": "大一"}]).to_string());
+        let errors = validate_content(&raws).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("levels[0]")));
     }
 
     #[test]
     fn rejects_missing_course_level() {
-        let mut payload = valid_payload();
-        payload["courses"][0]
-            .as_object_mut()
-            .unwrap()
-            .remove("level");
-        let errors = validate_value(&payload).unwrap_err();
+        let mut raws = valid_raws();
+        raws.insert(
+            "courses".to_string(),
+            json!({"courses": [{"id": "prod", "slug": "prod"}]}).to_string(),
+        );
+        let errors = validate_content(&raws).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("courses[0]")));
     }
 
     #[test]
     fn rejects_malformed_scene() {
-        let mut payload = valid_payload();
-        payload["lessons"][0]["scenes"][0]
+        let mut raws = valid_raws();
+        let mut lessons: Value = serde_json::from_str(raws.get("lessons").unwrap()).unwrap();
+        lessons[0]["scenes"][0]
             .as_object_mut()
             .unwrap()
             .remove("slug");
-        let errors = validate_value(&payload).unwrap_err();
+        raws.insert("lessons".to_string(), lessons.to_string());
+        let errors = validate_content(&raws).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("lessons[0]")));
     }
 
     #[test]
     fn rejects_dangling_criterion_reference() {
-        let mut payload = valid_payload();
-        payload["lessons"][0]["content"]["criteria"] = json!(["cri-missing"]);
-        let errors = validate_value(&payload).unwrap_err();
+        let mut raws = valid_raws();
+        let mut lessons: Value = serde_json::from_str(raws.get("lessons").unwrap()).unwrap();
+        lessons[0]["content"]["criteria"] = json!(["cri-missing"]);
+        raws.insert("lessons".to_string(), lessons.to_string());
+        let errors = validate_content(&raws).unwrap_err();
         assert!(errors.iter().any(|e| e.contains("cri-missing")));
     }
 }

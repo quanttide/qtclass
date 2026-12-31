@@ -66,7 +66,9 @@ func buildRouter(cfg *config.Config) (*server.App, error) {
 	// 内容（课程云与学习云两个上游；本地目录夹具只给开发与测试）
 	app.Handle("GET /courses", contentHandler.List)
 	app.Handle("GET /classes", contentHandler.Classes)
-	app.Handle("GET /content", contentHandler.Content)
+	app.Handle("GET /levels", contentHandler.Levels)
+	app.Handle("GET /examples", contentHandler.Examples)
+	app.Handle("GET /lessons", contentHandler.Lessons)
 
 	// 学员作品（qtclass 稳定集成契约：经 internal/learn 集成学习云，公开只读）
 	app.Handle("GET /portfolios", portfolioHandler.List)

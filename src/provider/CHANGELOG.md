@@ -4,6 +4,10 @@
 
 ### Changed（破坏性）
 
+- 移除聚合接口 `GET /content`（连同 `ContentVersion`、`litePayload` 与 `content.Content`）；内容按资源拆成五个只读接口：`GET /levels`（学年字典）、`GET /courses`（课程目录，与 Studio 共用一份投影，补 `sourceCourseId` / `slug` / `level` / `audience` / `description` / `summary` / `modules`）、`GET /classes`（班级）、`GET /examples`（示例）、`GET /lessons`（已发布课时）
+
+### Changed（破坏性）
+
 - 班级口径统一为 class：`GET /cohorts` → `GET /classes`，`/content` 载荷键 `cohorts` → `classes`，报名入参与响应字段 `cohortId` → `classId`，后台过滤参数 `?cohortId=` → `?classId=`，错误码改为 `classId required` / `class not found` / `class not open for enrollment`；内部 `Cohort*` 类型、文件与路由处理器统一直读改为 `Class*`
 
 ### Removed

@@ -21,7 +21,7 @@ enum Commands {
         #[command(subcommand)]
         action: SkillsAction,
     },
-    /// 课堂内容：读取 provider /content 并校验契约
+    /// 课堂内容：读取 provider 内容接口并校验契约
     Content {
         #[command(subcommand)]
         action: ContentAction,
@@ -30,7 +30,7 @@ enum Commands {
 
 #[derive(Subcommand)]
 enum ContentAction {
-    /// 拉取 /content，用课程云标准库模型校验契约
+    /// 拉取 /levels /courses /classes /examples /lessons，用课程云标准库模型校验契约
     Validate {
         /// provider 基址（缺省读 QTCLASS_PROVIDER_URL，默认 http://localhost:8080）
         #[arg(long)]
@@ -153,12 +153,12 @@ fn content_validate(base_url: Option<String>) -> Result<(), CmdError> {
         .or_else(|| std::env::var("QTCLASS_PROVIDER_URL").ok())
         .filter(|value| !value.is_empty())
         .unwrap_or_else(|| "http://localhost:8080".to_string());
-    let raw = content::fetch_content(&base_url).map_err(CmdError::usage)?;
-    match content::validate_content(&raw) {
+    let raws = content::fetch_all(&base_url).map_err(CmdError::usage)?;
+    match content::validate_content(&raws) {
         Ok(summary) => {
             println!(
-                "✓ /content v{} 契约通过（课程 {}、课时 {}、场景 {}、验收标准 {}）",
-                summary.version, summary.courses, summary.lessons, summary.scenes, summary.criteria
+                "✓ /levels /courses /classes /examples /lessons 契约通过（课程 {}、课时 {}、场景 {}、验收标准 {}）",
+                summary.courses, summary.lessons, summary.scenes, summary.criteria
             );
             Ok(())
         }

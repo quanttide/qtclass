@@ -88,13 +88,13 @@ def _pick_target(content: dict, enrolled: set[str]) -> tuple[str, str] | None:
     """挑一条「招生中、未报名、且课程有 slug」的班，避免「已报名」短路掉点击。"""
     by_name = {c.get("name"): c.get("slug") for c in content["courses"]}
     by_slug = {c.get("slug"): c.get("slug") for c in content["courses"]}
-    for class in content["classes"]:
-        if class.get("status") != "recruiting" or class["id"] in enrolled:
+    for cls in content["classes"]:
+        if cls.get("status") != "recruiting" or cls["id"] in enrolled:
             continue
-        course = class.get("course")
+        course = cls.get("course")
         slug = by_name.get(course) or by_slug.get(course)
         if slug:
-            return class["id"], slug
+            return cls["id"], slug
     return None
 
 

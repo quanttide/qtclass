@@ -19,7 +19,7 @@ description: 在量潮课堂看课程与在招班级、报名班级、查自己�
 | `enroll_class` | 报名一个班 | `POST /enroll` | `enrollment`（`classId`、`createdAt`）、`created`；重复报名 `created=false` 返回既有记录 |
 | `list_my_enrollments` | 我的报名记录 | `GET /enrollments` | `enrollments[]`（`classId`、`createdAt`） |
 
-班级字段按班不同：`quota`、`window`、`start`、`apply`、`signup` 不是每班都有，以实际返回为准。`GET /content`（页面渲染载荷）与 `GET /admin/enrollments`（管理台视图，需 `role=admin`）不在连接器暴露。
+班级字段按班不同：`quota`、`window`、`start`、`apply`、`signup` 不是每班都有，以实际返回为准。`GET /levels` `/examples` `/lessons`（页面渲染载荷的其余三类）与 `GET /admin/enrollments`（管理台视图，需 `role=admin`）不在连接器暴露。
 
 ## 推荐工作流
 

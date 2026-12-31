@@ -1,7 +1,6 @@
-// 课堂内容聚合载荷：provider 一次下发全量，带版本号。
-// 载荷里混有课程云实体与示例（课程 / 课时 / 示例）与学习云数据（班级）；
-// 类型只描述课堂 Lite 消费的形状，不改变各数据域的归属。
-// 众包任务面已下线：provider 不再下发 tasks / taskProgress，校验也不认这两个键。
+// 课堂内容的内存集装：页面装载时分别取 /levels /courses /classes /examples /lessons，
+// 各接口各管一类事实（课程云：学年字典 / 课程 / 示例 / 课时；学习云：班级），本端只做汇总装载。
+// 众包任务面已下线：校验不认 tasks / taskProgress 两个键。
 import type { Course } from './course'
 import type { Class } from './class'
 import type { Example } from './example'
@@ -9,7 +8,6 @@ import type { Level } from './level'
 import type { Lesson } from './lesson'
 
 export interface Content {
-  version: number
   /** 学年字典（课程云后台维护，按 sortOrder 升序） */
   levels: Level[]
   courses: Course[]
@@ -19,9 +17,6 @@ export interface Content {
   examples: Example[]
   lessons: Lesson[]
 }
-
-/** 本端能渲染的内容契约版本；服务端版本不认识时不猜字段，页面给提示 */
-export const SUPPORTED_CONTENT_VERSION = 4
 
 export type ContentErrorKind = 'http' | 'network' | 'parse'
 
