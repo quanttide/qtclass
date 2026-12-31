@@ -23,11 +23,11 @@ class Enrollment {
   });
 
   factory Enrollment.fromJson(Map<String, dynamic> json) => Enrollment(
-        subject: json['subject'] as String? ?? '',
-        username: json['username'] as String? ?? '',
-        classId: json['classId'] as String? ?? '',
-        createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '')?.toLocal(),
-      );
+    subject: json['subject'] as String? ?? '',
+    username: json['username'] as String? ?? '',
+    classId: json['classId'] as String? ?? '',
+    createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '')?.toLocal(),
+  );
 }
 
 /// 后台一次取回的报名视图：明细 + 各班报名数。
@@ -43,6 +43,8 @@ class EnrollmentBoard {
 
   /// 某班的报名明细，按时间先后（早的在前）。
   List<Enrollment> ofClass(String classId) =>
-      rows.where((r) => r.classId == classId).toList()
-        ..sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
+      rows.where((r) => r.classId == classId).toList()..sort(
+        (a, b) =>
+            (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)),
+      );
 }

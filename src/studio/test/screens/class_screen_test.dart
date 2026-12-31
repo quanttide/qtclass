@@ -36,14 +36,13 @@ const _classes = [
   ),
 ];
 
-Widget _wrap({ClassApi? classApi, EnrollmentApi? enrollmentApi}) =>
-    MaterialApp(
-      home: ClassScreen(
-        classApi: classApi ?? FakeClassApi(classes: _classes),
-        enrollmentApi:
-            enrollmentApi ?? FakeEnrollmentApi(board: EnrollmentBoard.empty),
-      ),
-    );
+Widget _wrap({ClassApi? classApi, EnrollmentApi? enrollmentApi}) => MaterialApp(
+  home: ClassScreen(
+    classApi: classApi ?? FakeClassApi(classes: _classes),
+    enrollmentApi:
+        enrollmentApi ?? FakeEnrollmentApi(board: EnrollmentBoard.empty),
+  ),
+);
 
 final _board = EnrollmentBoard(
   rows: [

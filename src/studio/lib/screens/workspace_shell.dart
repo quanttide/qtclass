@@ -52,9 +52,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     if (widget.classScreen != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _classNavKey.currentState?.push(
-        MaterialPageRoute(
-          builder: (_) => ClassDetailScreen(classId: classId),
-        ),
+        MaterialPageRoute(builder: (_) => ClassDetailScreen(classId: classId)),
       );
     });
   }
@@ -77,8 +75,7 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
     final courses =
         widget.courseListScreen ?? _nested(const CourseListScreen());
     final classes =
-        widget.classScreen ??
-        _nested(const ClassScreen(), key: _classNavKey);
+        widget.classScreen ?? _nested(const ClassScreen(), key: _classNavKey);
     final wallet = widget.walletScreen ?? _nested(const WalletAdminScreen());
     final pages = [home, courses, classes, wallet];
 
