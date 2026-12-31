@@ -1,6 +1,6 @@
 # qtclass-provider TODO
 
-本文件只写 provider 的预发布节奏与当前批可勾选细单；业务定位与正式版规划见 [`ROADMAP.md`](ROADMAP.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)，规划决策理由见 [规划决策记录（v0.6.2 预发布序列）](../../docs/dev-guide/provider.md#2026-12-31-规划决策记录v062-预发布序列)。版本号由用户拍板，改动只在这一处。
+本文件只写 provider 的预发布节奏与当前批可勾选细单；业务定位与正式版规划见 [`ROADMAP.md`](ROADMAP.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)，规划决策理由见 [2026-12-31 应用层定性（用户批评原话）与本轮核对](../../docs/dev-guide/provider.md#2026-12-31-应用层定性用户批评原话与本轮核对)。版本号由用户拍板，改动只在这一处。
 
 ## 当前正式版基线
 
@@ -60,7 +60,7 @@
 - 不构造假数据（学习云数据未就绪时只本地提交不发 tag）。
 - 不改 `ContentVersion` 值。
 - 不动既有端点。
-- 不建通用用例层或事务框架。
+- 不新建通用用例框架（跨资源动作数量与归属未确认，见决策记录第 5 节）。
 - 不新增投影。
 - 不顺带改别的 scope 版本。
 
