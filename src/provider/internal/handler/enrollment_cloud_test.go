@@ -101,7 +101,7 @@ func TestCloudEnrollAndList(t *testing.T) {
 	if err := json.Unmarshal(w.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
 	}
-	if !resp.Created || resp.Enrollment.Subject != "sub-user" || resp.Enrollment.CohortID != "recruiting-1" || resp.Enrollment.Username != "alice" {
+	if !resp.Created || resp.Enrollment.Subject != "sub-user" || resp.Enrollment.ClassID != "recruiting-1" || resp.Enrollment.Username != "alice" {
 		t.Fatalf("resp = %+v", resp)
 	}
 	if resp.Enrollment.CreatedAt.IsZero() {
@@ -133,7 +133,7 @@ func TestCloudEnrollAndList(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &list); err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Enrollments) != 1 || list.Enrollments[0].CohortID != "recruiting-1" || list.Enrollments[0].Subject != "sub-user" {
+	if len(list.Enrollments) != 1 || list.Enrollments[0].ClassID != "recruiting-1" || list.Enrollments[0].Subject != "sub-user" {
 		t.Fatalf("list = %+v", list)
 	}
 }
@@ -157,7 +157,7 @@ func TestCloudAdminList(t *testing.T) {
 		t.Fatalf("subjects = %+v", resp.Enrollments)
 	}
 
-	rec = doAdminCall(t, mux, "/admin/enrollments?cohortId=second-1", "Bearer admin-token")
+	rec = doAdminCall(t, mux, "/admin/enrollments?classId=second-1", "Bearer admin-token")
 	assertHTTPStatus(t, rec, 200)
 	if err := json.Unmarshal(rec.Body.Bytes(), &resp); err != nil {
 		t.Fatal(err)
@@ -167,9 +167,9 @@ func TestCloudAdminList(t *testing.T) {
 	}
 }
 
-func doEnroll(t *testing.T, h http.Handler, cohortID, authorization string) *httptest.ResponseRecorder {
+func doEnroll(t *testing.T, h http.Handler, classID, authorization string) *httptest.ResponseRecorder {
 	t.Helper()
-	body := `{"cohortId":"` + cohortID + `"}`
+	body := `{"classId":"` + classID + `"}`
 	req := httptest.NewRequest(http.MethodPost, "/enroll", strings.NewReader(body))
 	if authorization != "" {
 		req.Header.Set("Authorization", testAuthorization(authorization))

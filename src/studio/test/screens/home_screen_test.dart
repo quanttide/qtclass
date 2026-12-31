@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qtclass_studio/models/cohort_state.dart';
+import 'package:qtclass_studio/models/class_state.dart';
 import 'package:qtclass_studio/models/enrollment.dart';
 import 'package:qtclass_studio/screens/home_screen.dart';
-import 'package:qtclass_studio/services/cohort_api.dart';
+import 'package:qtclass_studio/services/class_api.dart';
 import 'package:qtclass_studio/services/enrollment_api.dart';
 
 import '../course_fixture.dart';
@@ -11,24 +11,24 @@ import '../helpers/provider_fakes.dart';
 
 Future<void> _noop() async {}
 
-const _cohorts = [
-  CohortState(
+const _classes = [
+  ClassState(
     id: 'ai-programming-1',
     course: 'vibe-coding',
     name: '首期',
-    phase: CohortPhase.recruiting,
+    phase: ClassPhase.recruiting,
   ),
-  CohortState(
+  ClassState(
     id: 'ai-office-1',
     course: 'knowledge-work',
     name: '首期',
-    phase: CohortPhase.running,
+    phase: ClassPhase.running,
   ),
-  CohortState(
+  ClassState(
     id: 'ai-creative-2',
     course: 'knowledge-work',
     name: '二期',
-    phase: CohortPhase.closed,
+    phase: ClassPhase.closed,
   ),
 ];
 
@@ -37,13 +37,13 @@ final _board = EnrollmentBoard(
     Enrollment(
       subject: 'sub-1',
       username: 'alice',
-      cohortId: 'ai-programming-1',
+      classId: 'ai-programming-1',
       createdAt: DateTime(2026, 12, 8, 10, 30),
     ),
     Enrollment(
       subject: 'sub-2',
       username: 'bob',
-      cohortId: 'ai-programming-1',
+      classId: 'ai-programming-1',
       createdAt: DateTime(2026, 12, 8, 11, 5),
     ),
   ],
@@ -51,19 +51,19 @@ final _board = EnrollmentBoard(
 );
 
 Widget _app({
-  CohortApi? cohortApi,
+  ClassApi? classApi,
   EnrollmentApi? enrollmentApi,
   VoidCallback? onOpenCourses,
-  VoidCallback? onOpenCohorts,
-  void Function(String cohortId)? onOpenCohort,
+  VoidCallback? onOpenClasses,
+  void Function(String classId)? onOpenClass,
 }) => MaterialApp(
   home: HomeScreen(
-    cohortApi: cohortApi ?? FakeCohortApi(cohorts: _cohorts),
+    classApi: classApi ?? FakeClassApi(classes: _classes),
     enrollmentApi: enrollmentApi ?? FakeEnrollmentApi(board: _board),
     courseLoader: _noop,
     onOpenCourses: onOpenCourses,
-    onOpenCohorts: onOpenCohorts,
-    onOpenCohort: onOpenCohort,
+    onOpenClasses: onOpenClasses,
+    onOpenClass: onOpenClass,
   ),
 );
 
@@ -107,7 +107,7 @@ void main() {
     await tester.pumpWidget(
       _app(
         onOpenCourses: () => opened.add('courses'),
-        onOpenCohorts: () => opened.add('cohorts'),
+        onOpenClasses: () => opened.add('classes'),
       ),
     );
     await tester.pumpAndSettle();
@@ -116,12 +116,12 @@ void main() {
     await tester.tap(find.text('查看班级 ->'));
     await tester.pumpAndSettle();
 
-    expect(opened, ['courses', 'cohorts']);
+    expect(opened, ['courses', 'classes']);
   });
 
   testWidgets('待处理事项进入对应班级详情', (tester) async {
     final opened = <String>[];
-    await tester.pumpWidget(_app(onOpenCohort: opened.add));
+    await tester.pumpWidget(_app(onOpenClass: opened.add));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('AI编程 · 首期'));
@@ -132,13 +132,13 @@ void main() {
   testWidgets('没有待处理事项时诚实提示', (tester) async {
     await tester.pumpWidget(
       _app(
-        cohortApi: FakeCohortApi(
-          cohorts: const [
-            CohortState(
+        classApi: FakeClassApi(
+          classes: const [
+            ClassState(
               id: 'ai-creative-2',
               course: 'knowledge-work',
               name: '二期',
-              phase: CohortPhase.closed,
+              phase: ClassPhase.closed,
             ),
           ],
         ),
@@ -167,8 +167,8 @@ void main() {
   testWidgets('班级加载失败给错误与重试', (tester) async {
     await tester.pumpWidget(
       _app(
-        cohortApi: FakeCohortApi(
-          fetchError: const CohortApiException('班级加载失败（HTTP 503）', 503),
+        classApi: FakeClassApi(
+          fetchError: const ClassApiException('班级加载失败（HTTP 503）', 503),
         ),
       ),
     );

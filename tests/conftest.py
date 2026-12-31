@@ -128,11 +128,11 @@ def content(http: requests.Session, prov: str) -> dict:
 
 
 @pytest.fixture(scope="session")
-def recruiting_cohort(content: dict) -> str:
+def recruiting_class(content: dict) -> str:
     """一条招生中的班——报名场景的前提。"""
-    for cohort in content["cohorts"]:
-        if cohort.get("status") == "recruiting":
-            return cohort["id"]
+    for class in content["classes"]:
+        if class.get("status") == "recruiting":
+            return class["id"]
     pytest.skip("内容里没有招生中的班，报名场景无从谈起")
 
 
@@ -140,10 +140,10 @@ def recruiting_cohort(content: dict) -> str:
 def enroll(http: requests.Session, prov: str, user: User):
     """报名一个班的可复用动作。"""
 
-    def _enroll(cohort_id: str) -> requests.Response:
+    def _enroll(class_id: str) -> requests.Response:
         return http.post(
             f"{prov}/enroll",
-            json={"cohortId": cohort_id},
+            json={"classId": class_id},
             headers={"Authorization": f"Bearer {user.token}"},
             timeout=20,
         )

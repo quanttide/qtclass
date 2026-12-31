@@ -92,13 +92,13 @@ import json, sys
 
 data = json.load(open(sys.argv[1]))
 assert data.get("version") == 4, f"version={data.get('version')}"
-for key in ("levels", "courses", "cohorts", "examples", "lessons"):
+for key in ("levels", "courses", "classes", "examples", "lessons"):
     assert isinstance(data.get(key), list) and data[key], f"{key} 缺失或为空"
 for gone in ("tasks", "taskProgress"):
     assert gone not in data, f"{gone} 应已随众包任务面下线"
 for gone in ("track", "difficulty"):
     assert f'"{gone}":' not in open(sys.argv[1]).read(), f"{gone} 应已随学年模型退场"
-print(f"  version={data['version']} levels={len(data['levels'])} courses={len(data['courses'])} cohorts={len(data['cohorts'])} "
+print(f"  version={data['version']} levels={len(data['levels'])} courses={len(data['courses'])} classes={len(data['classes'])} "
       f"examples={len(data['examples'])} lessons={len(data['lessons'])}")
 PY
 then

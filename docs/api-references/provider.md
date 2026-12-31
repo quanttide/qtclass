@@ -6,7 +6,7 @@ qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服�
 
 - 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）；
 - 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
-认证：只读接口（`/courses`、`/content`、`/cohorts`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
+认证：只读接口（`/courses`、`/content`、`/classes`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 
 `/me`、`/enroll`、`/enrollments`、`/admin/enrollments` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
 - 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；qtclass 不存副本、无侧车。
@@ -74,7 +74,7 @@ Studio 课程列表的数据源形态。课程与课时实体（含展示字段�
 GET /content
 ```
 
-Lite 页面的内容载荷——学年字典、课程、班级、示例、课时五类一次拿全（`levels` 来自课程云 `GET /levels`，`cohorts` 来自学习云 `GET /classes`）：
+Lite 页面的内容载荷——学年字典、课程、班级、示例、课时五类一次拿全（`levels` 来自课程云 `GET /levels`，`classes` 来自学习云 `GET /classes`）：
 
 ```json
 {
@@ -101,7 +101,7 @@ Lite 页面的内容载荷——学年字典、课程、班级、示例、课时
       "online": true
     }
   ],
-  "cohorts": [],
+  "classes": [],
   "examples": [],
   "lessons": [
     {
@@ -169,7 +169,7 @@ Lite 页面的内容载荷——学年字典、课程、班级、示例、课时
 - Lite 侧课时 `id` 为兼容旧深链使用课程云 `Lesson.liteId` 别名（如 `hello-world`）；跨系统关联一律用 `sourceLessonId` / `content.id`（课程云 `Lesson.id`）；
 - `courses[].level`：学年字典 `key`（取自课程云 `Course.level`），空值表示未指定学年；
 - `courses[].description`：课程简介，取自课程云 `Course.description`；`courses[].summary` 是兼容旧 Lite 的别名，值相同；
-- `cohorts`：学习云 `GET /classes` 的班级实体原样下发（核心字段与展示投影 `note` / `sections` 都来自学习云）。
+- `classes`：学习云 `GET /classes` 的班级实体原样下发（核心字段与展示投影 `note` / `sections` 都来自学习云）。
 - 报名入口只有一条：学习云报名（`POST /enroll` → `POST /classes/{id}/enrollments`）；外部报名链接 `signup` 已下线，云端班级数据不再携带。
 - `examples`：课程云 `Course.examples` 实体的展示投影（装配时补上 `course` 键，只汇总已上架课程）。
 - 众包任务面已下线：载荷不再有 `tasks` / `taskProgress`（两个键均已移除）。
@@ -190,7 +190,7 @@ Lite 页面的内容载荷——学年字典、课程、班级、示例、课时
 ### 班级
 
 ```http
-GET /cohorts
+GET /classes
 ```
 
 班级载荷（招生状态、限额、报名窗口）。全部字段（`id` / `course` / `name` / `status` / `start` / `quota` / `window` / `apply` / `note` / `sections` / `created_at` / `updated_at`）直接取自学习云 `GET /classes` 并原样下发。报名入口统一为 `POST /enroll`，载荷不带外部报名链接 `signup`：
@@ -325,7 +325,7 @@ POST /enroll
 Content-Type: application/json
 Authorization: Bearer <token>
 
-{ "cohortId": "ai-programming-1" }
+{ "classId": "ai-programming-1" }
 ```
 
 报名行为：
@@ -338,7 +338,7 @@ Authorization: Bearer <token>
 
 ```json
 {
-  "enrollment": { "subject": "user-001", "username": "alice", "cohortId": "ai-programming-1", "createdAt": "…" },
+  "enrollment": { "subject": "user-001", "username": "alice", "classId": "ai-programming-1", "createdAt": "…" },
   "created": true
 }
 ```
@@ -349,10 +349,10 @@ Authorization: Bearer <token>
 
 | 状态码 | `error` | 触发 |
 |--------|---------|------|
-| 400 | `invalid body` / `cohortId required` | 请求体非法或缺 `cohortId` |
+| 400 | `invalid body` / `classId required` | 请求体非法或缺 `classId` |
 | 401 | 见「认证失败口径」 | 缺少或无效凭据 |
-| 404 | `cohort not found` | 班级表无此班 |
-| 409 | `cohort not open for enrollment` | 非招生中，响应附 `status` 为实际状态 |
+| 404 | `class not found` | 班级表无此班 |
+| 409 | `class not open for enrollment` | 非招生中，响应附 `status` 为实际状态 |
 | 503 | `content unavailable` | 学习云读不到或写入失败（不伪装成「班不存在」） |
 
 以上为报名接口的错误映射。
@@ -367,7 +367,7 @@ Authorization: Bearer <token>
 当前登录人的全部报名（代理学习云 `GET /enrollments`，按报名先后），判断「已报名」用：
 
 ```json
-{ "enrollments": [ { "subject": "user-001", "username": "alice", "cohortId": "ai-programming-1", "createdAt": "…" } ] }
+{ "enrollments": [ { "subject": "user-001", "username": "alice", "classId": "ai-programming-1", "createdAt": "…" } ] }
 ```
 
 管理端报名视图见下，使用同一报名记录结构。
@@ -375,22 +375,22 @@ Authorization: Bearer <token>
 ### 后台报名视图
 
 ```http
-GET /admin/enrollments?cohortId=ai-programming-1    # cohortId 可选
+GET /admin/enrollments?classId=ai-programming-1    # classId 可选
 Authorization: Bearer <token>
 ```
 
-全量报名，需身份云 `role=admin`（普通登录账号 403）。代理学习云 `GET /enrollments`（`cohortId` 映射为 `class_id`），并借 `GET /learners` 把 `learner_id` 映射回身份云 `sub`（历史无身份账号的学习者回退为 `learner_id`）；同时回各班报名数：
+全量报名，需身份云 `role=admin`（普通登录账号 403）。代理学习云 `GET /enrollments`（`classId` 映射为 `class_id`），并借 `GET /learners` 把 `learner_id` 映射回身份云 `sub`（历史无身份账号的学习者回退为 `learner_id`）；同时回各班报名数：
 
 ```json
 {
-  "enrollments": [ { "subject": "user-001", "username": "alice", "cohortId": "ai-programming-1", "createdAt": "…" } ],
+  "enrollments": [ { "subject": "user-001", "username": "alice", "classId": "ai-programming-1", "createdAt": "…" } ],
   "counts": { "ai-programming-1": 12 }
 }
 ```
 
 以下为返回字段与身份映射说明：
 
-- `counts` 为各班报名数（班级 id → 条数），不受 `cohortId` 过滤影响；
+- `counts` 为各班报名数（班级 id → 条数），不受 `classId` 过滤影响；
 - 管理员判定：先看令牌 claims 的 `roles`，无时回查身份云 `/userinfo` 取 `role`；本服务不维护管理员名单。
 
 后台报名视图字段如上。

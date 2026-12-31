@@ -189,7 +189,7 @@
 }
 
 /* 班级状态标签：课程详情、我的页、学习页共用 */
-.cohortBadge {
+.classBadge {
   flex-shrink: 0;
   padding: 0.1rem 0.55rem;
   border-radius: 999px;
@@ -198,7 +198,7 @@
   font-size: 0.75rem;
 }
 
-.cohortBadge.running {
+.classBadge.running {
   color: var(--accent);
   border-color: var(--accent);
 }
@@ -824,34 +824,34 @@
 }
 
 /* 课程主页 · 班级信息 */
-.cohortList {
+.classList {
   margin-top: 0.9rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
 
-.cohortRow {
+.classRow {
   padding: 0.55rem 0;
   border-bottom: 1px solid var(--line);
 }
 
-.cohortRow:last-child {
+.classRow:last-child {
   border-bottom: none;
 }
 
-.cohortTop {
+.classTop {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 0.6rem;
 }
 
-.cohortTop h2 {
+.classTop h2 {
   margin: 0;
   font-size: 0.98rem;
 }
 
-.cohortStatus {
+.classStatus {
   flex-shrink: 0;
   font-size: 0.75rem;
   padding: 0.1rem 0.55rem;
@@ -861,18 +861,18 @@
   color: var(--ink-soft);
 }
 
-.cohortStatus.recruiting {
+.classStatus.recruiting {
   color: var(--accent);
   border-color: var(--accent);
 }
 
-.cohortSection {
+.classSection {
   margin-top: 0.55rem;
   padding-top: 0.45rem;
   border-top: 1px dashed var(--line);
 }
 
-.cohortSectionLabel {
+.classSectionLabel {
   margin: 0 0 0.25rem;
   font-size: 0.78rem;
   font-weight: 600;
@@ -880,7 +880,7 @@
   letter-spacing: 0.02em;
 }
 
-.cohortSectionList {
+.classSectionList {
   margin: 0;
   padding-left: 1rem;
   font-size: 0.875rem;
@@ -888,24 +888,24 @@
   color: var(--ink-soft);
 }
 
-.cohortSectionList li {
+.classSectionList li {
   margin-bottom: 0.2rem;
 }
 
-.cohortMeta {
+.classMeta {
   margin: 0.3rem 0 0;
   font-size: 0.875rem;
   color: var(--ink-soft);
 }
 
 /* 限额 / 报名窗口 / 报名条件：标签 + 内容两段式 */
-.cohortField {
+.classField {
   margin: 0.35rem 0 0;
   font-size: 0.88rem;
   line-height: 1.55;
 }
 
-.cohortFieldLabel {
+.classFieldLabel {
   display: inline-block;
   min-width: 4.5em;
   margin-right: 0.4rem;
@@ -966,7 +966,7 @@
 }
 
 /* 班级报名：招生中的班给按钮，报过名给静态态 */
-.cohortEnrollButton {
+.classEnrollButton {
   margin-top: 0.6rem;
   padding: 0.5rem 1rem;
   border: 1px solid var(--line, #d9d9d9);
@@ -976,11 +976,11 @@
   color: var(--ink, #222);
 }
 
-.cohortEnrollButton:disabled {
+.classEnrollButton:disabled {
   opacity: 0.6;
 }
 
-.cohortEnrolled {
+.classEnrolled {
   margin: 0.6rem 0 0;
   font-size: 0.92rem;
   color: var(--ink-soft, #8a8a8a);
@@ -1101,7 +1101,7 @@
   text-decoration: underline;
 }
 
-.learningCohortList,
+.learningClassList,
 .learningLessonList {
   list-style: none;
   margin: 0.6rem 0 0;
@@ -1111,7 +1111,7 @@
   gap: 0.6rem;
 }
 
-.learningCohortItem,
+.learningClassItem,
 .learningLessonItem {
   display: flex;
   align-items: center;
@@ -1123,18 +1123,18 @@
   border-radius: 12px;
 }
 
-.learningCohortText {
+.learningClassText {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
   min-width: 0;
 }
 
-.learningCohortText strong {
+.learningClassText strong {
   font-size: 0.98rem;
 }
 
-.learningCohortText small {
+.learningClassText small {
   color: var(--ink-soft);
   font-size: 0.8rem;
 }
@@ -1164,20 +1164,20 @@
 }
 
 /* 一个班一块：头行（课程 / 期次 / 状态）与课时清单竖着排 */
-.learningCohortPlan {
+.learningClassPlan {
   flex-direction: column;
   align-items: stretch;
   gap: 0.5rem;
 }
 
-.learningCohortHead {
+.learningClassHead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.8rem;
 }
 
-.learningCohortPlan .learningLessonList {
+.learningClassPlan .learningLessonList {
   margin-top: 0.2rem;
 }
 

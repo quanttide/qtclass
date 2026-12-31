@@ -1,23 +1,23 @@
-import 'package:qtclass_studio/models/cohort_state.dart';
+import 'package:qtclass_studio/models/class_state.dart';
 import 'package:qtclass_studio/models/enrollment.dart';
-import 'package:qtclass_studio/services/cohort_api.dart';
+import 'package:qtclass_studio/services/class_api.dart';
 import 'package:qtclass_studio/services/enrollment_api.dart';
 
 /// 测试桩：不走网络的班级 API。
-class FakeCohortApi extends CohortApi {
-  FakeCohortApi({List<CohortState>? cohorts, this.fetchError})
-    : cohorts = cohorts ?? [],
+class FakeClassApi extends ClassApi {
+  FakeClassApi({List<ClassState>? classes, this.fetchError})
+    : classes = classes ?? [],
       super();
 
-  List<CohortState> cohorts;
-  final CohortApiException? fetchError;
+  List<ClassState> classes;
+  final ClassApiException? fetchError;
   int fetchCalls = 0;
 
   @override
-  Future<List<CohortState>> fetch() async {
+  Future<List<ClassState>> fetch() async {
     fetchCalls++;
     if (fetchError != null) throw fetchError!;
-    return List.of(cohorts);
+    return List.of(classes);
   }
 }
 
@@ -30,7 +30,7 @@ class FakeEnrollmentApi extends EnrollmentApi {
   int calls = 0;
 
   @override
-  Future<EnrollmentBoard> fetch({String? cohortId}) async {
+  Future<EnrollmentBoard> fetch({String? classId}) async {
     calls++;
     if (error != null) throw error!;
     return board ?? EnrollmentBoard.empty;

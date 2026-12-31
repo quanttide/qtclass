@@ -75,8 +75,8 @@ describe('课时进度服务', () => {
     await expect(getProgress('jwt-1', 'enr-1')).rejects.toThrow(/格式不对/)
   })
 
-  it('报名主键：有 id 用 id，老载荷退回 cohortId', () => {
-    expect(enrollmentIdOf({ id: 'enr-1', cohortId: 'demo-programming-1', subject: '', username: '', createdAt: '' })).toBe('enr-1')
-    expect(enrollmentIdOf({ cohortId: 'demo-programming-1', subject: '', username: '', createdAt: '' })).toBe('demo-programming-1')
+  it('报名主键：有 id 用 id，老载荷退回 classId', () => {
+    expect(enrollmentIdOf({ id: 'enr-1', classId: 'demo-programming-1', subject: '', username: '', createdAt: '' })).toBe('enr-1')
+    expect(enrollmentIdOf({ classId: 'demo-programming-1', subject: '', username: '', createdAt: '' })).toBe('demo-programming-1')
   })
 })

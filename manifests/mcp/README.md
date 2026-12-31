@@ -17,9 +17,9 @@ provider 已重写为自持内容服务（v0.1.0-beta.1 起上游只有 qtcloud-
 | 工具 | 路由 | 说明 |
 |:--|:--|:--|
 | `list_courses` | `GET /courses` | 课程目录，仓内数据，公开 |
-| `list_cohorts` | `GET /cohorts` | 班级招生状态，仓内数据，公开 |
+| `list_classes` | `GET /classes` | 班级招生状态，仓内数据，公开 |
 | `get_me` | `GET /me` | 当前登录人，转发 qtcloud-auth `/userinfo` |
-| `enroll_cohort` | `POST /enroll` | 报名，幂等 |
+| `enroll_class` | `POST /enroll` | 报名，幂等 |
 | `list_my_enrollments` | `GET /enrollments` | 当前登录人的报名记录 |
 
 `GET /content` 是页面渲染载荷、`GET /admin/enrollments` 是管理台视图（需 `role=admin`），都不在连接器暴露——公开连接器只申请业务所需最小权限。旧包里的完成回写（`learner_id` + `task_id` + `status`）随学习云端点一起下线，README 与 SKILL 里的归属核对、去重两段论述作废：报名归属现在由服务端从令牌 `sub` 取（`store.Enrollment.Subject`），幂等由服务端保证（同人同班 `created=false` 返回既有记录），都不再依赖客户端自觉。
@@ -37,7 +37,7 @@ provider 已重写为自持内容服务（v0.1.0-beta.1 起上游只有 qtcloud-
 | 401 | `token_expired` | 已过期 | 重建令牌 |
 | 502 | `auth upstream unavailable` | 身份云故障，不放行 | 稍后重试 |
 
-`/courses`、`/cohorts`、`/content`、`/healthz` 是公开只读，不校验令牌。不选 `server-side` OAuth：qtclass 没有对外的 OAuth 授权端点，PAT 是现成可用的授权形态。
+`/courses`、`/classes`、`/content`、`/healthz` 是公开只读，不校验令牌。不选 `server-side` OAuth：qtclass 没有对外的 OAuth 授权端点，PAT 是现成可用的授权形态。
 
 ## 提交前待补
 

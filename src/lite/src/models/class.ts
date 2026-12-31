@@ -4,14 +4,14 @@
 import type { CourseKey } from 'quanttide-course'
 import { currentContent } from '../services/content'
 
-export type CohortStatus = 'recruiting' | 'running' | 'closed'
+export type ClassStatus = 'recruiting' | 'running' | 'closed'
 
-export interface Cohort {
+export interface Class {
   id: string
   /** 关联课程键（课程云 Course.name / 课堂课程 slug） */
   course: CourseKey
   name: string
-  status: CohortStatus
+  status: ClassStatus
   start?: string
   quota?: string
   window?: string
@@ -20,20 +20,20 @@ export interface Cohort {
   sections?: { label: string; items: string[] }[]
 }
 
-export const COHORT_STATUS_LABEL: Record<CohortStatus, string> = {
+export const CLASS_STATUS_LABEL: Record<ClassStatus, string> = {
   recruiting: '招生中',
   running: '进行中',
   closed: '已结课',
 }
 
-export function allCohorts(): Cohort[] {
-  return currentContent().cohorts
+export function allClasses(): Class[] {
+  return currentContent().classes
 }
 
-export function cohortsOf(courseSlug: string): Cohort[] {
-  return allCohorts().filter((item) => item.course === courseSlug)
+export function classesOf(courseSlug: string): Class[] {
+  return allClasses().filter((item) => item.course === courseSlug)
 }
 
-export function cohortById(id: string): Cohort | undefined {
-  return allCohorts().find((item) => item.id === id)
+export function classById(id: string): Class | undefined {
+  return allClasses().find((item) => item.id === id)
 }

@@ -17,7 +17,7 @@ void main() {
         return http.Response(
           jsonEncode({
             'enrollments': [
-              {'subject': 's1', 'username': 'alice', 'cohortId': 'ai-programming-1', 'createdAt': '2026-12-08T10:00:00Z'},
+              {'subject': 's1', 'username': 'alice', 'classId': 'ai-programming-1', 'createdAt': '2026-12-08T10:00:00Z'},
             ],
             'counts': {'ai-programming-1': 1},
           }),
@@ -34,16 +34,16 @@ void main() {
       expect(board.counts['ai-programming-1'], 1);
     });
 
-    test('cohortId 过滤走查询参数', () async {
+    test('classId 过滤走查询参数', () async {
       late http.Request seen;
       final client = MockClient((req) async {
         seen = req;
         return http.Response(jsonEncode({'enrollments': [], 'counts': {}}), 200);
       });
 
-      await apiWith(client).fetch(cohortId: 'ai-creative-1');
+      await apiWith(client).fetch(classId: 'ai-creative-1');
 
-      expect(seen.url.queryParameters['cohortId'], 'ai-creative-1');
+      expect(seen.url.queryParameters['classId'], 'ai-creative-1');
     });
 
     test('没登录直接抛 401，不发请求', () async {

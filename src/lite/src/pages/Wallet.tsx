@@ -73,7 +73,7 @@ function Wallet() {
         </Link>
         <div className="mineCard">
           <p className="mineHint">登录后查看余额、代金券与消费记录</p>
-          <button type="button" className="cohortEnrollButton" onClick={() => setLoginOpen(true)}>
+          <button type="button" className="classEnrollButton" onClick={() => setLoginOpen(true)}>
             登录
           </button>
         </div>

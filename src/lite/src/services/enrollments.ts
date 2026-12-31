@@ -6,20 +6,20 @@ import { LEARN_API_BASE_URL } from './content'
 
 /** 报名记录：学习云实体（本仓只用到列表与报名两个服务端返回形状） */
 export interface Enrollment {
-  /** 学习云报名记录 id（进度接口按它取；老载荷不带时退回 cohortId，见 progress.ts） */
+  /** 学习云报名记录 id（进度接口按它取；老载荷不带时退回 classId，见 progress.ts） */
   id?: string
   subject: string
   username: string
-  cohortId: string
+  classId: string
   createdAt: string
 }
 
-/** 学习云载荷可能用的键名：classId / class_id 与 cohortId 同义 */
+/** 学习云载荷可能用的键名：classId / class_id 与 classId 同义 */
 type RawEnrollment = {
   id?: string | number
   subject?: string
   username?: string
-  cohortId?: string
+  classId?: string
   classId?: string
   class_id?: string
   learner_id?: string
@@ -28,15 +28,15 @@ type RawEnrollment = {
 
 /** 学习云回的报名记录 → 本端形状；缺班级 id 视为载荷不对，不静默成空记录 */
 function normalizeEnrollment(raw: RawEnrollment): Enrollment {
-  const cohortId = raw.cohortId ?? raw.classId ?? raw.class_id
-  if (!cohortId) {
+  const classId = raw.classId ?? raw.classId ?? raw.class_id
+  if (!classId) {
     throw new EnrollmentError('报名数据格式不对')
   }
   return {
     id: raw.id === undefined || raw.id === null ? undefined : String(raw.id),
     subject: raw.subject ?? '',
     username: raw.username ?? '',
-    cohortId,
+    classId,
     createdAt: raw.createdAt ?? '',
   }
 }
@@ -112,8 +112,8 @@ export async function listEnrollments(token: string, sub?: string): Promise<Enro
 }
 
 /** 报名一个班（报名自己）：POST /classes/{id}/enrollments；重复报名不报错，服务端返回既有记录 */
-export async function enrollCohort(token: string, cohortId: string): Promise<Enrollment> {
-  const body = (await request(`/classes/${encodeURIComponent(cohortId)}/enrollments`, token, {
+export async function enrollClass(token: string, classId: string): Promise<Enrollment> {
+  const body = (await request(`/classes/${encodeURIComponent(classId)}/enrollments`, token, {
     method: 'POST',
     body: JSON.stringify({}),
   })) as { enrollment?: RawEnrollment } & RawEnrollment

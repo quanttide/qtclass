@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 班级模型与文件统一为 class：`cohort_state.dart` / `cohort_api.dart` / `cohort_screen.dart` / `cohort_detail_screen.dart` 改为 `class_*.dart`，`Cohort*` 类型与 `_cohort*` 字段改为 `Class*` / `_class*`
+
 ### Removed
 
 - 班级写回下线：provider 移除 `PUT /admin/cohorts/{id}`，工作台班级页改为只读——删除 `CohortApi.writeBack`、`CohortSink`、`CohortState` 三态迁移与 `nextPhase`、班级详情的「下一步」「编辑字段」按钮及相关测试；首页待处理只按报名人数列出

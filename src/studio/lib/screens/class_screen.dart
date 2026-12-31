@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
 
-import '../models/cohort_state.dart';
+import '../models/class_state.dart';
 import '../models/enrollment.dart';
 import '../services/auth_events.dart';
-import '../services/cohort_api.dart';
+import '../services/class_api.dart';
 import '../services/course_service.dart';
 import '../services/enrollment_api.dart';
 import '../theme/studio_theme.dart';
 import '../widgets/common/state_views.dart';
 import '../widgets/common/status_tag.dart';
 import '../widgets/common/studio_page.dart';
-import 'cohort_detail_screen.dart';
+import 'class_detail_screen.dart';
 import 'login_screen.dart';
 
 /// 工作台 · 班级 — 开班计划、招生状态与报名数据（管理员）。
 ///
-/// 班级来自 provider `GET /cohorts`，报名来自 `GET /admin/enrollments`（只读）；
+/// 班级来自 provider `GET /classes`，报名来自 `GET /admin/enrollments`（只读）；
 /// 列表只展示班级摘要，开班字段与名单进入班级详情；班级只读，状态与字段由学习云写入面管理。
-class CohortScreen extends StatefulWidget {
-  const CohortScreen({super.key, this.enrollmentApi, this.cohortApi});
+class ClassScreen extends StatefulWidget {
+  const ClassScreen({super.key, this.enrollmentApi, this.classApi});
 
   /// 报名数据源；测试注入，缺省走网关。
   final EnrollmentApi? enrollmentApi;
 
   /// 班级数据源；测试注入，缺省走网关。
-  final CohortApi? cohortApi;
+  final ClassApi? classApi;
 
   @override
-  State<CohortScreen> createState() => _CohortScreenState();
+  State<ClassScreen> createState() => _ClassScreenState();
 }
 
-class _CohortScreenState extends State<CohortScreen> {
+class _ClassScreenState extends State<ClassScreen> {
   static const _statusLabels = <String, String>{
     'all': '全部状态',
     'recruiting': '招生中',
@@ -39,17 +39,17 @@ class _CohortScreenState extends State<CohortScreen> {
   };
 
   late final EnrollmentApi _api = widget.enrollmentApi ?? EnrollmentApi();
-  late final CohortApi _cohortApi = widget.cohortApi ?? CohortApi();
+  late final ClassApi _classApi = widget.classApi ?? ClassApi();
   final TextEditingController _search = TextEditingController();
 
   EnrollmentBoard? _board;
-  List<CohortState>? _cohorts;
+  List<ClassState>? _classes;
   String? _boardError;
   bool _needsAdmin = false;
   bool _needsLogin = false;
   bool _boardLoading = true;
-  String? _cohortsError;
-  bool _cohortsLoading = true;
+  String? _classesError;
+  bool _classesLoading = true;
   String _query = '';
   String _statusFilter = 'all';
 
@@ -57,7 +57,7 @@ class _CohortScreenState extends State<CohortScreen> {
   void initState() {
     super.initState();
     AuthEvents.revision.addListener(_onAuthChanged);
-    _loadCohorts();
+    _loadClasses();
     _loadBoard();
   }
 
@@ -72,29 +72,29 @@ class _CohortScreenState extends State<CohortScreen> {
     if (mounted) _loadBoard();
   }
 
-  Future<void> _loadCohorts() async {
+  Future<void> _loadClasses() async {
     setState(() {
-      _cohortsLoading = true;
-      _cohortsError = null;
+      _classesLoading = true;
+      _classesError = null;
     });
     try {
-      final rows = await _cohortApi.fetch();
+      final rows = await _classApi.fetch();
       if (!mounted) return;
       setState(() {
-        _cohorts = rows;
-        _cohortsLoading = false;
+        _classes = rows;
+        _classesLoading = false;
       });
-    } on CohortApiException catch (e) {
+    } on ClassApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _cohortsError = e.message;
-        _cohortsLoading = false;
+        _classesError = e.message;
+        _classesLoading = false;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _cohortsError = '班级加载失败，请稍后重试';
-        _cohortsLoading = false;
+        _classesError = '班级加载失败，请稍后重试';
+        _classesLoading = false;
       });
     }
   }
@@ -140,50 +140,50 @@ class _CohortScreenState extends State<CohortScreen> {
     if (ok == true) await _loadBoard();
   }
 
-  String _labelOf(CohortState c) =>
+  String _labelOf(ClassState c) =>
       '${CourseService.byId(c.course)?.name ?? c.course} · ${c.name}';
 
-  static StatusTone _toneOf(CohortPhase phase) => switch (phase) {
-    CohortPhase.recruiting => StatusTone.info,
-    CohortPhase.running => StatusTone.brand,
-    CohortPhase.closed => StatusTone.neutral,
+  static StatusTone _toneOf(ClassPhase phase) => switch (phase) {
+    ClassPhase.recruiting => StatusTone.info,
+    ClassPhase.running => StatusTone.brand,
+    ClassPhase.closed => StatusTone.neutral,
   };
 
-  List<CohortState> get _filtered {
+  List<ClassState> get _filtered {
     final q = _query.trim().toLowerCase();
     return [
-      for (final c in _cohorts ?? const <CohortState>[])
+      for (final c in _classes ?? const <ClassState>[])
         if ((q.isEmpty || _labelOf(c).toLowerCase().contains(q)) &&
             (_statusFilter == 'all' || c.phase.name == _statusFilter))
           c,
     ];
   }
 
-  Future<void> _openDetail(CohortState c) async {
+  Future<void> _openDetail(ClassState c) async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (_) => CohortDetailScreen(
-          cohortId: c.id,
-          cohortApi: _cohortApi,
+        builder: (_) => ClassDetailScreen(
+          classId: c.id,
+          classApi: _classApi,
           enrollmentApi: _api,
         ),
       ),
     );
     if (!mounted) return;
-    await _loadCohorts();
+    await _loadClasses();
     await _loadBoard();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cohorts = _cohorts;
+    final classes = _classes;
     return StudioPage(
       title: '班级',
       description: '管理开班计划、招生和学员',
       children: [
         _enrollmentBar(context),
         const SizedBox(height: 12),
-        if (cohorts != null && cohorts.isNotEmpty) ...[
+        if (classes != null && classes.isNotEmpty) ...[
           _buildToolbar(context),
           const SizedBox(height: 16),
         ],
@@ -300,14 +300,14 @@ class _CohortScreenState extends State<CohortScreen> {
   }
 
   List<Widget> _buildBody(BuildContext context) {
-    if (_cohorts == null) {
-      if (_cohortsLoading) return const [LoadingView('班级加载中…')];
+    if (_classes == null) {
+      if (_classesLoading) return const [LoadingView('班级加载中…')];
       return [
-        ErrorView(message: _cohortsError ?? '班级未加载', onRetry: _loadCohorts),
+        ErrorView(message: _classesError ?? '班级未加载', onRetry: _loadClasses),
       ];
     }
-    final cohorts = _cohorts!;
-    if (cohorts.isEmpty) return const [EmptyView('没有班级')];
+    final classes = _classes!;
+    if (classes.isEmpty) return const [EmptyView('没有班级')];
     final filtered = _filtered;
     if (filtered.isEmpty) return const [EmptyView('没有匹配的班级')];
 
@@ -321,7 +321,7 @@ class _CohortScreenState extends State<CohortScreen> {
     ];
   }
 
-  Widget _table(BuildContext context, List<CohortState> rows) {
+  Widget _table(BuildContext context, List<ClassState> rows) {
     return Container(
       decoration: BoxDecoration(
         color: StudioColors.surface,
@@ -434,7 +434,7 @@ class _CohortScreenState extends State<CohortScreen> {
     );
   }
 
-  Widget _cards(BuildContext context, List<CohortState> rows) {
+  Widget _cards(BuildContext context, List<ClassState> rows) {
     return Column(
       children: [
         for (final c in rows)

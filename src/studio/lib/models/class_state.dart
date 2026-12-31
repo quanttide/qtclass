@@ -1,10 +1,10 @@
-/// 班级展示模型 — cohort 正本在学习云 `Class`（`GET /cohorts` 原样下发），
+/// 班级展示模型 — class 正本在学习云 `Class`（`GET /classes` 原样下发），
 /// studio 只读展示；状态与字段的写入由学习云写入面管理，本端不提供写回。
 ///
 /// 三态与 provider `status` 对齐：招生中 → 进行中 → 已结课；
 /// 开班日期 / 限额 / 报名窗口 / 报名条件无事实留空、不编。
-class CohortState {
-  /// 对齐 lite cohorts 的 id，如 `ai-programming-1`。
+class ClassState {
+  /// 对齐 lite classes 的 id，如 `ai-programming-1`。
   final String id;
 
   /// 课程名（对齐 lite 的 course 字段）。
@@ -14,7 +14,7 @@ class CohortState {
   final String name;
 
   /// 当前状态。
-  final CohortPhase phase;
+  final ClassPhase phase;
 
   /// 开班日期，如「11 月 25 日」；无事实为 null。
   final String? start;
@@ -28,7 +28,7 @@ class CohortState {
   /// 报名条件（交成品口径）；无事实为 null。
   final String? apply;
 
-  const CohortState({
+  const ClassState({
     required this.id,
     required this.course,
     required this.name,
@@ -41,7 +41,7 @@ class CohortState {
 
   /// 从 JSON 构造；无事实字段缺省 null。
   /// 状态取 provider 的 `status`（兼容旧字段名 `phase`）。
-  factory CohortState.fromJson(Map<String, dynamic> json) => CohortState(
+  factory ClassState.fromJson(Map<String, dynamic> json) => ClassState(
     id: json['id'] as String,
     course: json['course'] as String? ?? '',
     name: json['name'] as String? ?? '',
@@ -64,18 +64,18 @@ class CohortState {
   };
 }
 
-CohortPhase _parsePhase(Object? raw) => CohortPhase.values.firstWhere(
+ClassPhase _parsePhase(Object? raw) => ClassPhase.values.firstWhere(
   (e) => e.name == raw,
-  orElse: () => CohortPhase.recruiting,
+  orElse: () => ClassPhase.recruiting,
 );
 
-/// 班级三态（标签与 lite 的 COHORT_STATUS_LABEL 一致）。
-enum CohortPhase {
+/// 班级三态（标签与 lite 的 CLASS_STATUS_LABEL 一致）。
+enum ClassPhase {
   recruiting('招生中'),
   running('进行中'),
   closed('已结课');
 
-  const CohortPhase(this.label);
+  const ClassPhase(this.label);
 
   /// 中文标签。
   final String label;

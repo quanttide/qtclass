@@ -6,6 +6,10 @@
 
 ### Changed
 
+- 文档按班级口径统一为 class：Provider API 参考的 `/classes` 路由、`/content` 的 `classes` 键、`classId` 字段与 `class not found` 等错误码同步改写
+
+### Changed
+
 - `docs/dev-guide/provider.md` 重写：删去无代码依据的办公云一行，按一次请求、四家上游分工、写入口、关联方式与边界重述，补身份云与支付云
 - 移除管理员改班级接口 `PUT /admin/cohorts/{id}` 的契约与说明（provider 不再代理班级写回）；Studio 页面参考的班级详情去掉了「下一步」「编辑字段」按钮，首页待处理改按报名人数列出
 

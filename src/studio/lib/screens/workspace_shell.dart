@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../theme/studio_theme.dart';
 import '../widgets/common/account_entry.dart';
-import 'cohort_detail_screen.dart';
-import 'cohort_screen.dart';
+import 'class_detail_screen.dart';
+import 'class_screen.dart';
 import 'course_list_screen.dart';
 import 'home_screen.dart';
 import 'wallet_admin_screen.dart';
@@ -19,14 +19,14 @@ class WorkspaceShell extends StatefulWidget {
     super.key,
     this.homeScreen,
     this.courseListScreen,
-    this.cohortScreen,
+    this.classScreen,
     this.walletScreen,
   });
 
   /// 测试注入用；缺省走真实页面。
   final Widget? homeScreen;
   final Widget? courseListScreen;
-  final Widget? cohortScreen;
+  final Widget? classScreen;
   final Widget? walletScreen;
 
   @override
@@ -35,7 +35,7 @@ class WorkspaceShell extends StatefulWidget {
 
 class _WorkspaceShellState extends State<WorkspaceShell> {
   int _index = 0;
-  final GlobalKey<NavigatorState> _cohortNavKey = GlobalKey<NavigatorState>();
+  final GlobalKey<NavigatorState> _classNavKey = GlobalKey<NavigatorState>();
 
   static const _labels = ['首页', '课程', '班级', '账目'];
   static const _icons = [
@@ -47,13 +47,13 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
 
   void _go(int index) => setState(() => _index = index);
 
-  void _openCohort(String cohortId) {
+  void _openClass(String classId) {
     _go(2);
-    if (widget.cohortScreen != null) return;
+    if (widget.classScreen != null) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _cohortNavKey.currentState?.push(
+      _classNavKey.currentState?.push(
         MaterialPageRoute(
-          builder: (_) => CohortDetailScreen(cohortId: cohortId),
+          builder: (_) => ClassDetailScreen(classId: classId),
         ),
       );
     });
@@ -71,16 +71,16 @@ class _WorkspaceShellState extends State<WorkspaceShell> {
         widget.homeScreen ??
         HomeScreen(
           onOpenCourses: () => _go(1),
-          onOpenCohorts: () => _go(2),
-          onOpenCohort: _openCohort,
+          onOpenClasses: () => _go(2),
+          onOpenClass: _openClass,
         );
     final courses =
         widget.courseListScreen ?? _nested(const CourseListScreen());
-    final cohorts =
-        widget.cohortScreen ??
-        _nested(const CohortScreen(), key: _cohortNavKey);
+    final classes =
+        widget.classScreen ??
+        _nested(const ClassScreen(), key: _classNavKey);
     final wallet = widget.walletScreen ?? _nested(const WalletAdminScreen());
-    final pages = [home, courses, cohorts, wallet];
+    final pages = [home, courses, classes, wallet];
 
     return Scaffold(
       body: LayoutBuilder(

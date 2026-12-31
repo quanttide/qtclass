@@ -14,24 +14,24 @@ import requests
 from conftest import User
 
 
-def _list_cohorts(http: requests.Session, prov: str, token: str) -> list[str]:
+def _list_classes(http: requests.Session, prov: str, token: str) -> list[str]:
     resp = http.get(
         f"{prov}/enrollments",
         headers={"Authorization": f"Bearer {token}"},
         timeout=20,
     )
     assert resp.status_code == 200, f"取名单失败 {resp.status_code}: {resp.text[:300]}"
-    return [e["cohortId"] for e in resp.json()["enrollments"]]
+    return [e["classId"] for e in resp.json()["enrollments"]]
 
 
 def test_records_survive_provider_restart(
-    stack, http: requests.Session, prov: str, user: User, recruiting_cohort: str, enroll
+    stack, http: requests.Session, prov: str, user: User, recruiting_class: str, enroll
 ) -> None:
     # 自备前置：名单为空就先报一个名，单跑本场景也不缺前置
-    before = _list_cohorts(http, prov, user.token)
+    before = _list_classes(http, prov, user.token)
     if not before:
-        enroll(recruiting_cohort)
-        before = _list_cohorts(http, prov, user.token)
+        enroll(recruiting_class)
+        before = _list_classes(http, prov, user.token)
     assert before, "报名名单为空，无从验证落盘"
 
     stack.restart_provider()
@@ -48,5 +48,5 @@ def test_records_survive_provider_restart(
     else:
         raise AssertionError("重启后 provider 没恢复")
 
-    after = _list_cohorts(http, prov, user.token)
+    after = _list_classes(http, prov, user.token)
     assert after == before, f"重启后名单变了：{before} → {after}"

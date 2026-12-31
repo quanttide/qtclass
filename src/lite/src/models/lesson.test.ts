@@ -23,7 +23,7 @@ function install(lessons: Lesson[]): void {
     version: 4,
     levels: [],
     courses: [],
-    cohorts: [],
+    classes: [],
     examples: [],
     lessons,
   } as unknown as Content)

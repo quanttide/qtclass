@@ -21,7 +21,7 @@ func (f *fakeLearning) ListClasses(context.Context) ([]learn.Class, error) {
 }
 
 // 班级原样来自学习云：核心字段与展示投影（signup / note / sections）都由学习云下发，qtclass 不合并、不另存。
-func TestCohortsForwardsLearningClasses(t *testing.T) {
+func TestClassesForwardsLearningClasses(t *testing.T) {
 	fake := &fakeLearning{classes: []learn.Class{
 		{
 			ID: "demo-a", Course: "c1", Name: "首期", Status: "running", Quota: "免费 5 名",
@@ -34,9 +34,9 @@ func TestCohortsForwardsLearningClasses(t *testing.T) {
 	}}
 	src := NewAggregate(nil, fake)
 
-	raw, err := src.Cohorts()
+	raw, err := src.Classes()
 	if err != nil {
-		t.Fatalf("Cohorts: %v", err)
+		t.Fatalf("Classes: %v", err)
 	}
 	var rows []map[string]any
 	if err := json.Unmarshal(raw, &rows); err != nil {
@@ -64,12 +64,12 @@ func TestCohortsForwardsLearningClasses(t *testing.T) {
 	}
 }
 
-func TestCohortsEmptyAndRequiresLearning(t *testing.T) {
-	raw, err := NewAggregate(nil, &fakeLearning{}).Cohorts()
+func TestClassesEmptyAndRequiresLearning(t *testing.T) {
+	raw, err := NewAggregate(nil, &fakeLearning{}).Classes()
 	if err != nil || string(raw) != "[]" {
 		t.Fatalf("空班级表应下发 []: raw=%s err=%v", raw, err)
 	}
-	if _, err := NewAggregate(nil, nil).Cohorts(); err == nil {
+	if _, err := NewAggregate(nil, nil).Classes(); err == nil {
 		t.Fatal("未配置学习云应报错")
 	}
 }

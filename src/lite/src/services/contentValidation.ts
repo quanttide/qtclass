@@ -76,7 +76,7 @@ function expectEnum<T extends string>(
   return value as T
 }
 
-const COHORT_STATUSES = ['recruiting', 'running', 'closed'] as const
+const CLASS_STATUSES = ['recruiting', 'running', 'closed'] as const
 const LESSON_STATUSES = ['draft', 'published'] as const
 
 /** 学年字典项：返回校验过的 key（由调用方查重） */
@@ -102,17 +102,17 @@ function validateCourse(raw: unknown, path: string): void {
   expectBoolean(course, 'online', path)
 }
 
-function validateCohort(raw: unknown, path: string): void {
-  const cohort = expectObj(raw, path)
-  expectString(cohort, 'id', path)
-  expectString(cohort, 'course', path)
-  expectString(cohort, 'name', path)
-  expectEnum(cohort, 'status', COHORT_STATUSES, path)
+function validateClass(raw: unknown, path: string): void {
+  const cls = expectObj(raw, path)
+  expectString(cls, 'id', path)
+  expectString(cls, 'course', path)
+  expectString(cls, 'name', path)
+  expectEnum(cls, 'status', CLASS_STATUSES, path)
   for (const key of ['start', 'quota', 'window', 'apply', 'note']) {
-    optionalString(cohort, key, path)
+    optionalString(cls, key, path)
   }
-  if (cohort.sections !== undefined) {
-    const sections = expectArray(cohort.sections, `${path}.sections`)
+  if (cls.sections !== undefined) {
+    const sections = expectArray(cls.sections, `${path}.sections`)
     sections.forEach((rawSection, i) => {
       const sectionPath = `${path}.sections[${i}]`
       const section = expectObj(rawSection, sectionPath)
@@ -282,7 +282,7 @@ export function parseContent(body: unknown): Content {
   if (body.version !== SUPPORTED_CONTENT_VERSION) {
     fail(`内容版本 ${body.version} 与本端不兼容（本端支持 ${SUPPORTED_CONTENT_VERSION}）`)
   }
-  for (const key of ['levels', 'courses', 'cohorts', 'examples', 'lessons'] as const) {
+  for (const key of ['levels', 'courses', 'classes', 'examples', 'lessons'] as const) {
     if (!Array.isArray(body[key])) {
       fail(`内容载荷缺 ${key}`)
     }
@@ -296,7 +296,7 @@ export function parseContent(body: unknown): Content {
     levelKeys.add(key)
   })
   expectArray(body.courses, 'courses').forEach((item, i) => validateCourse(item, `courses[${i}]`))
-  expectArray(body.cohorts, 'cohorts').forEach((item, i) => validateCohort(item, `cohorts[${i}]`))
+  expectArray(body.classes, 'classes').forEach((item, i) => validateClass(item, `classes[${i}]`))
   expectArray(body.examples, 'examples').forEach((item, i) =>
     validateExample(item, `examples[${i}]`),
   )

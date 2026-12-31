@@ -40,7 +40,7 @@ describe('内容服务', () => {
     expect(content.levels.length).toBe(testContent.levels.length)
     expect(content.courses.length).toBe(testContent.courses.length)
     expect(content.lessons.length).toBe(testContent.lessons.length)
-    expect(content.cohorts.length).toBe(testContent.cohorts.length)
+    expect(content.classes.length).toBe(testContent.classes.length)
     expect(content.examples.length).toBe(testContent.examples.length)
   })
 

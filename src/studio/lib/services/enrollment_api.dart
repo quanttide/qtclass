@@ -25,8 +25,8 @@ class EnrollmentApi {
 
   static String defaultBaseUrl() => ProviderConfig.baseUrl;
 
-  /// 取报名视图。可选 [cohortId] 只取该班明细（counts 不受影响）。
-  Future<EnrollmentBoard> fetch({String? cohortId}) async {
+  /// 取报名视图。可选 [classId] 只取该班明细（counts 不受影响）。
+  Future<EnrollmentBoard> fetch({String? classId}) async {
     final token = await _tokenProvider();
     if (token == null || token.isEmpty) {
       throw const EnrollmentApiException('未登录：报名数据需要管理员账号', 401);
@@ -34,7 +34,7 @@ class EnrollmentApi {
     final uri = ProviderConfig.uri(
       '/admin/enrollments',
       baseUrl: baseUrl,
-      query: cohortId == null ? null : {'cohortId': cohortId},
+      query: classId == null ? null : {'classId': classId},
     );
     final resp = await _client
         .get(uri, headers: {'Authorization': 'Bearer $token'})

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 班级模型与文案统一为 class：`models/cohort.ts` → `models/class.ts`，`Cohort*` / `cohorts` / `cohortId` 改为 `Class*` / `classes` / `classId`，样式类与内容载荷键同步改名为 class
+
 ## [0.7.3] - 2026-12-28
 
 ### Added（相对正式基线 `v0.7.2`）

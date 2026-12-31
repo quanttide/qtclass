@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed（破坏性）
+
+- 班级口径统一为 class：`GET /cohorts` → `GET /classes`，`/content` 载荷键 `cohorts` → `classes`，报名入参与响应字段 `cohortId` → `classId`，后台过滤参数 `?cohortId=` → `?classId=`，错误码改为 `classId required` / `class not found` / `class not open for enrollment`；内部 `Cohort*` 类型、文件与路由处理器统一直读改为 `Class*`
+
 ### Removed
 
 - 移除班级写回接口 `PUT /admin/cohorts/{id}`（连同 `internal/handler` 班级处理器、`content.UpdateCohort`、`learn.UpdateClass` 与对应测试）：班级状态与字段由学习云自己的写入面管理，课堂端不再代理管理写入

@@ -8,8 +8,8 @@ import { LEARN_API_BASE_URL, resetContentForTest } from '../services/content'
 const USERINFO = { sub: 'sub-1', username: 'zhangsan', email: 'zhangsan@example.com', nickname: '张三' }
 
 /** 一条报名记录：班级取夹具里真实存在的期次 */
-function enrollment(id: string, cohortId: string, createdAt: string) {
-  return { id, cohortId, subject: 'sub-1', username: 'zhangsan', createdAt }
+function enrollment(id: string, classId: string, createdAt: string) {
+  return { id, classId, subject: 'sub-1', username: 'zhangsan', createdAt }
 }
 
 const CODE = enrollment('enr-code', 'demo-programming-1', '2026-12-08T00:00:00Z')

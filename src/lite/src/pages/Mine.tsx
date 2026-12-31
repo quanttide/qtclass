@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { useEnrollments } from '../components/enrollmentContext'
-import { cohortById, COHORT_STATUS_LABEL } from '../models/cohort'
+import { classById, CLASS_STATUS_LABEL } from '../models/class'
 import { getCourse } from '../models/course'
 import { ROUTE_PATHS } from '../routes'
 
@@ -48,15 +48,15 @@ function Mine() {
           <p className="mineHint">我报的班</p>
           <ul className="mineEnrollList">
             {enrolled.map((id) => {
-              const cohort = cohortById(id)
+              const cls = classById(id)
               return (
                 <li key={id} className="mineEnrollItem">
                   <span className="mineEnrollName">
-                    {cohort ? `${getCourse(cohort.course)?.name ?? cohort.course} · ${cohort.name}` : id}
+                    {cls ? `${getCourse(cls.course)?.name ?? cls.course} · ${cls.name}` : id}
                   </span>
-                  {cohort && (
-                    <span className={`cohortBadge ${cohort.status}`}>
-                      {COHORT_STATUS_LABEL[cohort.status]}
+                  {cls && (
+                    <span className={`classBadge ${cls.status}`}>
+                      {CLASS_STATUS_LABEL[cls.status]}
                     </span>
                   )}
                 </li>

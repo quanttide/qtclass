@@ -30,9 +30,9 @@ func (h *ContentHandler) Content(w http.ResponseWriter, _ *http.Request) {
 	h.serve(w, h.src.Content)
 }
 
-// Cohorts GET /cohorts：班级载荷（招生状态、限额、报名窗口与入口）。
-func (h *ContentHandler) Cohorts(w http.ResponseWriter, _ *http.Request) {
-	h.serve(w, h.src.Cohorts)
+// Classes GET /classes：班级载荷（招生状态、限额、报名窗口与入口）。
+func (h *ContentHandler) Classes(w http.ResponseWriter, _ *http.Request) {
+	h.serve(w, h.src.Classes)
 }
 
 func (h *ContentHandler) serve(w http.ResponseWriter, load func() ([]byte, error)) {

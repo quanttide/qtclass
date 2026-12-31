@@ -9,7 +9,7 @@ export interface EnrollmentContextValue {
   /** 已报名的班级 id：课程详情、我的页判断「已报名」用 */
   ids: string[]
   /** 报名一个班；成功后名单即时更新，失败原样抛出（由页面展示提示） */
-  enroll: (cohortId: string) => Promise<void>
+  enroll: (classId: string) => Promise<void>
 }
 
 const unavailableEnroll = async () => {

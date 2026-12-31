@@ -9,7 +9,7 @@ qtclass-provider 的目录约定、改动流程与发版口径。项目介绍与
 | `cmd/server/` | 进程入口与路由组装（`buildRouter`）；新增端点在这里挂一行 |
 | `internal/config/` | 环境变量集中读取与派生（`AuthBase`），别处不直接读 `os.Getenv` |
 | `internal/auth/` | 本地 RS256 验签中间件与认证主体上下文（`authtest/` 为测试密钥与令牌工具） |
-| `internal/content/` | 上游聚合与装配：`Source` 接口（`Courses` / `Cohorts` / `Content` / `UpdateCohort`），课程云与学习云两者装配；无自有存储 |
+| `internal/content/` | 上游聚合与装配：`Source` 接口（`Courses` / `Classes` / `Content`），课程云与学习云两者装配；无自有存储 |
 | `internal/learn/` | 学习云客户端（班级与报名） |
 | `internal/handler/` | HTTP 处理器：内容下发、身份转发、班级/报名代理；不存数据、不读盘 |
 | `docs/dev-guide/` | 设计取舍留档（云回归、账号与支付），一次决策一篇，带日期 |
@@ -43,12 +43,11 @@ qtclass-provider 的目录约定、改动流程与发版口径。项目介绍与
 | 未带或无效令牌 | 401 | `authorization_required`（签名不符 / 畸形 / 缺凭据） |
 | 令牌已过期 | 401 | `token_expired` |
 | 身份云故障（`/me` 资料与管理员角色回查） | 502 | `auth_upstream_unavailable` |
-| 班不在班级表 | 404 | `cohort not found` |
-| 班存在但不在招 | 409 | `cohort not open for enrollment`（带实际 `status`） |
+| 班不在班级表 | 404 | `class not found` |
+| 班存在但不在招 | 409 | `class not open for enrollment`（带实际 `status`） |
 | 上游内容读不到 | 503 | `content unavailable` |
-| 上游写失败 | 500 | `cohort not saved` |
 
-上游失联与写失败都不许伪装成「没有数据」：前者 503，后者 500。
+上游失联不许伪装成「没有数据」：读不到回 503。
 
 ## 测试
 

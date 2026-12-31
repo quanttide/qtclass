@@ -26,7 +26,7 @@
 
 字段撞名：`level` 在 `lite-courses` 指难度（入门、实训），在课程云新契约指段（通识、学科、领域、职业）；课程云旧清单用 `track` 指段、`level` 指难度，与其新契约也不一致。
 
-无外键关联：`lessons.json`、`cohorts.json`、`examples.json` 的 `course` 全部按中文课名挂靠，改名即静默断链。写入 API 的校验只能守住“名字存在”，守不住“是同一门”。
+无外键关联：`lessons.json`、`classes.json`、`examples.json` 的 `course` 全部按中文课名挂靠，改名即静默断链。写入 API 的校验只能守住“名字存在”，守不住“是同一门”。
 
 三份副本：课程云 OSS、qtclass OSS、学员站本地 `public/catalog.json` 各存一份清单。仓内那份与 `lite-courses` 在 `audience`、`summary`、`modules` 上已不一致，且含未转义引号、不是合法 JSON。需核对 OSS 当前对象是何格式，若一致则学员站取数会失败。
 
@@ -38,7 +38,7 @@
 
 ## 三步走
 
-**第一步，键统一与守卫，立即可做。** 以课程云路由短名为唯一键；确认氛围编程与 AI编程 是否同一门后统一显示名；`prod` 迁到 `production-internship`。补一组跨文件一致性测试：同键必同名，`lessons` 与 `cohorts` 的 `course` 必在 `lite-courses` 名单内，两契约的键集互为课程云键集的子集。只改数据与测试，不动契约。
+**第一步，键统一与守卫，立即可做。** 以课程云路由短名为唯一键；确认氛围编程与 AI编程 是否同一门后统一显示名；`prod` 迁到 `production-internship`。补一组跨文件一致性测试：同键必同名，`lessons` 与 `classes` 的 `course` 必在 `lite-courses` 名单内，两契约的键集互为课程云键集的子集。只改数据与测试，不动契约。
 
 **第二步，投影化，随写入 API 落地。** 建一份规范清单——内容实体加展示元数据（`icon` `badge` `track` `audience` `summary` `online` 及微专业选择标记），`courses.json` 与 `lite-courses.json` 由 provider 装配时投影生成，手写面只剩一处。这是内容文件键的契约变更，按仓内清单连带改 `fileKeys`、`Assemble`、Lite 解析、e2e 与 CHANGELOG；线上载荷形状冻结，`version` 仍为 1。provider“装配只做拼接、零转写”的注释需改为“投影零手写”。
 

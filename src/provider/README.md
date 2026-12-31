@@ -34,7 +34,7 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/courses` | 课程目录契约（`{"courses":[...]}`），Studio 目录与 Lite 共用 |
-| GET | `/cohorts` | 班级载荷：学习云 `GET /classes` 的班级实体（核心字段与展示投影 `note` / `sections` 都来自学习云），原样下发；报名入口统一为 `POST /enroll`，不带外部报名链接 `signup` |
+| GET | `/classes` | 班级载荷：学习云 `GET /classes` 的班级实体（核心字段与展示投影 `note` / `sections` 都来自学习云），原样下发；报名入口统一为 `POST /enroll`，不带外部报名链接 `signup` |
 | GET | `/content` | **Lite 内容载荷**：学年字典、课程、班级、示例、课时五类一次下发，带 `version`（当前 `4`；Lite 按版本判断能否渲染） |
 | GET | `/healthz` | 健康检查 |
 
@@ -45,9 +45,9 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/me` | 账号资料：回查 qtcloud-auth `/userinfo` 的结果（令牌已由中间件本地验签） |
-| POST | `/enroll` | 报名一个班，body `{"cohortId":"..."}`；新建回 201，此前报过回 200 并带 `created:false` |
+| POST | `/enroll` | 报名一个班，body `{"classId":"..."}`；新建回 201，此前报过回 200 并带 `created:false` |
 | GET | `/enrollments` | 当前登录人的报名列表（lite 判断「已报名」用） |
-| GET | `/admin/enrollments` | 全量明细 + 各班计数，可带 `?cohortId=` 过滤；需身份云 `role=admin`，普通账号 403 |
+| GET | `/admin/enrollments` | 全量明细 + 各班计数，可带 `?classId=` 过滤；需身份云 `role=admin`，普通账号 403 |
 
 支付代理（需登录；未配置 `QTCLOUD_PAY_API_BASE` 或 qtcloud-auth 服务账号凭据时回 503 `pay unavailable`）：
 
@@ -98,7 +98,7 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 - 班级读：学习云 `GET /classes` 原样下发；
 - 报名：`POST /enroll`、`GET /enrollments`、`GET /admin/enrollments` 代理学习云。
 
-旧的本地报名 store、OSS 侧车桶（`qtclass-provider` 的 `course/examples.json`、`learn/cohorts.json`）与 `QTCLASS_CONTENT_BUCKET` / `QTCLASS_OSS_ENDPOINT` / `QTCLASS_STORE_*` 环境变量都已彻底清理；禁止再加回任何侧车存储。
+旧的本地报名 store、OSS 侧车桶（`qtclass-provider` 的 `course/examples.json`、`learn/classes.json`）与 `QTCLASS_CONTENT_BUCKET` / `QTCLASS_OSS_ENDPOINT` / `QTCLASS_STORE_*` 环境变量都已彻底清理；禁止再加回任何侧车存储。
 
 读接口失败回 503 并带明确错误文案，不把「读不到」伪装成「0 条报名」。
 

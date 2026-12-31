@@ -31,7 +31,7 @@
 ```
 oss://qtclass-provider/           cn-hangzhou · ACL private · SSE AES256 · 版本控制开
 ├── course/   courses.json (7,979) · lite-courses.json (2,924) · lessons.json (147,667) · examples.json (513)
-├── learn/    cohorts.json (3,518) · enrollments/{班}/{sub}（一条一对象，同人同班同键幂等；当前 0 条）
+├── learn/    classes.json (3,518) · enrollments/{班}/{sub}（一条一对象，同人同班同键幂等；当前 0 条）
 ├── crowd/    tasks.json (24,542)
 └── auth/     预留组，本仓无对象——身份事实源在身份云
 ```
@@ -44,7 +44,7 @@ oss://qtclass-provider/           cn-hangzhou · ACL private · SSE AES256 · �
 | `course/lite-courses.json` | Lite 课程清单 | 五门在开课程的 `name/slug/track/level/audience/summary/modules/online` |
 | `course/lessons.json` | Lite 课时 | 26 课时，steps 内 note/copy/code/link/image 五类内容块 |
 | `course/examples.json` | 课程主页示例 | 官方版示例条目 |
-| `learn/cohorts.json` | 班级载荷 | 四个班的招生状态、限额、报名窗口与条件 |
+| `learn/classes.json` | 班级载荷 | 四个班的招生状态、限额、报名窗口与条件 |
 | `crowd/tasks.json` | 实践页任务 | 试用 / 提案 / 贡献 / 反馈，带结构化 detail |
 | `learn/enrollments/{班}/{sub}` | 报名记录（写入面） | 一条一对象；键编解码见 `internal/store/ossstore.go` |
 

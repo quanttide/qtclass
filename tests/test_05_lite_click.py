@@ -88,13 +88,13 @@ def _pick_target(content: dict, enrolled: set[str]) -> tuple[str, str] | None:
     """挑一条「招生中、未报名、且课程有 slug」的班，避免「已报名」短路掉点击。"""
     by_name = {c.get("name"): c.get("slug") for c in content["courses"]}
     by_slug = {c.get("slug"): c.get("slug") for c in content["courses"]}
-    for cohort in content["cohorts"]:
-        if cohort.get("status") != "recruiting" or cohort["id"] in enrolled:
+    for class in content["classes"]:
+        if class.get("status") != "recruiting" or class["id"] in enrolled:
             continue
-        course = cohort.get("course")
+        course = class.get("course")
         slug = by_name.get(course) or by_slug.get(course)
         if slug:
-            return cohort["id"], slug
+            return class["id"], slug
     return None
 
 
@@ -106,7 +106,7 @@ def test_visitor_sees_login_prompt_only(
     if chrome is None:
         pytest.skip("未装 chrome，浏览器场景跳过")
 
-    enrolled = {r["cohortId"] for r in store_rows}
+    enrolled = {r["classId"] for r in store_rows}
     target = _pick_target(content, enrolled)
     if target is None:
         pytest.skip("没有「招生中且未报名」的班可点")
@@ -134,11 +134,11 @@ def test_clicking_enroll_updates_page_and_store(
     if chrome is None:
         pytest.skip("未装 chrome，浏览器场景跳过")
 
-    enrolled = {r["cohortId"] for r in store_rows}
+    enrolled = {r["classId"] for r in store_rows}
     target = _pick_target(content, enrolled)
     if target is None:
         pytest.skip("没有「招生中且未报名」的班可点")
-    cohort_id, slug = target
+    class_id, slug = target
 
     stack.start_lite()
     dist = QTCLASS_ROOT / "src" / "lite" / "dist"
@@ -154,5 +154,5 @@ def test_clicking_enroll_updates_page_and_store(
     )
 
     # 点击之后才落盘，所以这里重读——setup 时的快照看不到这次写入
-    landed = [r for r in load_store(stack.store_path) if r["cohortId"] == cohort_id]
-    assert landed, f"provider 落盘记录里没有 {cohort_id}（前端可能只是改了界面）"
+    landed = [r for r in load_store(stack.store_path) if r["classId"] == class_id]
+    assert landed, f"provider 落盘记录里没有 {class_id}（前端可能只是改了界面）"

@@ -25,7 +25,7 @@ const lessonStatusPublished = "published"
 // Source 是对外下发的契约入口（Studio 目录 / 班级 / Lite 载荷）。
 type Source interface {
 	Courses() ([]byte, error) // GET /courses 的课程目录（Studio 契约）
-	Cohorts() ([]byte, error) // GET /cohorts 的班级载荷
+	Classes() ([]byte, error) // GET /classes 的班级载荷
 	Content() ([]byte, error) // GET /content 的装配载荷
 }
 
@@ -122,7 +122,7 @@ type litePayload struct {
 	Version  int                 `json:"version"`
 	Levels   []liteLevel         `json:"levels"`
 	Courses  []liteCoursePayload `json:"courses"`
-	Cohorts  json.RawMessage     `json:"cohorts"`
+	Classes  json.RawMessage     `json:"classes"`
 	Examples []liteExample       `json:"examples"`
 	Lessons  []liteLessonPayload `json:"lessons"`
 }
@@ -173,8 +173,8 @@ func lessonsOfCourse(lessons []cloudLesson, c cloudCourse) []cloudLesson {
 	return out
 }
 
-func (a *aggregate) Cohorts() ([]byte, error) {
-	return a.cohortsPayload()
+func (a *aggregate) Classes() ([]byte, error) {
+	return a.classesPayload()
 }
 
 // Courses 组装 Studio 课程目录契约：只下发课程云已上架（online=true）的课程。
@@ -274,7 +274,7 @@ func examplesOfCourses(courses []cloudCourse) []liteExample {
 
 // Content 组装 Lite 内容载荷：学年字典 / 课程 / 班级 / 示例 / 课时一次下发，version 固定 4。
 func (a *aggregate) Content() ([]byte, error) {
-	rawCohorts, err := a.cohortsPayload()
+	rawClasses, err := a.classesPayload()
 	if err != nil {
 		return nil, err
 	}
@@ -370,7 +370,7 @@ func (a *aggregate) Content() ([]byte, error) {
 		Version:  ContentVersion,
 		Levels:   liteLevels,
 		Courses:  liteCourses,
-		Cohorts:  json.RawMessage(rawCohorts),
+		Classes:  json.RawMessage(rawClasses),
 		Examples: examples,
 		Lessons:  liteLessons,
 	})

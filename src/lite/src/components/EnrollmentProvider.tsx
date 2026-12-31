@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useAuth } from 'react-quanttide-auth'
 import { EnrollmentContext, type EnrollmentContextValue } from './enrollmentContext'
-import { EnrollmentError, enrollCohort, listEnrollments, type Enrollment } from '../services/enrollments'
+import { EnrollmentError, enrollClass, listEnrollments, type Enrollment } from '../services/enrollments'
 
 export function EnrollmentProvider({ children }: { children: ReactNode }) {
   const { token, info } = useAuth()
@@ -27,7 +27,7 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
         setRoster((prev) => {
           // 列表请求在途时点过报名：本地已并入的那条不能被旧列表冲掉
           if (prev.token !== token) return { token, rows }
-          const extra = prev.rows.filter((item) => !rows.some((row) => row.cohortId === item.cohortId))
+          const extra = prev.rows.filter((item) => !rows.some((row) => row.classId === item.classId))
           return { token, rows: [...rows, ...extra] }
         })
       },
@@ -43,12 +43,12 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
   }, [token, sub])
 
   const enroll = useCallback(
-    async (cohortId: string) => {
+    async (classId: string) => {
       if (!token) throw new EnrollmentError('请先登录再报名')
-      const row = await enrollCohort(token, cohortId)
+      const row = await enrollClass(token, classId)
       setRoster((prev) => {
         const rows = prev.token === token ? prev.rows : []
-        const already = rows.some((item) => item.cohortId === cohortId)
+        const already = rows.some((item) => item.classId === classId)
         return { token, rows: already ? rows : [...rows, row] }
       })
     },
@@ -57,7 +57,7 @@ export function EnrollmentProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<EnrollmentContextValue>(() => {
     const rows = roster.token === token ? roster.rows : []
-    return { rows, ids: rows.map((row) => row.cohortId), enroll }
+    return { rows, ids: rows.map((row) => row.classId), enroll }
   }, [roster, token, enroll])
 
   return <EnrollmentContext.Provider value={value}>{children}</EnrollmentContext.Provider>

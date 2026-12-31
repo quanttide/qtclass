@@ -3,7 +3,7 @@
 // 每个班自己的进度、自己的待续课时、自己的标记动作，不拿「最近一条报名」代表全部。
 // 报名名单来自 EnrollmentProvider（学习云 /enrollments）；课时进度走 services/progress.ts，
 // 以 SWR 按「登录态 + 报名 id」缓存——换班、退出、换号自然换 key；
-// 班级名与课时清单来自 provider 下发的内容快照（models/cohort.ts、models/lesson.ts）。
+// 班级名与课时清单来自 provider 下发的内容快照（models/class.ts、models/lesson.ts）。
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useSWR from 'swr'
@@ -11,7 +11,7 @@ import { useAuth } from 'react-quanttide-auth'
 import ContentGate from '../components/ContentGate'
 import { useEnrollments } from '../components/enrollmentContext'
 import PortfolioSection from '../components/portfolio/PortfolioSection'
-import { cohortById, COHORT_STATUS_LABEL } from '../models/cohort'
+import { classById, CLASS_STATUS_LABEL } from '../models/class'
 import { getCourse } from '../models/course'
 import { publishedLessonsOf } from '../models/lesson'
 import {
@@ -42,8 +42,8 @@ function createdAtOf(row: Enrollment): number {
 function ClassPlan({ enrollment }: { enrollment: Enrollment }) {
   const { token } = useAuth()
   const id = enrollmentIdOf(enrollment)
-  const cohort = cohortById(enrollment.cohortId)
-  const course = cohort ? getCourse(cohort.course) : undefined
+  const cls = classById(enrollment.classId)
+  const course = cls ? getCourse(cls.course) : undefined
 
   const progressKey = token ? `learning:progress:${token}:${id}` : null
   const {
@@ -61,7 +61,7 @@ function ClassPlan({ enrollment }: { enrollment: Enrollment }) {
 
   const doneLessons = useMemo(() => progress?.lessons ?? [], [progress])
   // 只认本期课时清单里的完成项：服务端多记的课时不会把「还剩」算成负数
-  const lessons = cohort ? publishedLessonsOf(cohort.course) : []
+  const lessons = cls ? publishedLessonsOf(cls.course) : []
   const doneInCourse = lessons.filter((lesson) => doneLessons.includes(lesson.name))
   const pendingLessons = lessons.filter((lesson) => !doneLessons.includes(lesson.name))
   const shownLessons = pendingLessons.slice(0, PENDING_LIMIT)
@@ -92,14 +92,14 @@ function ClassPlan({ enrollment }: { enrollment: Enrollment }) {
   )
 
   return (
-    <li className="learningCohortItem learningCohortPlan">
-      <div className="learningCohortHead">
-        <span className="learningCohortText">
-          <strong>{course?.name ?? (cohort ? cohort.course : '课程信息还没下发')}</strong>
-          <small>{cohort?.name ?? enrollment.cohortId}</small>
+    <li className="learningClassItem learningClassPlan">
+      <div className="learningClassHead">
+        <span className="learningClassText">
+          <strong>{course?.name ?? (cls ? cls.course : '课程信息还没下发')}</strong>
+          <small>{cls?.name ?? enrollment.classId}</small>
         </span>
-        {cohort && (
-          <span className={`cohortBadge ${cohort.status}`}>{COHORT_STATUS_LABEL[cohort.status]}</span>
+        {cls && (
+          <span className={`classBadge ${cls.status}`}>{CLASS_STATUS_LABEL[cls.status]}</span>
         )}
       </div>
 
@@ -196,7 +196,7 @@ function Learning() {
               )}
             </p>
           ) : (
-            <ul className="learningCohortList">
+            <ul className="learningClassList">
               {enrollments.map((row) => (
                 <ClassPlan key={enrollmentIdOf(row)} enrollment={row} />
               ))}

@@ -5,7 +5,7 @@ import LoginDialog from '../components/LoginDialog'
 import { getCourse } from '../models/course'
 import { levelLabel } from '../models/level'
 import { publishedLessonsOf, type Lesson } from '../models/lesson'
-import { cohortsOf, COHORT_STATUS_LABEL } from '../models/cohort'
+import { classesOf, CLASS_STATUS_LABEL } from '../models/class'
 import { examplesOf } from '../models/example'
 import { EnrollmentError } from '../services/enrollments'
 import { useEnrollments } from '../components/enrollmentContext'
@@ -21,15 +21,15 @@ function CourseDetail() {
   const [enrolling, setEnrolling] = useState<string | null>(null)
   const [enrollError, setEnrollError] = useState<string | null>(null)
 
-  const enroll = async (cohortId: string) => {
+  const enroll = async (classId: string) => {
     if (!token) {
       setLoginOpen(true)
       return
     }
-    setEnrolling(cohortId)
+    setEnrolling(classId)
     setEnrollError(null)
     try {
-      await enrollIn(cohortId)
+      await enrollIn(classId)
     } catch (err) {
       setEnrollError(err instanceof EnrollmentError ? err.message : '报名没成功，请稍后再试')
     } finally {
@@ -59,7 +59,7 @@ function CourseDetail() {
     if (last && last.phase === lesson.phase) last.items.push(lesson)
     else lessonGroups.push({ phase: lesson.phase, items: [lesson] })
   }
-  const cohorts = cohortsOf(course.slug)
+  const classes = classesOf(course.slug)
   const examples = examplesOf(course.slug)
 
   return (
@@ -88,54 +88,54 @@ function CourseDetail() {
           </section>
         )}
 
-        {cohorts.length > 0 && (
-          <section className="cohortList" aria-label="班级">
+        {classes.length > 0 && (
+          <section className="classList" aria-label="班级">
             <p className="lessonListTitle">班级</p>
             {enrollError && <p className="liteError">{enrollError}</p>}
-            {cohorts.map((cohort) => (
-              <div key={cohort.id} className="cohortRow">
-                <div className="cohortTop">
-                  <h2>{cohort.name}</h2>
-                  <span className={`cohortStatus ${cohort.status}`}>
-                    {COHORT_STATUS_LABEL[cohort.status]}
+            {classes.map((cls) => (
+              <div key={cls.id} className="classRow">
+                <div className="classTop">
+                  <h2>{cls.name}</h2>
+                  <span className={`classStatus ${cls.status}`}>
+                    {CLASS_STATUS_LABEL[cls.status]}
                   </span>
                 </div>
-                {cohort.start && (
-                  <p className="cohortField">
-                    <span className="cohortFieldLabel">开班</span>
-                    {cohort.start}
+                {cls.start && (
+                  <p className="classField">
+                    <span className="classFieldLabel">开班</span>
+                    {cls.start}
                   </p>
                 )}
-                {cohort.quota && (
-                  <p className="cohortField">
-                    <span className="cohortFieldLabel">限额</span>
-                    {cohort.quota}
+                {cls.quota && (
+                  <p className="classField">
+                    <span className="classFieldLabel">限额</span>
+                    {cls.quota}
                   </p>
                 )}
-                {cohort.window && (
-                  <p className="cohortField">
-                    <span className="cohortFieldLabel">报名窗口</span>
-                    {cohort.window}
+                {cls.window && (
+                  <p className="classField">
+                    <span className="classFieldLabel">报名窗口</span>
+                    {cls.window}
                   </p>
                 )}
-                {cohort.status === 'recruiting' &&
-                  (enrolled.includes(cohort.id) ? (
-                    <p className="cohortEnrolled">已报名</p>
+                {cls.status === 'recruiting' &&
+                  (enrolled.includes(cls.id) ? (
+                    <p className="classEnrolled">已报名</p>
                   ) : (
                     <button
                       type="button"
-                      className="cohortEnrollButton"
-                      disabled={enrolling === cohort.id}
-                      onClick={() => void enroll(cohort.id)}
+                      className="classEnrollButton"
+                      disabled={enrolling === cls.id}
+                      onClick={() => void enroll(cls.id)}
                     >
-                      {enrolling === cohort.id ? '报名中…' : token ? '报名这个班' : '登录后报名'}
+                      {enrolling === cls.id ? '报名中…' : token ? '报名这个班' : '登录后报名'}
                     </button>
                   ))}
-                {cohort.note && <p className="cohortMeta">{cohort.note}</p>}
-                {cohort.sections?.map((section) => (
-                  <div key={section.label} className="cohortSection">
-                    <p className="cohortSectionLabel">{section.label}</p>
-                    <ul className="cohortSectionList">
+                {cls.note && <p className="classMeta">{cls.note}</p>}
+                {cls.sections?.map((section) => (
+                  <div key={section.label} className="classSection">
+                    <p className="classSectionLabel">{section.label}</p>
+                    <ul className="classSectionList">
                       {section.items.map((item) => (
                         <li key={item}>{item}</li>
                       ))}

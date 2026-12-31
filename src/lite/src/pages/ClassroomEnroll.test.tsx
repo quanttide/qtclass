@@ -80,7 +80,7 @@ describe('课程页只放课程信息（班级元素已迁到学习页）', () =
 
   it('已登录且报过名：名单照拉，但课程卡不再显示「已报名」', async () => {
     login()
-    const mock = stubApi({ enrollments: [{ cohortId: 'demo-programming-1', createdAt: '2026-12-08T00:00:00Z' }] })
+    const mock = stubApi({ enrollments: [{ classId: 'demo-programming-1', createdAt: '2026-12-08T00:00:00Z' }] })
     render(<App />)
 
     const card = await screen.findByRole('link', { name: '示例编程 课程主页' })

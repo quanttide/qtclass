@@ -3,7 +3,7 @@
 // 类型只描述课堂 Lite 消费的形状，不改变各数据域的归属。
 // 众包任务面已下线：provider 不再下发 tasks / taskProgress，校验也不认这两个键。
 import type { Course } from './course'
-import type { Cohort } from './cohort'
+import type { Class } from './class'
 import type { Example } from './example'
 import type { Level } from './level'
 import type { Lesson } from './lesson'
@@ -14,7 +14,7 @@ export interface Content {
   levels: Level[]
   courses: Course[]
   /** 学习云班级 */
-  cohorts: Cohort[]
+  classes: Class[]
   /** 课程云课程实体上的示例 */
   examples: Example[]
   lessons: Lesson[]

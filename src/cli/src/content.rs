@@ -12,7 +12,7 @@ use serde_json::Value;
 /// 当前支持的 `/content` 契约版本（对齐 qtclass-provider `content.ContentVersion`）。
 pub const SUPPORTED_CONTENT_VERSION: u64 = 4;
 
-const COLLECTIONS: [&str; 5] = ["levels", "courses", "cohorts", "examples", "lessons"];
+const COLLECTIONS: [&str; 5] = ["levels", "courses", "classes", "examples", "lessons"];
 
 /// 校验通过后的载荷摘要。
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -332,7 +332,7 @@ mod tests {
                 {"key": "大一", "label": "第一学年", "sortOrder": 1}
             ],
             "courses": [{"id": "prod", "slug": "prod", "level": "大一"}],
-            "cohorts": [],
+            "classes": [],
             "examples": [],
             "lessons": [{
                 "id": "lesson-1",

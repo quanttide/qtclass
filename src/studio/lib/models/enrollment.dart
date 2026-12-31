@@ -9,8 +9,8 @@ class Enrollment {
   /// 报名时的用户名，留痕用。
   final String username;
 
-  /// 班级 id，对齐 lite cohorts 与 [CohortState.id]。
-  final String cohortId;
+  /// 班级 id，对齐 lite classes 与 [ClassState.id]。
+  final String classId;
 
   /// 报名时间。
   final DateTime? createdAt;
@@ -18,14 +18,14 @@ class Enrollment {
   const Enrollment({
     required this.subject,
     required this.username,
-    required this.cohortId,
+    required this.classId,
     this.createdAt,
   });
 
   factory Enrollment.fromJson(Map<String, dynamic> json) => Enrollment(
         subject: json['subject'] as String? ?? '',
         username: json['username'] as String? ?? '',
-        cohortId: json['cohortId'] as String? ?? '',
+        classId: json['classId'] as String? ?? '',
         createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '')?.toLocal(),
       );
 }
@@ -42,7 +42,7 @@ class EnrollmentBoard {
   static const empty = EnrollmentBoard(rows: [], counts: {});
 
   /// 某班的报名明细，按时间先后（早的在前）。
-  List<Enrollment> ofCohort(String cohortId) =>
-      rows.where((r) => r.cohortId == cohortId).toList()
+  List<Enrollment> ofClass(String classId) =>
+      rows.where((r) => r.classId == classId).toList()
         ..sort((a, b) => (a.createdAt ?? DateTime(0)).compareTo(b.createdAt ?? DateTime(0)));
 }

@@ -15,12 +15,12 @@ import (
 type Enrollment struct {
 	Subject   string    `json:"subject"`
 	Username  string    `json:"username"`
-	CohortID  string    `json:"cohortId"`
+	ClassID   string    `json:"classId"`
 	CreatedAt time.Time `json:"createdAt"`
 }
 
 type enrollRequest struct {
-	CohortID string `json:"cohortId"`
+	ClassID string `json:"classId"`
 }
 
 type enrollResponse struct {
@@ -58,11 +58,11 @@ func (h *CloudEnrollmentHandler) Enroll(w http.ResponseWriter, r *http.Request) 
 		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid body"})
 		return
 	}
-	if req.CohortID == "" {
-		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "cohortId required"})
+	if req.ClassID == "" {
+		httpx.WriteJSON(w, http.StatusBadRequest, map[string]string{"error": "classId required"})
 		return
 	}
-	row, created, err := h.Learn.Enroll(r.Context(), req.CohortID, r.Header.Get("Authorization"))
+	row, created, err := h.Learn.Enroll(r.Context(), req.ClassID, r.Header.Get("Authorization"))
 	if err != nil {
 		writeLearnEnrollError(w, err)
 		return
@@ -75,7 +75,7 @@ func (h *CloudEnrollmentHandler) Enroll(w http.ResponseWriter, r *http.Request) 
 		Enrollment: Enrollment{
 			Subject:   p.Subject,
 			Username:  row.Username,
-			CohortID:  req.CohortID,
+			ClassID:   req.ClassID,
 			CreatedAt: parseLearnTime(row.CreatedAt),
 		},
 		Created: created,
@@ -98,7 +98,7 @@ func (h *CloudEnrollmentHandler) List(w http.ResponseWriter, r *http.Request) {
 		out = append(out, Enrollment{
 			Subject:   p.Subject,
 			Username:  row.Username,
-			CohortID:  row.ClassID,
+			ClassID:   row.ClassID,
 			CreatedAt: parseLearnTime(row.CreatedAt),
 		})
 	}
@@ -110,7 +110,7 @@ func (h *CloudEnrollmentHandler) AdminList(w http.ResponseWriter, r *http.Reques
 	if !requireAdmin(w, r, h.Auth) {
 		return
 	}
-	classID := r.URL.Query().Get("cohortId")
+	classID := r.URL.Query().Get("classId")
 	rows, counts, err := h.Learn.AdminListEnrollments(r.Context(), classID, r.Header.Get("Authorization"))
 	if err != nil {
 		writeLearnReadError(w, err, "enrollment list failed")
@@ -134,7 +134,7 @@ func (h *CloudEnrollmentHandler) AdminList(w http.ResponseWriter, r *http.Reques
 		out = append(out, Enrollment{
 			Subject:   subject,
 			Username:  row.Username,
-			CohortID:  row.ClassID,
+			ClassID:   row.ClassID,
 			CreatedAt: parseLearnTime(row.CreatedAt),
 		})
 	}
@@ -160,10 +160,10 @@ func writeLearnEnrollError(w http.ResponseWriter, err error) {
 	if errors.As(err, &apiErr) {
 		switch apiErr.StatusCode {
 		case http.StatusNotFound:
-			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "cohort not found"})
+			httpx.WriteJSON(w, http.StatusNotFound, map[string]string{"error": "class not found"})
 		case http.StatusConflict:
 			httpx.WriteJSON(w, http.StatusConflict, map[string]string{
-				"error":  "cohort not open for enrollment",
+				"error":  "class not open for enrollment",
 				"status": apiErr.ClassStatus,
 			})
 		case http.StatusBadRequest:

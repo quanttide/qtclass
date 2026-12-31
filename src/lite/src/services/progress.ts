@@ -26,7 +26,7 @@ export class ProgressError extends Error {
 
 /** 报名记录的学习云主键：载荷带 id 时用它，老载荷只带班级 id 时按班取 */
 export function enrollmentIdOf(row: Enrollment): string {
-  return row.id ?? row.cohortId
+  return row.id ?? row.classId
 }
 
 async function request(path: string, token: string, init?: RequestInit): Promise<unknown> {

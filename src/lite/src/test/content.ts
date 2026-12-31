@@ -4,13 +4,13 @@
 // 众包任务面已下线：夹具不再引入 crowd/tasks.json。
 import courses from './fixtures/lite-courses.json'
 import levels from './fixtures/levels.json'
-import cohorts from '../../../../tests/fixtures/sample-content/learn/classes.json'
+import classes from '../../../../tests/fixtures/sample-content/learn/classes.json'
 import examples from './fixtures/examples.json'
 import lessons from './fixtures/lessons.json'
 import { setContentForTest } from '../services/content'
 import type { Content } from '../services/content'
 import type { Course } from '../models/course'
-import type { Cohort } from '../models/cohort'
+import type { Class } from '../models/class'
 import type { Example } from '../models/example'
 import type { Level } from '../models/level'
 import type { Lesson } from '../models/lesson'
@@ -19,7 +19,7 @@ export const testContent: Content = {
   version: 4,
   levels: levels as unknown as Level[],
   courses: courses as unknown as Course[],
-  cohorts: cohorts as unknown as Cohort[],
+  classes: classes as unknown as Class[],
   examples: examples as unknown as Example[],
   lessons: lessons as unknown as Lesson[],
 }

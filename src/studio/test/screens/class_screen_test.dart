@@ -1,45 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:qtclass_studio/models/cohort_state.dart';
+import 'package:qtclass_studio/models/class_state.dart';
 import 'package:qtclass_studio/models/enrollment.dart';
-import 'package:qtclass_studio/screens/cohort_detail_screen.dart';
-import 'package:qtclass_studio/screens/cohort_screen.dart';
-import 'package:qtclass_studio/services/cohort_api.dart';
+import 'package:qtclass_studio/screens/class_detail_screen.dart';
+import 'package:qtclass_studio/screens/class_screen.dart';
+import 'package:qtclass_studio/services/class_api.dart';
 import 'package:qtclass_studio/services/enrollment_api.dart';
 
 import '../course_fixture.dart';
 import '../helpers/provider_fakes.dart';
 
-const _cohorts = [
-  CohortState(
+const _classes = [
+  ClassState(
     id: 'ai-programming-1',
     course: 'vibe-coding',
     name: '首期',
-    phase: CohortPhase.recruiting,
+    phase: ClassPhase.recruiting,
     quota: '免费 3~5 名',
     window: '免费班 11 月 23 日起开放',
     apply: '按第 1 课交成品：自己上线的游戏网址，附一段制作说明',
   ),
-  CohortState(
+  ClassState(
     id: 'ai-office-1',
     course: 'knowledge-work',
     name: '首期',
-    phase: CohortPhase.recruiting,
+    phase: ClassPhase.recruiting,
     start: '11 月 25 日',
   ),
-  CohortState(
+  ClassState(
     id: 'ai-creative-1',
     course: 'big-data-intro',
     name: '首期',
-    phase: CohortPhase.recruiting,
+    phase: ClassPhase.recruiting,
     start: '11 月 27 日',
   ),
 ];
 
-Widget _wrap({CohortApi? cohortApi, EnrollmentApi? enrollmentApi}) =>
+Widget _wrap({ClassApi? classApi, EnrollmentApi? enrollmentApi}) =>
     MaterialApp(
-      home: CohortScreen(
-        cohortApi: cohortApi ?? FakeCohortApi(cohorts: _cohorts),
+      home: ClassScreen(
+        classApi: classApi ?? FakeClassApi(classes: _classes),
         enrollmentApi:
             enrollmentApi ?? FakeEnrollmentApi(board: EnrollmentBoard.empty),
       ),
@@ -50,19 +50,19 @@ final _board = EnrollmentBoard(
     Enrollment(
       subject: 'sub-1',
       username: 'alice',
-      cohortId: 'ai-programming-1',
+      classId: 'ai-programming-1',
       createdAt: DateTime(2026, 12, 8, 10, 30),
     ),
     Enrollment(
       subject: 'sub-2',
       username: 'bob',
-      cohortId: 'ai-programming-1',
+      classId: 'ai-programming-1',
       createdAt: DateTime(2026, 12, 8, 11, 5),
     ),
     Enrollment(
       subject: 'sub-3',
       username: 'carol',
-      cohortId: 'ai-office-1',
+      classId: 'ai-office-1',
       createdAt: DateTime(2026, 12, 8, 12),
     ),
   ],
@@ -135,7 +135,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openDetail(tester, 'AI编程 · 首期');
 
-    expect(find.byType(CohortDetailScreen), findsOneWidget);
+    expect(find.byType(ClassDetailScreen), findsOneWidget);
     expect(find.text('班级 / AI编程 · 首期'), findsOneWidget);
     expect(find.text('报名 2 人'), findsOneWidget);
     expect(find.text('限额'), findsOneWidget);
@@ -207,10 +207,10 @@ void main() {
   });
 
   testWidgets('班级加载失败给错误与重试，不拿本地种子冒充', (tester) async {
-    final cohortApi = FakeCohortApi(
-      fetchError: const CohortApiException('班级加载失败（HTTP 503）', 503),
+    final classApi = FakeClassApi(
+      fetchError: const ClassApiException('班级加载失败（HTTP 503）', 503),
     );
-    await tester.pumpWidget(_wrap(cohortApi: cohortApi));
+    await tester.pumpWidget(_wrap(classApi: classApi));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('HTTP 503'), findsOneWidget);
@@ -224,7 +224,7 @@ class _FlakyEnrollmentApi extends EnrollmentApi {
   int calls = 0;
 
   @override
-  Future<EnrollmentBoard> fetch({String? cohortId}) async {
+  Future<EnrollmentBoard> fetch({String? classId}) async {
     calls++;
     if (calls == 1) {
       throw const EnrollmentApiException('报名数据加载失败（HTTP 502）', 502);

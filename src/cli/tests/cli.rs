@@ -40,7 +40,7 @@ fn valid_payload() -> String {
             {"key": "大一", "label": "第一学年", "sortOrder": 1}
         ],
         "courses": [{"id": "prod", "slug": "prod", "level": "大一"}],
-        "cohorts": [],
+        "classes": [],
         "examples": [],
         "lessons": [{
             "id": "lesson-1",

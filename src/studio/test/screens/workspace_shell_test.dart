@@ -14,7 +14,7 @@ void main() {
     home: WorkspaceShell(
       homeScreen: const Center(child: Text('首页页')),
       courseListScreen: const Center(child: Text('课程页')),
-      cohortScreen: const Center(child: Text('班级页')),
+      classScreen: const Center(child: Text('班级页')),
       walletScreen: const Center(child: Text('账目页')),
     ),
   );

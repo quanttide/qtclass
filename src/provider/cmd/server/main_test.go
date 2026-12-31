@@ -104,9 +104,9 @@ func TestCourses(t *testing.T) {
 	}
 }
 
-func TestCohorts(t *testing.T) {
+func TestClasses(t *testing.T) {
 	srv, _ := newTestServer(t)
-	resp, err := http.Get(srv.URL + "/cohorts")
+	resp, err := http.Get(srv.URL + "/classes")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,7 +114,7 @@ func TestCohorts(t *testing.T) {
 	body, _ := io.ReadAll(resp.Body)
 	for _, id := range []string{"demo-programming-1", "demo-intern-1"} {
 		if !strings.Contains(string(body), `"`+id+`"`) {
-			t.Fatalf("cohorts body missing %s", id)
+			t.Fatalf("classes body missing %s", id)
 		}
 	}
 }
@@ -149,7 +149,7 @@ func TestContent(t *testing.T) {
 		Version  int               `json:"version"`
 		Levels   []json.RawMessage `json:"levels"`
 		Courses  []json.RawMessage `json:"courses"`
-		Cohorts  []json.RawMessage `json:"cohorts"`
+		Classes  []json.RawMessage `json:"classes"`
 		Examples []json.RawMessage `json:"examples"`
 		Lessons  []json.RawMessage `json:"lessons"`
 	}
@@ -161,7 +161,7 @@ func TestContent(t *testing.T) {
 	}
 	// 五类集合一次给全，缺一类页面就少一块
 	for name, n := range map[string]int{
-		"levels": len(payload.Levels), "courses": len(payload.Courses), "cohorts": len(payload.Cohorts),
+		"levels": len(payload.Levels), "courses": len(payload.Courses), "classes": len(payload.Classes),
 		"examples": len(payload.Examples), "lessons": len(payload.Lessons),
 	} {
 		if n == 0 {

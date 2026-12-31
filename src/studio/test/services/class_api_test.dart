@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:qtclass_studio/models/cohort_state.dart';
-import 'package:qtclass_studio/services/cohort_api.dart';
+import 'package:qtclass_studio/models/class_state.dart';
+import 'package:qtclass_studio/services/class_api.dart';
 
-CohortApi apiWith(MockClient client, {String baseUrl = 'http://gw/qtclass'}) =>
-    CohortApi(client: client, baseUrl: baseUrl);
+ClassApi apiWith(MockClient client, {String baseUrl = 'http://gw/qtclass'}) =>
+    ClassApi(client: client, baseUrl: baseUrl);
 
-final _cohorts = [
+final _classes = [
   {
     'id': 'demo-1',
     'course': 'demo-code',
@@ -22,13 +22,13 @@ final _cohorts = [
 ];
 
 void main() {
-  group('CohortApi', () {
+  group('ClassApi', () {
     test('fetch 解析 provider 班级载荷（status → phase，忽略未知字段）', () async {
       late http.Request seen;
       final client = MockClient((req) async {
         seen = req;
         return http.Response(
-          jsonEncode(_cohorts),
+          jsonEncode(_classes),
           200,
           headers: {'content-type': 'application/json'},
         );
@@ -36,11 +36,11 @@ void main() {
 
       final rows = await apiWith(client).fetch();
 
-      expect(seen.url.path, '/qtclass/cohorts');
+      expect(seen.url.path, '/qtclass/classes');
       expect(rows, hasLength(1));
       expect(rows.single.id, 'demo-1');
       expect(rows.single.course, 'demo-code');
-      expect(rows.single.phase, CohortPhase.running);
+      expect(rows.single.phase, ClassPhase.running);
       expect(rows.single.quota, '免费 3~5 名');
     });
 
@@ -49,7 +49,7 @@ void main() {
       await expectLater(
         apiWith(client).fetch(),
         throwsA(
-          isA<CohortApiException>().having((e) => e.status, 'status', 503),
+          isA<ClassApiException>().having((e) => e.status, 'status', 503),
         ),
       );
     });

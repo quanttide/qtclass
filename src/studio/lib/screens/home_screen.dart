@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../models/cohort_state.dart';
-import '../services/cohort_api.dart';
+import '../models/class_state.dart';
+import '../services/class_api.dart';
 import '../services/course_service.dart';
 import '../services/enrollment_api.dart';
 import '../theme/studio_theme.dart';
@@ -10,49 +10,49 @@ import '../widgets/common/studio_page.dart';
 
 /// 工作台 · 首页 — 工作概览与待处理入口。
 ///
-/// 对象概览的数量取自 `/courses`、`/cohorts` 返回列表长度（原 `/tasks` 口径已随实践面下线）；
-/// 待处理由 `/cohorts` 与 `/admin/enrollments` 聚合。两块区域独立处理加载状态。
+/// 对象概览的数量取自 `/courses`、`/classes` 返回列表长度（原 `/tasks` 口径已随实践面下线）；
+/// 待处理由 `/classes` 与 `/admin/enrollments` 聚合。两块区域独立处理加载状态。
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
-    this.cohortApi,
+    this.classApi,
     this.enrollmentApi,
     this.courseLoader,
     this.onOpenCourses,
-    this.onOpenCohorts,
-    this.onOpenCohort,
+    this.onOpenClasses,
+    this.onOpenClass,
   });
 
-  final CohortApi? cohortApi;
+  final ClassApi? classApi;
   final EnrollmentApi? enrollmentApi;
 
   /// 课程目录加载函数；测试注入，缺省走 provider `GET /courses`。
   final Future<void> Function()? courseLoader;
 
   final VoidCallback? onOpenCourses;
-  final VoidCallback? onOpenCohorts;
-  final void Function(String cohortId)? onOpenCohort;
+  final VoidCallback? onOpenClasses;
+  final void Function(String classId)? onOpenClass;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  late final CohortApi _cohortApi = widget.cohortApi ?? CohortApi();
+  late final ClassApi _classApi = widget.classApi ?? ClassApi();
   late final EnrollmentApi _enrollmentApi =
       widget.enrollmentApi ?? EnrollmentApi();
   late final Future<void> Function() _courseLoader =
       widget.courseLoader ?? CourseService.load;
 
-  List<CohortState> _cohorts = const [];
+  List<ClassState> _classes = const [];
   Map<String, int> _counts = const {};
 
   int? _courseCount;
-  int? _cohortCount;
+  int? _classCount;
   bool _coursesLoading = true;
-  bool _cohortsLoading = true;
+  bool _classesLoading = true;
   bool _coursesFailed = false;
-  bool _cohortsFailed = false;
+  bool _classesFailed = false;
 
   bool _pendingLoading = true;
   String? _pendingError;
@@ -61,7 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadCourses();
-    _loadCohorts();
+    _loadClasses();
   }
 
   Future<void> _loadCourses() async {
@@ -85,35 +85,35 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  Future<void> _loadCohorts() async {
+  Future<void> _loadClasses() async {
     setState(() {
-      _cohortsLoading = true;
-      _cohortsFailed = false;
+      _classesLoading = true;
+      _classesFailed = false;
       _pendingLoading = true;
       _pendingError = null;
     });
     try {
-      final cohorts = await _cohortApi.fetch();
+      final classes = await _classApi.fetch();
       if (!mounted) return;
       setState(() {
-        _cohorts = cohorts;
-        _cohortCount = cohorts.length;
-        _cohortsLoading = false;
+        _classes = classes;
+        _classCount = classes.length;
+        _classesLoading = false;
       });
       await _loadEnrollments();
-    } on CohortApiException catch (e) {
+    } on ClassApiException catch (e) {
       if (!mounted) return;
       setState(() {
-        _cohortsFailed = true;
-        _cohortsLoading = false;
+        _classesFailed = true;
+        _classesLoading = false;
         _pendingLoading = false;
         _pendingError = e.message;
       });
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _cohortsFailed = true;
-        _cohortsLoading = false;
+        _classesFailed = true;
+        _classesLoading = false;
         _pendingLoading = false;
         _pendingError = '待处理加载失败，请稍后重试';
       });
@@ -154,15 +154,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _retryOverview() {
     if (_coursesFailed || _courseCount == null) _loadCourses();
-    if (_cohortsFailed || _cohortCount == null) _loadCohorts();
+    if (_classesFailed || _classCount == null) _loadClasses();
   }
 
-  bool _isPending(CohortState c) => (_counts[c.id] ?? 0) > 0;
+  bool _isPending(ClassState c) => (_counts[c.id] ?? 0) > 0;
 
-  String _courseLabel(CohortState c) =>
+  String _courseLabel(ClassState c) =>
       CourseService.byId(c.course)?.name ?? c.course;
 
-  String _detailOf(CohortState c) {
+  String _detailOf(ClassState c) {
     final count = _counts[c.id] ?? 0;
     return count > 0 ? '报名 $count 人' : '';
   }
@@ -177,22 +177,22 @@ class _HomeScreenState extends State<HomeScreen> {
     return '$value';
   }
 
-  void _openCohort(CohortState c) {
-    final open = widget.onOpenCohort;
+  void _openClass(ClassState c) {
+    final open = widget.onOpenClass;
     if (open != null) {
       open(c.id);
     } else {
-      widget.onOpenCohorts?.call();
+      widget.onOpenClasses?.call();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final pending = [
-      for (final c in _cohorts)
+      for (final c in _classes)
         if (_isPending(c)) c,
     ];
-    final overviewFailed = _coursesFailed || _cohortsFailed;
+    final overviewFailed = _coursesFailed || _classesFailed;
 
     return StudioPage(
       title: '首页',
@@ -226,19 +226,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: _StatCard(
                     label: '班级',
                     value: _countText(
-                      loading: _cohortsLoading,
-                      failed: _cohortsFailed,
-                      value: _cohortCount,
+                      loading: _classesLoading,
+                      failed: _classesFailed,
+                      value: _classCount,
                     ),
                     actionLabel: '查看班级 ->',
-                    onTap: widget.onOpenCohorts,
+                    onTap: widget.onOpenClasses,
                   ),
                 ),
               ],
             );
           },
         ),
-        if (overviewFailed && !_coursesLoading && !_cohortsLoading)
+        if (overviewFailed && !_coursesLoading && !_classesLoading)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Align(
@@ -254,7 +254,7 @@ class _HomeScreenState extends State<HomeScreen> {
         if (_pendingLoading)
           const LoadingView('待处理加载中…')
         else if (_pendingError != null)
-          ErrorView(message: _pendingError!, onRetry: _loadCohorts)
+          ErrorView(message: _pendingError!, onRetry: _loadClasses)
         else if (pending.isEmpty)
           const EmptyView('没有待处理事项')
         else
@@ -266,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: _PendingRow(
                     title: '${_courseLabel(c)} · ${c.name}',
                     detail: _detailOf(c),
-                    onTap: () => _openCohort(c),
+                    onTap: () => _openClass(c),
                   ),
                 ),
             ],

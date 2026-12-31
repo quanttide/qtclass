@@ -49,19 +49,19 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 		t.Fatalf("courses 缺课程 id: %.200s", courses)
 	}
 
-	cohorts, err := src.Cohorts()
+	classes, err := src.Classes()
 	if err != nil {
-		t.Fatalf("Cohorts: %v", err)
+		t.Fatalf("Classes: %v", err)
 	}
-	if !strings.Contains(string(cohorts), "demo-programming-1") {
-		t.Fatalf("cohorts 缺班级: %.200s", cohorts)
+	if !strings.Contains(string(classes), "demo-programming-1") {
+		t.Fatalf("classes 缺班级: %.200s", classes)
 	}
-	if !strings.Contains(string(cohorts), `"note"`) || !strings.Contains(string(cohorts), `"sections"`) {
-		t.Fatalf("cohorts 应带学习云下发的展示投影（note / sections）: %.200s", cohorts)
+	if !strings.Contains(string(classes), `"note"`) || !strings.Contains(string(classes), `"sections"`) {
+		t.Fatalf("classes 应带学习云下发的展示投影（note / sections）: %.200s", classes)
 	}
 	// 外部报名链接已下线：报名入口统一走学习云 enrollments
-	if strings.Contains(string(cohorts), `"signup"`) {
-		t.Fatalf("cohorts 不应再带 signup: %.200s", cohorts)
+	if strings.Contains(string(classes), `"signup"`) {
+		t.Fatalf("classes 不应再带 signup: %.200s", classes)
 	}
 
 	body, err := src.Content()
@@ -69,7 +69,7 @@ func TestDirSourceServesEndpoints(t *testing.T) {
 		t.Fatalf("Content: %v", err)
 	}
 	for _, want := range []string{
-		`"version":4`, `"levels":`, `"courses":`, `"cohorts":`, `"examples":`, `"lessons":`,
+		`"version":4`, `"levels":`, `"courses":`, `"classes":`, `"examples":`, `"lessons":`,
 		`"sourceCourseId":"demo-create"`, `"sourceLessonId":"create-01-one"`,
 		`"content":{"id":"create-01-one","courseId":"demo-create","title":"示例创意第一课","description":"示例创意第一课描述","status":"published","criteria":["create-01-one-c1"]}`,
 		`"scenes":[{`, `"criteria":[{`,

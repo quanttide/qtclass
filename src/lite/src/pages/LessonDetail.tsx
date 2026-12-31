@@ -163,7 +163,7 @@ function ConsumeSection({ course, lesson }: { course: string; lesson: string }) 
             {busy ? '扣费中…' : `消费本课 ${formatMoney(quote.amount)}`}
           </button>
         ) : (
-          <button type="button" className="cohortEnrollButton" onClick={() => setLoginOpen(true)}>
+          <button type="button" className="classEnrollButton" onClick={() => setLoginOpen(true)}>
             {token ? '暂不可消费' : '登录后消费'}
           </button>
         )}
