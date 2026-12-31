@@ -1,6 +1,6 @@
 {
   "name": "qtclass-lite",
-  "version": "0.7.3",
+  "version": "0.7.4-alpha.1",
   "private": true,
   "type": "module",
   "scripts": {
