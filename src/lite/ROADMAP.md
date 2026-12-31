@@ -8,7 +8,13 @@
 
 2026-12-28 发布：微信式三 Tab“课程 / 学习 / 我的”；学习 Tab 为“我的班 + 学员作品”平铺，作品另有全站 Gallery `/learning/works` 与作品详情 `/learning/works/:learnerSlug/:workSlug`。
 
-### 下一正式版（版本号待用户确定）：学习以班级为中心组织作业，以作业为中心组织作品
+### `v0.7.4`（下一正式版，已定号）：适配 provider v0.7.0 契约
+
+- 随 provider `v0.7.0` 同窗发布：内容装载改为分接口取数（`/levels` `/courses` `/classes` `/examples` `/lessons`），班级模型与字段统一为 class（`/classes`、`classId`），移除载荷 `version` 与 `/content` 聚合校验。
+- 页面行为不变；不改内容接口、报名、支付、钱包、FAQ 既有主链语义。
+- 预发布序列：`lite/v0.7.4-alpha.1` → `lite/v0.7.4-beta.1` → 正式版 `lite/v0.7.4`（rc 与正式版 tag 需用户发令）；正式版发布后回读线上。
+
+### 后续正式版（版本号待用户确定）：学习以班级为中心组织作业，以作业为中心组织作品
 
 #### 页面与路由
 

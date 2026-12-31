@@ -5,7 +5,14 @@
 
 ## 正式版
 
-### 下一正式版（版本号待用户确定）：学习以班级为中心组织作业，以作业为中心组织作品
+### `v0.7.4`（下一正式版，已定号）：适配 provider v0.7.0 契约
+
+- [x] 内容装载改分接口取数：`loadContent()` 并发请求 `/levels` `/courses` `/classes` `/examples` `/lessons` 并各自校验后汇总；移除 `version` 与 `/content` 聚合校验。
+- [x] 班级模型与文案统一为 class：`models/class.ts`、`classId` 字段、样式类与载荷键改名。
+- [ ] 与 provider `v0.7.0` 同窗发布：先发 `lite/v0.7.4-alpha.1`（`npm run lint && npm test && npm run build` 通过、tag、Deploy Lite success、线上回读），再按需 beta.1 → 正式版 `lite/v0.7.4`。
+- [ ] 正式版 tag 需用户发令；旧版 lite（v0.7.3）调 `/cohorts` 与 `/content`，新 provider 上线后会 404，不可隔批发布。
+
+### 后续正式版（版本号待用户确定）：学习以班级为中心组织作业，以作业为中心组织作品
 
 - [ ] 等 qtclass 接口提供作业与作品归属数据；未就绪前不在 lite 用全站作品拼作业。
 - [ ] 数据层：作品模型补作业归属（作业 id/标题）；新增按班级取作业、按作业取作品的读取能力；保留单件作品档案与内容取数。
@@ -29,7 +36,13 @@
 
 `v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release），Deploy run `52341023247` success、线上回读已完成。
 
-### 下一批（版本号待用户确定）
+### 下一批 `lite/v0.7.4`
+
+- [ ] `lite/v0.7.4-alpha.1`：契约适配批次，`npm run lint && npm test && npm run build` 通过后发 tag 并回读线上。
+- [ ] `lite/v0.7.4-beta.1`：完成既有主链回归；只收阻塞缺陷。
+- [ ] rc 与正式版 tag 需用户发令；正式版 `lite/v0.7.4` 回读。
+
+### 后续批（版本号待用户确定，学习以班级为中心）
 
 - [ ] alpha：按数据层、页面、路由拆分批次；每批 `npm run lint && npm test && npm run build` 通过后发布并回读线上。
 - [ ] beta：完成 390×844 真浏览器走查与既有主链回归；只收阻塞缺陷。

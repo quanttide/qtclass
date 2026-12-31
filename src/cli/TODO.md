@@ -5,10 +5,13 @@
 
 ## 正式版
 
-- [ ] 尚无正式版；下一正式版范围与版本号待用户确定。
-- [ ] 确认后按正式版流程执行：本地门禁、构建、安装验证与发布记录；正式版 tag 与 GitHub Release 需用户发令。
+- [ ] 尚无正式版；待首个预发布 `cli/v0.1.0-alpha.1` 发布并回读后再定正式版号。
+- [ ] 正式版前完成本地门禁、构建、安装验证与发布记录；正式版 tag 与 GitHub Release 需用户发令。
 
 ## 预发布版
 
-- 当前无已发布预发布版：`Cargo.toml` 版本 `0.1.0-alpha.1`，无 tag、无 GitHub Release，不计作已发布预发布版。
-- [ ] 是否发布预发布版及版本号待用户确定；发布时按 alpha/beta 流程推送 tag、构建并回读。
+### `cli/v0.1.0-alpha.1`（首个预发布，已定号）
+
+- [ ] 本地门禁：`cargo fmt --check`、`cargo test` 通过；构建可执行文件并本地安装验证 `qtclass content validate --base-url …` 对五个内容接口可用。
+- [ ] 版本源与 tag 对齐：`Cargo.toml` 保持 `0.1.0-alpha.1`，发 tag `cli/v0.1.0-alpha.1`（需用户发令）；GitHub Release 勾 Pre-release；确认 cli 发布通道（仓内暂无 cli 工作流）。
+- [ ] 前置：provider `v0.7.0` 已上线五个内容接口，否则校验必 404。

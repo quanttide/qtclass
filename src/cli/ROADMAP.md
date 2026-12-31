@@ -8,10 +8,14 @@
 
 尚无正式版。
 
-### 下一正式版（版本号待用户确定）
+### `cli/v0.1.0-alpha.1`（首个预发布，已定号）
 
-- 范围与版本号待用户确定；当前只完成内容校验与五个内容接口五类集合对齐。
-- 正式版发布前需完成本地门禁、构建与安装验证；正式版 tag 与 GitHub Release 需用户发令。
+- 内容：`content validate` 已对齐 provider 五个内容接口（`/levels` `/courses` `/classes` `/examples` `/lessons`），校验五类集合、学年字典、课程 `level` 与课时内嵌课程云内容及引用关系。
+- 发布：本地门禁（`cargo fmt --check`、`cargo test`、构建与安装验证）；tag `cli/v0.1.0-alpha.1`；GitHub Release 勾 Pre-release；需用户发令。仓内无 cli 发布工作流，发布通道待确认。
+
+### 正式版（版本号待用户确定）
+
+- 待首个预发布回读后按正式版流程定版；正式版发布前需完成本地门禁、构建与安装验证；正式版 tag 与 GitHub Release 需用户发令。
 
 ### 后续正式版
 

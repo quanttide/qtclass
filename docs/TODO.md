@@ -6,34 +6,33 @@
 
 ## 正式版
 
-### `docs/v0.1.0`（首次正式版）
+### 已发布
 
-- [ ] 等产品页面与接口上线完成后同步文档；未上线内容不写入站点。
-- [ ] 同步：去除 Lite 页面参考的“规划中”标记；更新 `docs/user-guide/index.md`；`docs/api-references/provider.md` 补作业与作品归属接口；`docs/intro/` 与 `docs/dev-guide/` 对齐。
+- `docs/v0.1.0`（2026-12-31）、`docs/v0.1.1`（2026-12-31）、`docs/v0.1.2`（2026-12-31）已定版并上线，记录见 [`STATUS.md`](STATUS.md) 与 `CHANGELOG.md`。
+
+### `docs/v0.1.3`（下一正式版，已定号）
+
+- [x] 内容已写入 `[Unreleased]`：Provider API 参考按五个内容接口重写；class 口径；测试目录移除 `.sh` 的说明同步。
 - [ ] 校验：`docs/myst.yml` toc 引用存在；站内链接与锚点有效；MyST 构建通过；改动页 `qtcloud-docs docs format` 无新增越界；关键页 `.html` 回读 200。
-- [ ] 定版：`docs/CHANGELOG.md` 写 `[0.1.0]`；正式版 tag `docs/v0.1.0` 需用户发令；GitHub Release 按正式版发布；Deploy Docs 成功并回读。
+- [ ] 定版：`docs/CHANGELOG.md` 定 `[0.1.3]`；tag `docs/v0.1.3`；GitHub Release 正式版；Deploy Docs 成功并回读；正式版 tag 需用户发令。
 
-### `docs/v0.2.0`（后续正式版）
+### 后续正式版（版本号待用户确定）
 
 - [ ] 等 R3「我的作品」、Studio 或接口变化已发布后再同步；不预写未上线功能。
 - [ ] 按已发布接口更新 `api-references`、`user-guide`、`dev-guide`；正式版 tag 需用户发令。
 
 ## 预发布版
 
-### 已发布 `docs/v0.1.0-beta.2`（2026-12-30）
+### 已发布（上一批预发布：`docs/v0.1.0-beta.2`，2026-12-30）
 
 - [x] 文档四区边界写入 `CONTRIBUTING.md`；intro 三篇、用户指南、开发者指南与 API 参考整理。
 - [x] 历史 `docs/v0.1.0-alpha.1`、`docs/v0.1.0-alpha.2` 的 GitHub Release 已补正为 Pre-release。
 - [x] `docs/CHANGELOG.md` 定版 `[0.1.0-beta.2] - 2026-12-30`；tag `docs/v0.1.0-beta.2`；GitHub Release Pre-release。
 - [x] Deploy Docs run `52722872738` success；关键页 12 个 `.html` 回读 200。
 
-### 下一批：`docs/v0.1.0-rc.1`（冻结，需用户发令）
+当前无未收口预发布版。
 
-- [ ] 等文档同步完成后进行内容冻结，只修阻塞缺陷（断链、构建失败、错口径、四区边界越界）。
-- [ ] 全量回归：MyST 构建、toc 与站内链接检查、关键页 `.html` 线上回读；对照 `ROADMAP.md` 与 `STATUS.md` 逐项确认。
-- [ ] 定版与发布：`docs/CHANGELOG.md` 写 `[0.1.0-rc.1]`；tag `docs/v0.1.0-rc.1`；GitHub Release 勾 Pre-release；Deploy Docs 成功并回读。
-- [ ] rc 与正式版 tag 需用户发令。
+### 下一批
 
-### 后续：`docs/v0.2.0-alpha.1`
-
-- [ ] 等 R3「我的作品」或 Studio 等实际发布后再启动；只同步已上线内容。
+- `docs/v0.1.3` 走正式版直接发布，不再出预发布；流程见上方「正式版」。
+- 后续预发布待 R3「我的作品」或 Studio 等实际发布后再启动；只同步已上线内容。
