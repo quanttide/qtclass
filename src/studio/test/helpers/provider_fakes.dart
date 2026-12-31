@@ -5,29 +5,19 @@ import 'package:qtclass_studio/services/enrollment_api.dart';
 
 /// 测试桩：不走网络的班级 API。
 class FakeCohortApi extends CohortApi {
-  FakeCohortApi({List<CohortState>? cohorts, this.fetchError, this.writeError})
+  FakeCohortApi({List<CohortState>? cohorts, this.fetchError})
     : cohorts = cohorts ?? [],
       super();
 
   List<CohortState> cohorts;
   final CohortApiException? fetchError;
-  final CohortApiException? writeError;
   int fetchCalls = 0;
-  final List<CohortState> written = [];
 
   @override
   Future<List<CohortState>> fetch() async {
     fetchCalls++;
     if (fetchError != null) throw fetchError!;
     return List.of(cohorts);
-  }
-
-  @override
-  Future<CohortState> writeBack(CohortState state) async {
-    written.add(state);
-    if (writeError != null) throw writeError!;
-    cohorts = [for (final c in cohorts) c.id == state.id ? state : c];
-    return state;
   }
 }
 

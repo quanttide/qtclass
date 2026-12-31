@@ -21,8 +21,8 @@ String _fmtTime(DateTime? time) {
 
 /// 工作台 · 班级详情 — 展示一个班级的开班计划、招生信息与报名情况。
 ///
-/// 公开班级信息不需要登录即可浏览；报名名单与班级写回需要管理员身份，
-/// 未登录时提示登录，不阻断公开信息。
+/// 公开班级信息不需要登录即可浏览；报名名单需要管理员身份，
+/// 未登录时提示登录，不阻断公开信息。班级状态与字段由学习云写入面管理，本页只读。
 class CohortDetailScreen extends StatefulWidget {
   const CohortDetailScreen({
     super.key,
@@ -52,7 +52,6 @@ class _CohortDetailScreenState extends State<CohortDetailScreen> {
   String? _boardError;
   bool _needsAdmin = false;
   bool _needsLogin = false;
-  bool _changed = false;
 
   @override
   void initState() {
@@ -155,118 +154,11 @@ class _CohortDetailScreenState extends State<CohortDetailScreen> {
     CohortPhase.closed => StatusTone.neutral,
   };
 
-  Future<void> _saveCohort(
-    CohortState next, {
-    required String successMessage,
-    bool afterLogin = false,
-  }) async {
-    try {
-      final saved = await _cohortApi.writeBack(next);
-      if (!mounted) return;
-      setState(() {
-        _cohort = saved;
-        _changed = true;
-      });
-      _snack(successMessage);
-    } on CohortApiException catch (e) {
-      if (!mounted) return;
-      if (e.needsLogin && !afterLogin) {
-        final ok = await _login();
-        if (ok && mounted) {
-          await _saveCohort(
-            next,
-            successMessage: successMessage,
-            afterLogin: true,
-          );
-        }
-        return;
-      }
-      _snack(e.message);
-    } catch (_) {
-      if (!mounted) return;
-      _snack('班级保存失败，请检查网络后重试');
-    }
-  }
-
   void _snack(String message) {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _transition(CohortState c, CohortPhase to) async {
-    final next = c.transitionTo(to);
-    if (next == null) {
-      _snack('迁移非法');
-      return;
-    }
-    await _saveCohort(next, successMessage: '已迁移到「${to.label}」');
-  }
-
-  Future<void> _editCohort(CohortState c) async {
-    final start = TextEditingController(text: c.start ?? '');
-    final quota = TextEditingController(text: c.quota ?? '');
-    final window = TextEditingController(text: c.window ?? '');
-    final apply = TextEditingController(text: c.apply ?? '');
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text('编辑字段 · ${_labelOf(c)}'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: start,
-                decoration: const InputDecoration(labelText: '开班日期（无则留空）'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: quota,
-                decoration: const InputDecoration(labelText: '限额（无则留空）'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: window,
-                decoration: const InputDecoration(labelText: '报名窗口（无则留空）'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: apply,
-                decoration: const InputDecoration(labelText: '报名条件（无则留空）'),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('取消'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('保存'),
-          ),
-        ],
-      ),
-    );
-    if (saved != true) return;
-    String? clean(TextEditingController c) =>
-        c.text.trim().isEmpty ? null : c.text.trim();
-    await _saveCohort(
-      CohortState(
-        id: c.id,
-        course: c.course,
-        name: c.name,
-        phase: c.phase,
-        start: clean(start),
-        quota: clean(quota),
-        window: clean(window),
-        apply: clean(apply),
-      ),
-      successMessage: '已保存班级字段',
-    );
   }
 
   Future<void> _showRoster(CohortState c) async {
@@ -346,10 +238,7 @@ class _CohortDetailScreenState extends State<CohortDetailScreen> {
       title: cohort == null ? '班级' : '班级 / ${_labelOf(cohort)}',
       description: '开班计划、招生与学员',
       children: [
-        BackLink(
-          label: '返回班级列表',
-          onPressed: () => Navigator.of(context).pop(_changed),
-        ),
+        BackLink(label: '返回班级列表', onPressed: () => Navigator.of(context).pop()),
         if (_cohortLoading)
           const LoadingView('班级加载中…')
         else if (_cohortError != null)
@@ -408,15 +297,6 @@ class _CohortDetailScreenState extends State<CohortDetailScreen> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              if (cohort.nextPhase != null)
-                FilledButton(
-                  onPressed: () => _transition(cohort, cohort.nextPhase!),
-                  child: Text('下一步：${cohort.nextPhase!.label}'),
-                ),
-              OutlinedButton(
-                onPressed: () => _editCohort(cohort),
-                child: const Text('编辑字段'),
-              ),
               OutlinedButton(
                 onPressed: () => _showRoster(cohort),
                 child: const Text('看名单'),

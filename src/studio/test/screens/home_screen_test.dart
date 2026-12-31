@@ -90,16 +90,15 @@ void main() {
     expect(find.text('查看项目 ->'), findsNothing);
   });
 
-  testWidgets('待处理来自报名聚合与状态机下一步', (tester) async {
+  testWidgets('待处理来自有报名的班级', (tester) async {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
     expect(find.text('待处理'), findsOneWidget);
     expect(find.text('AI编程 · 首期'), findsOneWidget);
-    expect(find.text('报名 2 人 · 下一步：进行中'), findsOneWidget);
-    expect(find.text('知识工作 · 首期'), findsOneWidget);
-    expect(find.text('下一步：已结课'), findsOneWidget);
-    // 已结课班级不再待处理
+    expect(find.text('报名 2 人'), findsOneWidget);
+    // 无报名的班级不进待处理
+    expect(find.text('知识工作 · 首期'), findsNothing);
     expect(find.text('知识工作 · 二期'), findsNothing);
   });
 
@@ -151,7 +150,7 @@ void main() {
     expect(find.text('没有待处理事项'), findsOneWidget);
   });
 
-  testWidgets('未登录拿不到报名数时不阻塞待处理', (tester) async {
+  testWidgets('未登录拿不到报名数时待处理为空', (tester) async {
     await tester.pumpWidget(
       _app(
         enrollmentApi: FakeEnrollmentApi(
@@ -161,8 +160,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('AI编程 · 首期'), findsOneWidget);
-    expect(find.text('下一步：进行中'), findsOneWidget);
+    expect(find.text('没有待处理事项'), findsOneWidget);
     expect(find.textContaining('报名'), findsNothing);
   });
 

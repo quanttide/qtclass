@@ -1,11 +1,8 @@
-/// 班级状态动作 — cohort 正本在学习云 `Class`（`GET /cohorts` 原样下发），
-/// studio 是它的编辑面，写回走 `PUT /admin/cohorts/{id}`。
+/// 班级展示模型 — cohort 正本在学习云 `Class`（`GET /cohorts` 原样下发），
+/// studio 只读展示；状态与字段的写入由学习云写入面管理，本端不提供写回。
 ///
-/// 三态与 provider `status` 对齐：招生中 → 进行中 → 已结课，**只进不退、逐级迁移**；
-/// 开班日期 / 限额 / 报名窗口 / 报名条件为可编辑字段，无事实留空、不编。
-/// 写回通道见 [CohortSink]，落地实现是 `services/cohort_api.dart` 的 `CohortApi`。
-///
-/// 归位（v0.2.0）：状态与动作挂在 lite 对象上，不另立对象目录，见 ROADMAP「班级状态动作」。
+/// 三态与 provider `status` 对齐：招生中 → 进行中 → 已结课；
+/// 开班日期 / 限额 / 报名窗口 / 报名条件无事实留空、不编。
 class CohortState {
   /// 对齐 lite cohorts 的 id，如 `ai-programming-1`。
   final String id;
@@ -41,34 +38,6 @@ class CohortState {
     this.window,
     this.apply,
   });
-
-  /// 相邻下一步状态；已结课无下一步。
-  CohortPhase? get nextPhase {
-    const order = [
-      CohortPhase.recruiting,
-      CohortPhase.running,
-      CohortPhase.closed,
-    ];
-    final i = order.indexOf(phase);
-    return (i >= 0 && i < order.length - 1) ? order[i + 1] : null;
-  }
-
-  /// 相邻向前迁移合法吗：招生中→进行中→已结课；回退与跳级都不允许。
-  bool canTransitionTo(CohortPhase to) => nextPhase == to;
-
-  /// 执行迁移；非法返回 null（调用方据此提示，不抛异常）。
-  CohortState? transitionTo(CohortPhase to) => canTransitionTo(to)
-      ? CohortState(
-          id: id,
-          course: course,
-          name: name,
-          phase: to,
-          start: start,
-          quota: quota,
-          window: window,
-          apply: apply,
-        )
-      : null;
 
   /// 从 JSON 构造；无事实字段缺省 null。
   /// 状态取 provider 的 `status`（兼容旧字段名 `phase`）。
@@ -110,9 +79,4 @@ enum CohortPhase {
 
   /// 中文标签。
   final String label;
-}
-
-/// 回灌通道：写回班级并返回服务端落盘后的状态；失败抛异常，调用方提示。
-abstract class CohortSink {
-  Future<CohortState> writeBack(CohortState state);
 }

@@ -16,7 +16,7 @@ import 'login_screen.dart';
 /// 工作台 · 班级 — 开班计划、招生状态与报名数据（管理员）。
 ///
 /// 班级来自 provider `GET /cohorts`，报名来自 `GET /admin/enrollments`（只读）；
-/// 列表只展示班级摘要，开班字段、状态迁移与名单进入班级详情。
+/// 列表只展示班级摘要，开班字段与名单进入班级详情；班级只读，状态与字段由学习云写入面管理。
 class CohortScreen extends StatefulWidget {
   const CohortScreen({super.key, this.enrollmentApi, this.cohortApi});
 

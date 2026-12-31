@@ -4,7 +4,6 @@ import 'package:qtclass_studio/models/cohort_state.dart';
 import 'package:qtclass_studio/models/enrollment.dart';
 import 'package:qtclass_studio/screens/cohort_detail_screen.dart';
 import 'package:qtclass_studio/screens/cohort_screen.dart';
-import 'package:qtclass_studio/screens/login_screen.dart';
 import 'package:qtclass_studio/services/cohort_api.dart';
 import 'package:qtclass_studio/services/enrollment_api.dart';
 
@@ -143,9 +142,9 @@ void main() {
     expect(find.text('免费 3~5 名'), findsOneWidget);
     expect(find.text('报名窗口'), findsOneWidget);
     expect(find.text('报名条件'), findsOneWidget);
-    expect(find.text('下一步：进行中'), findsOneWidget);
-    expect(find.text('编辑字段'), findsOneWidget);
     expect(find.text('看名单'), findsOneWidget);
+    expect(find.text('下一步：进行中'), findsNothing);
+    expect(find.text('编辑字段'), findsNothing);
   });
 
   testWidgets('查看名单列出报名人与时间', (tester) async {
@@ -205,77 +204,6 @@ void main() {
 
     expect(find.text('还没有人报名'), findsOneWidget);
     expect(find.textContaining('学员端提交，本页只读'), findsNothing);
-  });
-
-  testWidgets('班级：招生中 → 进行中 经 provider 写回，只进不退', (tester) async {
-    _setLargeScreen(tester);
-    final cohortApi = FakeCohortApi(cohorts: _cohorts);
-    await tester.pumpWidget(_wrap(cohortApi: cohortApi));
-    await tester.pumpAndSettle();
-    await _openDetail(tester, 'AI编程 · 首期');
-    expect(find.text('招生中'), findsOneWidget);
-
-    await tester.tap(find.text('下一步：进行中'));
-    await tester.pumpAndSettle();
-
-    expect(cohortApi.written, hasLength(1));
-    expect(cohortApi.written.single.phase, CohortPhase.running);
-    expect(find.text('已迁移到「进行中」'), findsOneWidget);
-    expect(find.text('进行中'), findsOneWidget);
-    expect(find.text('下一步：已结课'), findsOneWidget);
-  });
-
-  testWidgets('编辑字段经 provider 写回', (tester) async {
-    _setLargeScreen(tester);
-    final cohortApi = FakeCohortApi(cohorts: _cohorts);
-    await tester.pumpWidget(_wrap(cohortApi: cohortApi));
-    await tester.pumpAndSettle();
-    await _openDetail(tester, 'AI编程 · 首期');
-
-    await tester.tap(find.text('编辑字段'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).at(1), '免费 2 名');
-    await tester.tap(find.text('保存'));
-    await tester.pumpAndSettle();
-
-    expect(cohortApi.written, hasLength(1));
-    expect(cohortApi.written.single.quota, '免费 2 名');
-    expect(find.text('已保存班级字段'), findsOneWidget);
-    expect(find.text('免费 2 名'), findsOneWidget);
-  });
-
-  testWidgets('写回失败提示错误，不假装已保存', (tester) async {
-    _setLargeScreen(tester);
-    final cohortApi = FakeCohortApi(
-      cohorts: _cohorts,
-      writeError: const CohortApiException('当前账号不是管理员，不能修改班级', 403),
-    );
-    await tester.pumpWidget(_wrap(cohortApi: cohortApi));
-    await tester.pumpAndSettle();
-    await _openDetail(tester, 'AI编程 · 首期');
-
-    await tester.tap(find.text('下一步：进行中'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('当前账号不是管理员，不能修改班级'), findsOneWidget);
-    expect(find.text('招生中'), findsOneWidget);
-    expect(find.text('下一步：进行中'), findsOneWidget);
-  });
-
-  testWidgets('未登录写回：拉起登录页而不是只弹一句提示', (tester) async {
-    _setLargeScreen(tester);
-    final cohortApi = FakeCohortApi(
-      cohorts: _cohorts,
-      writeError: const CohortApiException('未登录：修改班级需要管理员账号', 401),
-    );
-    await tester.pumpWidget(_wrap(cohortApi: cohortApi));
-    await tester.pumpAndSettle();
-    await _openDetail(tester, 'AI编程 · 首期');
-
-    await tester.tap(find.text('下一步：进行中'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(LoginScreen), findsOneWidget);
   });
 
   testWidgets('班级加载失败给错误与重试，不拿本地种子冒充', (tester) async {

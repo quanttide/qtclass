@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Removed
+
+- 班级写回下线：provider 移除 `PUT /admin/cohorts/{id}`，工作台班级页改为只读——删除 `CohortApi.writeBack`、`CohortSink`、`CohortState` 三态迁移与 `nextPhase`、班级详情的「下一步」「编辑字段」按钮及相关测试；首页待处理只按报名人数列出
+
 ## [0.3.2-alpha.2] - 2026-12-22
 
 ### Removed

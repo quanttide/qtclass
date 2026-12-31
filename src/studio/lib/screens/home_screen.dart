@@ -132,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
     } on EnrollmentApiException catch (e) {
       if (!mounted) return;
       if (e.needsLogin || e.needsAdmin) {
-        // 未登录或非管理员时拿不到报名数，待处理的下一步仍可展示。
+        // 未登录或非管理员时拿不到报名数，待处理为空。
         setState(() {
           _counts = const {};
           _pendingLoading = false;
@@ -157,18 +157,14 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_cohortsFailed || _cohortCount == null) _loadCohorts();
   }
 
-  bool _isPending(CohortState c) =>
-      (_counts[c.id] ?? 0) > 0 || c.nextPhase != null;
+  bool _isPending(CohortState c) => (_counts[c.id] ?? 0) > 0;
 
   String _courseLabel(CohortState c) =>
       CourseService.byId(c.course)?.name ?? c.course;
 
   String _detailOf(CohortState c) {
-    final parts = <String>[
-      if ((_counts[c.id] ?? 0) > 0) '报名 ${_counts[c.id]} 人',
-      if (c.nextPhase != null) '下一步：${c.nextPhase!.label}',
-    ];
-    return parts.join(' · ');
+    final count = _counts[c.id] ?? 0;
+    return count > 0 ? '报名 $count 人' : '';
   }
 
   String _countText({

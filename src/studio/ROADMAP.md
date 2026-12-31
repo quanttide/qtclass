@@ -11,7 +11,7 @@
 ### 下一正式版（版本号待用户确定）
 
 - 范围以当前已上线内容为基线，纳入口径确认后的账目页与“实践”页下线改动；具体范围与版本号待用户确定。
-- 保持管理员经 qtcloud-auth 登录，数据经 provider 读取/写回；不新增自有存储。
+- 保持管理员经 qtcloud-auth 登录，数据经 provider 只读获取；班级状态与字段由学习云写入面管理；不新增自有存储。
 - 正式版 tag 与 GitHub Release 需用户发令；发布后回读 `studio.class.quanttide.com` 与 `version.json`。
 
 ### 后续正式版
