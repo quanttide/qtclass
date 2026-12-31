@@ -3,19 +3,14 @@ package content
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"testing"
 
 	"github.com/quanttide/qtclass-provider/internal/learn"
 )
 
 type fakeLearning struct {
-	classes  []learn.Class
-	updated  learn.Class
-	err      error
-	gotID    string
-	gotAuth  string
-	gotPatch learn.ClassPatch
+	classes []learn.Class
+	err     error
 }
 
 func (f *fakeLearning) ListClasses(context.Context) ([]learn.Class, error) {
@@ -23,14 +18,6 @@ func (f *fakeLearning) ListClasses(context.Context) ([]learn.Class, error) {
 		return nil, f.err
 	}
 	return f.classes, nil
-}
-
-func (f *fakeLearning) UpdateClass(_ context.Context, id string, patch learn.ClassPatch, auth string) (learn.Class, error) {
-	f.gotID, f.gotPatch, f.gotAuth = id, patch, auth
-	if f.err != nil {
-		return learn.Class{}, f.err
-	}
-	return f.updated, nil
 }
 
 // 班级原样来自学习云：核心字段与展示投影（signup / note / sections）都由学习云下发，qtclass 不合并、不另存。
@@ -84,79 +71,5 @@ func TestCohortsEmptyAndRequiresLearning(t *testing.T) {
 	}
 	if _, err := NewAggregate(nil, nil).Cohorts(); err == nil {
 		t.Fatal("未配置学习云应报错")
-	}
-}
-
-func TestUpdateCohortDelegatesToLearning(t *testing.T) {
-	fake := &fakeLearning{updated: learn.Class{
-		ID: "demo-a", Course: "c1", Name: "首期", Status: "running", Quota: "免费 5 名",
-		Signup: &learn.Signup{Label: "示例入口", Href: "https://example.com/entry"},
-	}}
-	src := NewAggregate(nil, fake)
-
-	status := "running"
-	quota := "免费 5 名"
-	updated, err := src.UpdateCohort(context.Background(), "demo-a", CohortPatch{Status: &status, Quota: &quota}, "Bearer admin")
-	if err != nil {
-		t.Fatalf("UpdateCohort: %v", err)
-	}
-	if fake.gotID != "demo-a" || fake.gotAuth != "Bearer admin" || fake.gotPatch.Status == nil || *fake.gotPatch.Status != "running" {
-		t.Fatalf("fake got = %+v", fake)
-	}
-	if updated.Status != "running" || updated.Quota != "免费 5 名" {
-		t.Fatalf("updated = %+v", updated)
-	}
-	if updated.Signup == nil {
-		t.Fatalf("学习云返回的展示投影应随响应返回: %+v", updated)
-	}
-}
-
-func TestUpdateCohortValidation(t *testing.T) {
-	src := NewAggregate(nil, &fakeLearning{})
-	empty := ""
-	blank := "  "
-	if _, err := src.UpdateCohort(context.Background(), "  ", CohortPatch{}, "Bearer admin"); !errors.Is(err, ErrCohortNotFound) {
-		t.Fatalf("空 id err = %v, want ErrCohortNotFound", err)
-	}
-	if _, err := src.UpdateCohort(context.Background(), "demo-a", CohortPatch{Course: &empty}, "Bearer admin"); !errors.Is(err, ErrInvalidPatch) {
-		t.Fatalf("空课程键 err = %v, want ErrInvalidPatch", err)
-	}
-	if _, err := src.UpdateCohort(context.Background(), "demo-a", CohortPatch{Name: &blank}, "Bearer admin"); !errors.Is(err, ErrInvalidPatch) {
-		t.Fatalf("空班名 err = %v, want ErrInvalidPatch", err)
-	}
-	if _, err := NewAggregate(nil, nil).UpdateCohort(context.Background(), "demo-a", CohortPatch{}, "Bearer admin"); err == nil {
-		t.Fatal("未配置学习云应报错")
-	}
-}
-
-func TestUpdateCohortErrorMapping(t *testing.T) {
-	status := "closed"
-	cases := []struct {
-		name string
-		err  error
-		want error
-	}{
-		{"not found", &learn.APIError{StatusCode: 404, Code: "class not found"}, ErrCohortNotFound},
-		{"invalid status", &learn.APIError{StatusCode: 400, Code: "invalid status"}, ErrInvalidStatus},
-		{"invalid body", &learn.APIError{StatusCode: 400, Code: "invalid body"}, ErrInvalidPatch},
-		{"save failure", &learn.APIError{StatusCode: 500, Code: "boom"}, ErrCohortSave},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			src := NewAggregate(nil, &fakeLearning{err: tc.err})
-			_, err := src.UpdateCohort(context.Background(), "demo-a", CohortPatch{Status: &status}, "Bearer admin")
-			if !errors.Is(err, tc.want) {
-				t.Fatalf("err = %v, want %v", err, tc.want)
-			}
-		})
-	}
-
-	src := NewAggregate(nil, &fakeLearning{
-		err: &learn.APIError{StatusCode: 409, Code: "invalid status transition", ClassStatus: "recruiting"},
-	})
-	_, err := src.UpdateCohort(context.Background(), "demo-a", CohortPatch{Status: &status}, "Bearer admin")
-	var te *CohortTransitionError
-	if !errors.As(err, &te) || te.From != "recruiting" || te.To != "closed" {
-		t.Fatalf("transition err = %v", err)
 	}
 }

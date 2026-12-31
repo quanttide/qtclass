@@ -22,15 +22,11 @@ const ContentVersion = 4
 // lessonStatusPublished 是课程云课时上架状态；只有该状态才进课堂。
 const lessonStatusPublished = "published"
 
-// Source 是对外下发的契约入口（Studio 目录 / 班级 / Lite 载荷）
-// 与班级写回面（管理员经学习云更新班级）。
+// Source 是对外下发的契约入口（Studio 目录 / 班级 / Lite 载荷）。
 type Source interface {
 	Courses() ([]byte, error) // GET /courses 的课程目录（Studio 契约）
 	Cohorts() ([]byte, error) // GET /cohorts 的班级载荷
 	Content() ([]byte, error) // GET /content 的装配载荷
-
-	// UpdateCohort 按 id 局部更新一个班级，落学习云 Class。
-	UpdateCohort(ctx context.Context, id string, patch CohortPatch, authorization string) (learn.Class, error)
 }
 
 // ── 下发契约模型 ──
@@ -133,10 +129,9 @@ type litePayload struct {
 
 // ── 聚合实现 ──
 
-// Learning 是学习云班级读写面（生产由 internal/learn 客户端实现）。
+// Learning 是学习云班级只读面（生产由 internal/learn 客户端实现）。
 type Learning interface {
 	ListClasses(ctx context.Context) ([]learn.Class, error)
-	UpdateClass(ctx context.Context, id string, patch learn.ClassPatch, authorization string) (learn.Class, error)
 }
 
 type aggregate struct {

@@ -8,7 +8,7 @@ qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服�
 - 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
 认证：只读接口（`/courses`、`/content`、`/cohorts`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 
-`/me`、`/enroll`、`/enrollments`、`/admin/enrollments`、`/admin/cohorts/{id}` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
+`/me`、`/enroll`、`/enrollments`、`/admin/enrollments` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
 - 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；qtclass 不存副本、无侧车。
 - 上游不可用时按陈旧数据或明确错误响应，不把上游失联伪装成内容不存在。
 
@@ -394,32 +394,6 @@ Authorization: Bearer <token>
 - 管理员判定：先看令牌 claims 的 `roles`，无时回查身份云 `/userinfo` 取 `role`；本服务不维护管理员名单。
 
 后台报名视图字段如上。
-
-### 更新班级
-
-```http
-PUT /admin/cohorts/{id}
-Content-Type: application/json
-Authorization: Bearer <token>
-
-{ "status": "running", "quota": "免费 5 名", "start": "" }
-```
-
-管理员局部更新一个班级：透传调用方 Bearer 调用学习云 `PUT /classes/{id}`；只改 body 中出现的字段（`course` / `name` / `status` / `start` / `quota` / `window` / `apply`）；未知字段 400；`start` / `quota` / `window` / `apply` 传空串表示清空；响应即学习云返回的班级实体（`signup` / `note` / `sections` 等展示字段随 Class 返回）。
-
-状态三态只进不退、逐级迁移由服务端守卫：`recruiting → running → closed`，同状态提交（只改字段）合法。返回更新后的班级对象。
-
-错误：
-
-| 状态码 | `error` | 触发 |
-|--------|---------|------|
-| 400 | `invalid body` / `invalid status` | 请求体非法、未知字段、必填字段为空；状态不在三态内 |
-| 401 | 见「认证失败口径」 | 缺少或无效凭据 |
-| 403 | `admin required` | 非管理员 |
-| 404 | `cohort not found` | 班级表无此班 |
-| 409 | `invalid status transition` | 状态回退或跳级，响应附当前 `status` |
-| 500 | `cohort not saved` | 学习云写入失败 |
-| 503 | `content unavailable` | 上游读不到（不伪装成「班不存在」） |
 
 ### 认证失败口径
 

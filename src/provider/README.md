@@ -48,7 +48,6 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 | POST | `/enroll` | 报名一个班，body `{"cohortId":"..."}`；新建回 201，此前报过回 200 并带 `created:false` |
 | GET | `/enrollments` | 当前登录人的报名列表（lite 判断「已报名」用） |
 | GET | `/admin/enrollments` | 全量明细 + 各班计数，可带 `?cohortId=` 过滤；需身份云 `role=admin`，普通账号 403 |
-| `PUT` | `/admin/cohorts/{id}` | 局部更新学习云 Class，响应即学习云班级实体；需 `role=admin`；状态只进不退、逐级迁移由学习云守卫 |
 
 支付代理（需登录；未配置 `QTCLOUD_PAY_API_BASE` 或 qtcloud-auth 服务账号凭据时回 503 `pay unavailable`）：
 
@@ -67,7 +66,6 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 
 `/enroll` 的拒绝面：班不在班级表里 404；班存在但不是 `recruiting` 回 409 并带实际 `status`；学习云读不到回 503——不把上游失联伪装成「班不存在」。
 
-`PUT /admin/cohorts/{id}` 只改 body 中出现的字段（`course` / `name` / `status` / `start` / `quota` / `window` / `apply`，可选字段传空串清空），写入学习云 Class；`signup` / `note` / `sections` 等展示字段由学习云持有，本服务原样透传；未知班 404，非法状态 400，回退或跳级 409（`invalid status transition`），写失败 500，上游读不到 503。
 
 管理员判定：先看令牌 claims 的 `roles`；qtcloud-auth 访问令牌目前只签 `sub` / `aud` / `exp`（无角色 claim），没有时回查 `/userinfo` 取 `role`（`admin`），角色事实源仍是身份云。
 
@@ -89,7 +87,7 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 - 课时级：课程云 `Lesson.status=published`；`draft` 课时不会下发到 `/content`（深链也取不到）；
 - 上架/下架与全部展示投影走课程云写入面；Studio `/courses` 只下发 `Course.online=true` 的课程（带 `online` 字段）。
 
-课程云请求超时 5 秒、缓存 60 秒，拉取失败时用上一份好的（仅内存），从没成功过才 503；学习云读接口 60 秒缓存、失败陈旧降级（仅内存）。上游缺失或为空整体 503，不给半份载荷。班级状态与字段变更走管理员接口 `PUT /admin/cohorts/{id}`（写学习云 Class）。
+课程云请求超时 5 秒、缓存 60 秒，拉取失败时用上一份好的（仅内存），从没成功过才 503；学习云读接口 60 秒缓存、失败陈旧降级（仅内存）。上游缺失或为空整体 503，不给半份载荷。
 
 测试与 e2e 用合成夹具 `../../tests/fixtures/sample-content/`：`cloud/` 是课程云导出（含示例），`learn/` 是学习云导出（班级）。
 
@@ -98,7 +96,6 @@ QTCLASS_CONTENT_DIR=../../tests/fixtures/sample-content go run ./cmd/server
 **本服务无自有持久化存储。** 班级与报名都在学习云 `qtcloud-learn`（provider 透传 Bearer，写接口由学习云校验 `role=admin` 与 `sub`）：
 
 - 班级读：学习云 `GET /classes` 原样下发；
-- 班级写：`PUT /admin/cohorts/{id}` 更新学习云 Class；
 - 报名：`POST /enroll`、`GET /enrollments`、`GET /admin/enrollments` 代理学习云。
 
 旧的本地报名 store、OSS 侧车桶（`qtclass-provider` 的 `course/examples.json`、`learn/cohorts.json`）与 `QTCLASS_CONTENT_BUCKET` / `QTCLASS_OSS_ENDPOINT` / `QTCLASS_STORE_*` 环境变量都已彻底清理；禁止再加回任何侧车存储。

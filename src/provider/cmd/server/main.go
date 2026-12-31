@@ -47,7 +47,6 @@ func buildRouter(cfg *config.Config) (*server.App, error) {
 	authClient := identity.New(cfg.AuthBase())
 	meHandler := handler.NewMeHandler(authClient)
 	enrollHandler := handler.NewCloudEnrollmentHandler(authClient, learnClient)
-	cohortHandler := handler.NewCohortHandler(authClient, src)
 	var payClient *payclient.Client
 	if cfg.PayEnabled() {
 		tokens := payclient.NewTokenSource(cfg.AuthBase(), cfg.AuthClientID, cfg.AuthClientSecret)
@@ -82,9 +81,6 @@ func buildRouter(cfg *config.Config) (*server.App, error) {
 	app.Handle("POST /enroll", requireAuth(enrollHandler.Enroll))
 	app.Handle("GET /enrollments", requireAuth(enrollHandler.List))
 	app.Handle("GET /admin/enrollments", requireAuth(enrollHandler.AdminList))
-
-	// 班级写回（管理员；更新学习云 Class，状态只进不退）
-	app.Handle("PUT /admin/cohorts/{id}", requireAuth(cohortHandler.Update))
 
 	// 支付（qtcloud-pay 代理；未配置 QTCLOUD_PAY_API_BASE 或 qtcloud-auth 服务账号凭据时返回 503，不影响既有接口）
 	app.Handle("GET /wallet", requireAuth(payHandler.Wallet))

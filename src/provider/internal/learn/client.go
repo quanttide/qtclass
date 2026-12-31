@@ -52,17 +52,6 @@ type Class struct {
 	UpdatedAt string    `json:"updated_at,omitempty"`
 }
 
-// ClassPatch 是班级局部更新载荷：nil 表示不改，空串表示清空可选字段。
-type ClassPatch struct {
-	Course *string `json:"course,omitempty"`
-	Name   *string `json:"name,omitempty"`
-	Status *string `json:"status,omitempty"`
-	Start  *string `json:"start,omitempty"`
-	Quota  *string `json:"quota,omitempty"`
-	Window *string `json:"window,omitempty"`
-	Apply  *string `json:"apply,omitempty"`
-}
-
 // Enrollment 是学习云的班级报名记录。
 type Enrollment struct {
 	ClassID   string `json:"class_id"`
@@ -171,30 +160,6 @@ func (c *Client) ListClasses(ctx context.Context) ([]Class, error) {
 	}
 	c.classes, c.classesAt, c.classesOK = rows, time.Now(), true
 	return rows, nil
-}
-
-// UpdateClass 管理员局部更新班级；成功后同步本地缓存。
-func (c *Client) UpdateClass(ctx context.Context, id string, patch ClassPatch, authorization string) (Class, error) {
-	var out Class
-	if err := c.do(ctx, upstream.Request{
-		Method: http.MethodPut,
-		Path:   "/classes/" + url.PathEscape(id),
-		Body:   patch,
-		Header: authHeader(authorization),
-	}, &out); err != nil {
-		return Class{}, err
-	}
-	c.mu.Lock()
-	if c.classesOK {
-		for i := range c.classes {
-			if c.classes[i].ID == id {
-				c.classes[i] = out
-				break
-			}
-		}
-	}
-	c.mu.Unlock()
-	return out, nil
 }
 
 // ListLearners 读取学习者列表（公开只读，带缓存与陈旧降级）。

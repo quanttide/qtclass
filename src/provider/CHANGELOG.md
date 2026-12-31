@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Removed
+
+- 移除班级写回接口 `PUT /admin/cohorts/{id}`（连同 `internal/handler` 班级处理器、`content.UpdateCohort`、`learn.UpdateClass` 与对应测试）：班级状态与字段由学习云自己的写入面管理，课堂端不再代理管理写入
+
 ## [0.6.1] - 2026-12-28
 
 ### Added（相对正式基线 `v0.6.0`）

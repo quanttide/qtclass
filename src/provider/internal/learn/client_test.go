@@ -7,7 +7,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -49,34 +48,6 @@ func TestListClassesCacheAndStaleFallback(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&calls); got != 2 {
 		t.Fatalf("calls = %d, want 2", got)
-	}
-}
-
-func TestUpdateClassSendsPatchAndAuth(t *testing.T) {
-	var gotMethod, gotPath, gotAuth, gotBody string
-	up := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		gotMethod, gotPath, gotAuth = r.Method, r.URL.Path, r.Header.Get("Authorization")
-		raw, _ := io.ReadAll(r.Body)
-		gotBody = string(raw)
-		_, _ = w.Write([]byte(`{"id":"c1","course":"demo","name":"首期","status":"running","quota":"免费 5 名"}`))
-	}))
-	t.Cleanup(up.Close)
-
-	c := New(up.URL)
-	status := "running"
-	quota := "免费 5 名"
-	updated, err := c.UpdateClass(context.Background(), "c1", ClassPatch{Status: &status, Quota: &quota}, "Bearer admin")
-	if err != nil {
-		t.Fatalf("UpdateClass: %v", err)
-	}
-	if gotMethod != http.MethodPut || gotPath != "/classes/c1" || gotAuth != "Bearer admin" {
-		t.Fatalf("request = %s %s auth=%q", gotMethod, gotPath, gotAuth)
-	}
-	if !strings.Contains(gotBody, `"status":"running"`) || !strings.Contains(gotBody, `"quota":"免费 5 名"`) {
-		t.Fatalf("patch body = %s", gotBody)
-	}
-	if updated.Status != "running" || updated.Quota != "免费 5 名" {
-		t.Fatalf("updated = %+v", updated)
 	}
 }
 
