@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/dev-guide/provider.md` 重写：删去无代码依据的办公云一行，按一次请求、四家上游分工、写入口、关联方式与边界重述，补身份云与支付云
+
 ## [0.1.2] - 2026-12-31
 
 ### Changed
