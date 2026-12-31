@@ -1,6 +1,6 @@
 # qtclass-provider ROADMAP
 
-本文件是 qtclass-provider 的业务定位与正式版规划；契约与预发布节奏见 [`TODO.md`](TODO.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)。版本号由用户拍板，改动只在这一处。
+本文件是 qtclass-provider 的业务定位与正式版规划；契约与预发布节奏见 [`TODO.md`](TODO.md)，施工约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，现状见 [`STATUS.md`](STATUS.md)，历史见 [`CHANGELOG.md`](CHANGELOG.md)，规划决策理由见 [规划决策记录（v0.6.2 预发布序列）](../../docs/dev-guide/provider.md#2026-12-31-规划决策记录v062-预发布序列)。版本号由用户拍板，改动只在这一处。
 
 ## 定位
 
