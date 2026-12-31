@@ -1,16 +1,16 @@
 # qtclass 状态报告
 
-> 更新日期：2026-12-30
+> 更新日期：2026-12-31
 > 仓库：quanttide/qtclass
 > 主 scope 现状见本文件；各 scope 现状见各自 `STATUS.md`；版本规划见 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)。
 
 ## 主 scope 现状
 
 - 定位：课堂应用的集成端与稳定门面；provider 聚合课程云、学习云、身份云、支付云能力，lite / studio / cli 与其他调用方使用 qtclass 接口。
-- 当前正式版：provider `v0.6.1`（2026-12-28）、lite `v0.7.3`（2026-12-28）、studio `v0.3.1`（2026-12-18）、site `v0.2.1`（2026-12-22）；docs、cli 尚无正式版。
-- 当前预发布版：docs `docs/v0.1.0-beta.2`（2026-12-30）、studio `v0.3.2-alpha.2`（2026-12-22，线上版本）；provider、lite、site 无未收口预发布版；cli 的 `0.1.0-alpha.1` 仅在 `Cargo.toml` 中，无 tag 与 GitHub Release，不计作已发布预发布版。
+- 当前正式版：provider `v0.6.1`（2026-12-28）、lite `v0.7.3`（2026-12-28）、docs `docs/v0.1.0`（2026-12-31）、studio `v0.3.1`（2026-12-18）、site `v0.2.1`（2026-12-22）；cli 尚无正式版。
+- 当前预发布版：studio `v0.3.2-alpha.2`（2026-12-22，线上版本）；provider、lite、site、docs 无未收口预发布版；cli 的 `0.1.0-alpha.1` 仅在 `Cargo.toml` 中，无 tag 与 GitHub Release，不计作已发布预发布版。
 - 跨仓网关：`/qtclass/portfolios`、`/qtclass/learners/{learnerSlug}/portfolios/{workSlug}` 已登记并公网回读 200；作品内容由档案地址直取。
-- 学习功能方向：学习以班级为中心组织作业，以作业为中心组织作品；provider 与 lite 的下一版本按此规划，尚未实现；文档源已按规划改写并标“规划中”，未发布。
+- 学习功能方向：学习以班级为中心组织作业，以作业为中心组织作品；provider 与 lite 的下一版本按此规划，尚未实现；文档站已定版 `docs/v0.1.0`，规划中页面保留标记。
 
 ## Scope 现状
 
@@ -18,7 +18,7 @@
 |:--|:--|:--|:--|
 | provider | `v0.6.1`（2026-12-28） | 无未收口预发布版 | [`src/provider/STATUS.md`](src/provider/STATUS.md) |
 | lite | `v0.7.3`（2026-12-28） | 无未收口预发布版 | [`src/lite/STATUS.md`](src/lite/STATUS.md) |
-| docs | 无正式版 | `docs/v0.1.0-beta.2`（2026-12-30，当前基线） | [`docs/STATUS.md`](docs/STATUS.md) |
+| docs | `docs/v0.1.0`（2026-12-31） | 无未收口预发布版 | [`docs/STATUS.md`](docs/STATUS.md) |
 | studio | `v0.3.1`（2026-12-18） | `v0.3.2-alpha.2`（2026-12-22，当前预发布基线，线上） | [`src/studio/STATUS.md`](src/studio/STATUS.md) |
 | site | `v0.2.1`（2026-12-22） | 无未收口预发布版 | [`src/site/STATUS.md`](src/site/STATUS.md) |
 | cli | 无正式版 | 无已发布预发布版（`Cargo.toml` `0.1.0-alpha.1` 未发布） | [`src/cli/STATUS.md`](src/cli/STATUS.md) |
@@ -26,7 +26,7 @@
 ## 当前未收口
 
 - provider 与 lite 下一版本等待学习云提供班级作业与作业作品归属数据，版本号待用户确定。
-- docs 源内存在未发布的 Lite 学习页面规划改动，当前线上仍为 `docs/v0.1.0-beta.2`。
+- docs 已定版 `docs/v0.1.0`（2026-12-31），规划中页面保留“规划中”标记。
 - studio 当前处于预发布版 `v0.3.2-alpha.2`，下一正式版范围与版本号待用户确定。
 - 发布记录：provider `v0.6.1` 与 lite `v0.7.3` 及其 alpha/beta 批次的 GitHub Release 已按 CHANGELOG 补齐（正式版非 Pre-release，alpha/beta 为 Pre-release）；docs 历史 `alpha.1`/`alpha.2` 的 Pre-release 标记已补正。
 - 跨仓网关 `deploy.sh` 曾因无关路由 `qtcloud-execute-lists` 漂移退出 1，作品路由已在失败前生效并回读 200。
