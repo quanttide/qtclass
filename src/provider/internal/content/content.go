@@ -343,6 +343,12 @@ func liteLessonsOf(a *aggregate, courses []cloudCourse, lessons []cloudLesson) (
 		if err != nil {
 			return nil, err
 		}
+		// 契约：空分支选项是终结，必须是空数组而不是 null（上游缺省时补 []）
+		for i := range scenes {
+			if scenes[i].Choices == nil {
+				scenes[i].Choices = []course.Choice{}
+			}
+		}
 		lessonCriteria := []string{}
 		for _, criterion := range criteria {
 			if criterion.SceneID == "" {
