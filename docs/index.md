@@ -6,6 +6,6 @@
 
 - [介绍](intro/index.md) —— 产品定位、角色与课程/学习的基本概念
 - [用户指南](user-guide/index.md) —— 当前版本的学员操作路径：了解课堂、选课报名、继续学习、查看作品、管理账号
-- [开发者指南](dev-guide/index.md) —— 仓库结构、架构与数据归属、设计决议与开发验证
+- [开发者指南](dev-guide/index.md) —— 各端分工与本地验证
 - [API参考](api-references/provider.md) —— Provider 接口契约，以及 Lite 与 Studio 页面参考
 - [课程云与学习云的关联设计](dev-guide/provider.md) —— ID 同源直连，不建关联表

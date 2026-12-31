@@ -36,7 +36,7 @@ qtclass/
 │   ├── intro/              #   简介（课堂、课程、学习）
 │   ├── user-guide/         #   用户指南
 │   ├── api-references/     #   Provider API 参考与 Lite 页面参考
-│   └── dev-guide/          #   开发者指南（架构与设计决策）
+│   └── dev-guide/          #   开发者指南（各端分工与本地验证）
 ├── manifests/
 │   ├── terraform/          #   云资源 IaC（OSS、FC 等）
 │   └── mcp/                #   WorkBuddy 连接器资产
@@ -63,4 +63,4 @@ qtclass/
 - 源码：`docs/`，推 `docs/*` tag 触发构建与部署
 - 简介：[docs/intro/index.md](docs/intro/index.md)（含课程 [course.md](docs/intro/course.md)、学习 [learn.md](docs/intro/learn.md)）
 - 接口：[Provider API 参考](docs/api-references/provider.md)
-- 设计：[开发者指南](docs/dev-guide/index.md)
+- 分工：[开发者指南](docs/dev-guide/index.md)

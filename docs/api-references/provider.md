@@ -9,9 +9,8 @@ qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服�
 认证：只读接口（`/courses`、`/content`、`/cohorts`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
 
 `/me`、`/enroll`、`/enrollments`、`/admin/enrollments`、`/admin/cohorts/{id}` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
-- 鉴权方式：令牌经本地 RS256 验签（公钥来自身份云 `/jwks`），`sub` 取自令牌；管理端 `role=admin` 由身份云 `/userinfo` 判定（访问令牌当前不带角色 claim）；长期令牌（`qtpat_`）不走本地验签。
-- 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；本地夹具只替换课程云导出。qtclass 不存副本、无侧车。
-- 学习云读接口：60 秒缓存、超时 5 秒、失败陈旧降级。
+- 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；qtclass 不存副本、无侧车。
+- 上游不可用时按陈旧数据或明确错误响应，不把上游失联伪装成内容不存在。
 
 ## 内容接口（只读，无需认证）
 
@@ -219,7 +218,7 @@ GET /cohorts
 
 学员作品面提供列表、单件档案与内容流三个只读接口。
 
-学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 经 `internal/learn` 集成后，对 lite / studio / cli 与跨服务调用方提供**统一、稳定的 qtclass 接口与 DTO**；学习云字段或域名演进由集成层吸收。以下接口均无需认证、只读，错误体为 qtclass 扁平 `{"error":"<code>"}`。
+学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 集成后，对 lite / studio / cli 与跨服务调用方提供**统一、稳定的 qtclass 接口与 DTO**；学习云字段或域名演进由集成层吸收。以下接口均无需认证、只读，错误体为 qtclass 扁平 `{"error":"<code>"}`。
 
 > 组织依赖：Lite 学习功能按“班级 → 作业 → 作品”组织。当前 `/portfolios` 只带 `class_id/class_name`，尚无作业归属；学习云与 provider 需先补班级作业清单与作品归属（`assignment`）契约，Lite 不在前端把全站作品自行按作业分组。
 
@@ -259,7 +258,7 @@ GET /portfolios?class_id={classId}&learner_slug={slug}&limit={n}
 ]
 ```
 
-- 集成层优先读取学习云 `GET /portfolios`（provider `v0.1.1-beta.1` 契约，自带 `learner_slug/name`）；上游为旧版本返回 404 时自动回退 `GET /artifacts`，并在 qtclass 侧用 60 秒缓存 + 陈旧降级、按条件做内存过滤。
+- 学习云字段与版本差异由集成层吸收，对外字段与错误体以本页为准。
 - 公开投影不含 `note`、`user_id`、`artifact_refs`、`proposal_ref`、`check_detail`、`source_url` 等内部字段。
 
 以上为列表投影规则；按 slug 读单件作品见下。
