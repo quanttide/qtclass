@@ -18,11 +18,15 @@
 
 ## 预发布版
 
-### `docs/v0.2.0-alpha.1`（当前预发布）
+### `docs/v0.2.0-alpha.2`（当前预发布）
 
 - [x] 内容已收口：关联设计六节、Provider 去重、Lite/用户指南/简介对齐当前行为、Studio 规范去重、术语入口同步、脱敏、部署资源顺序。
-- [x] 定版：`docs/CHANGELOG.md` 定 `[0.2.0-alpha.1]`；tag `docs/v0.2.0-alpha.1`；GitHub Release Pre-release。
-- [ ] Deploy Docs 成功并回读关键页。
+- [x] 定版：`docs/CHANGELOG.md` 定 `[0.2.0-alpha.2]`（修部署排除参数，替代失败的 alpha.1）；tag `docs/v0.2.0-alpha.2`。
+- [ ] Deploy Docs 成功；GitHub Release Pre-release；回读关键页。
+
+### 失败未发布
+
+- `docs/v0.2.0-alpha.1`：Deploy Docs 在 `Upload pages` 因 ossutil 不支持 `--exclude` 目录模式失败；不改写已推 tag，由 `docs/v0.2.0-alpha.2` 替代。
 
 ### 已发布（上一批预发布：`docs/v0.1.0-beta.2`，2026-12-30）
 
@@ -35,5 +39,4 @@
 
 ### 下一批
 
-- `docs/v0.1.3` 走正式版直接发布，不再出预发布；流程见上方「正式版」。
 - 后续预发布待 R3「我的作品」或 Studio 等实际发布后再启动；只同步已上线内容。

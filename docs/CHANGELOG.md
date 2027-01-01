@@ -1,5 +1,11 @@
 ## [Unreleased]
 
+## [0.2.0-alpha.2] - 2027-01-01
+
+### Fixed
+
+- 文档站部署去掉 CI ossutil 不支持的目录排除参数：先传 `_assets/`，再传页面，最后补 `_assets/` 长缓存头。`docs/v0.2.0-alpha.1` 因该步失败未发布，由本版替代。
+
 ## [0.2.0-alpha.1] - 2027-01-01
 
 ### Changed
@@ -16,6 +22,8 @@
 
 - 作品与作品详情线框去掉真实学员姓名，改为示例学员。
 - Provider API 参考 `/lessons` 的场景 `id` 占位改为 `<Scene.id>`。
+
+> `docs/v0.2.0-alpha.1` 未发布：Deploy Docs 失败，由 `docs/v0.2.0-alpha.2` 替代。
 
 ## [0.1.3] - 2026-12-31
 
