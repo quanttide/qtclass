@@ -22,7 +22,7 @@
 
 - [x] 内容已收口：关联设计六节、Provider 去重、Lite/用户指南/简介对齐当前行为、Studio 规范去重、术语入口同步、脱敏、部署资源顺序。
 - [x] 定版：`docs/CHANGELOG.md` 定 `[0.2.0-alpha.2]`（修部署排除参数，替代失败的 alpha.1）；tag `docs/v0.2.0-alpha.2`。
-- [ ] Deploy Docs 成功；GitHub Release Pre-release；回读关键页。
+- [x] Deploy Docs run `53099619354` success；GitHub Release Pre-release 已建；关键页回读 200（正文已对齐当前行为，无真实学员姓名残留）。
 
 ### 失败未发布
 
@@ -35,7 +35,7 @@
 - [x] `docs/CHANGELOG.md` 定版 `[0.1.0-beta.2] - 2026-12-30`；tag `docs/v0.1.0-beta.2`；GitHub Release Pre-release。
 - [x] Deploy Docs run `52722872738` success；关键页 12 个 `.html` 回读 200。
 
-当前无未收口预发布版。
+当前预发布为 `docs/v0.2.0-alpha.2`（见上），无其他未收口预发布版。
 
 ### 下一批
 
