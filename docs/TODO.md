@@ -8,17 +8,12 @@
 
 ### 已发布
 
-- `docs/v0.1.0`（2026-12-31）、`docs/v0.1.1`（2026-12-31）、`docs/v0.1.2`（2026-12-31）已定版并上线，记录见 [`STATUS.md`](STATUS.md) 与 `CHANGELOG.md`。
-
-### `docs/v0.1.3`（下一正式版，已定号）
-
-- [x] 内容已写入 `[Unreleased]`：Provider API 参考按五个内容接口重写；class 口径；测试目录移除 `.sh` 的说明同步。
-- [ ] 校验：`docs/myst.yml` toc 引用存在；站内链接与锚点有效；MyST 构建通过；改动页 `qtcloud-docs docs format` 无新增越界；关键页 `.html` 回读 200。
-- [ ] 定版：`docs/CHANGELOG.md` 定 `[0.1.3]`；tag `docs/v0.1.3`；GitHub Release 正式版；Deploy Docs 成功并回读；正式版 tag 需用户发令。
+- `docs/v0.1.0`（2026-12-31）、`docs/v0.1.1`（2026-12-31）、`docs/v0.1.2`（2026-12-31）、`docs/v0.1.3`（2026-12-31）已定版并上线，记录见 [`STATUS.md`](STATUS.md) 与 `CHANGELOG.md`。
 
 ### 后续正式版（版本号待用户确定）
 
 - [ ] 等 R3「我的作品」、Studio 或接口变化已发布后再同步；不预写未上线功能。
+- [ ] 待发布内容已写入 `[Unreleased]`：关联设计页六节重排；部署先传哈希资源再传页面。
 - [ ] 按已发布接口更新 `api-references`、`user-guide`、`dev-guide`；正式版 tag 需用户发令。
 
 ## 预发布版

@@ -17,14 +17,13 @@
 - 不做：不把 `ROADMAP.md` / `TODO.md` 编入站点 toc；不预写未上线功能（R3「我的作品」、Studio 后续页面、支付/进度变化）。
 - 发布：`docs/v0.1.0` 正式版 tag 需用户发令，按正式版发布。
 
-### `docs/v0.1.3`（下一正式版，已定号）
+### `docs/v0.1.3`
 
+- 状态：已完成（2026-12-31）。
 - 范围：Provider API 参考按 `/levels` `/courses` `/classes` `/examples` `/lessons` 五个内容接口重写、去 `/content` 聚合载荷与 `version`；class 口径统一；测试目录移除 `.sh` 的说明同步。
-- 暂不触发 `intro` 改写（定位与核心概念未变）。
-- 发布：`docs/CHANGELOG.md` 定版 `[0.1.3]` + tag `docs/v0.1.3` + GitHub Release 正式版 + Deploy Docs + 线上回读；正式版 tag 需用户发令。
 
-### 后续正式版（版本号待用户确定）
+### 下一正式版（版本号待用户确定）
 
+- 范围：关联设计页六节重排；部署先传哈希资源再传页面（已写入 `[Unreleased]`）；按已发布接口更新 `api-references`、`user-guide`、`dev-guide`；`intro` 只在定位或核心概念变化时更新。
 - 触发：R3「我的作品」、Studio 或接口变化已发布。
-- 范围：按已发布接口更新 `api-references`、`user-guide`、`dev-guide`；`intro` 只在定位或核心概念变化时更新。
 - 发布：正式版 tag 需用户发令，按正式版发布。
