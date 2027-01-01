@@ -1,20 +1,17 @@
 # Provider API 参考
 
-qtclass provider 的 HTTP 接口清单。qtclass 是客户端唯一依赖的服务端：上游聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/报名/学习进度/学员作品、身份云（qtcloud-auth）的账号信息，并代理支付（qtcloud-pay）；向 Lite / Studio / Site / CLI 与跨服务调用方交付内容契约、报名与学习通道，以及学员作品稳定只读接口。本服务不设任何独立存储（无侧车）——所有数据以所属云为准。原众包任务面（`/tasks`）已随 Lite 实践页下线；聚合接口 `/content` 已拆为 `/levels` `/courses` `/classes` `/examples` `/lessons` 五个只读接口。
+qtclass provider 的 HTTP 接口清单。provider 聚合课程云（qtcloud-course）的课程/课时/示例/学年字典、学习云（qtcloud-learn）的班级/学员作品与身份云（qtcloud-auth）的账号信息，并代理报名与支付（qtcloud-pay）。
 
 ## 通用约定
 
-- 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）；
-- 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 身份上游不可用、503 内容不可用；
-认证：只读接口（`/courses`、`/classes`、`/levels`、`/examples`、`/lessons`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证。
-
-`/me`、`/enroll`、`/enrollments`、`/admin/enrollments` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
-- 数据来源：课程内容与学年字典读课程云，班级、报名、学习进度与学员作品读学习云；qtclass 不存副本、无侧车。
-- 上游不可用时按陈旧数据或明确错误响应，不把上游失联伪装成内容不存在。
+- 请求与响应均为 JSON；错误响应统一为 `{"error":"..."}`（个别接口附带补充字段，见各接口）。
+- 状态码：200 成功、201 新建、400 参数非法、401 未认证、403 无权限、404 资源不存在、409 状态冲突、500 服务端错误、502 上游依赖不可用、503 服务未配置或不可用。
+- 认证：只读接口（`/courses`、`/classes`、`/levels`、`/examples`、`/lessons`、`/portfolios`、`/learners/{learnerSlug}/portfolios/{workSlug}` 及作品 content）与 `/healthz` 无需认证；`/me`、`/enroll`、`/enrollments`、`/admin/enrollments` 以及支付代理路由（`/wallet*`、`/orders`、`/pay*`、`/admin/wallet/*`）需 Bearer 访问令牌，其中 `/admin/*` 需 `role=admin`。
+- 数据来源：课程内容与学年字典读课程云，班级、报名与学员作品读学习云，账号与角色读身份云，支付读支付云；qtclass 只经 API 取数，不设数据库、对象桶或侧车，不持久化内容副本。
 
 ## 内容接口（只读，无需认证）
 
-以下接口专供课堂展示与 Studio 编排读取，数据事实源在课程云与学习云的对应端点；qtclass 只做白名单装配与字段投影，不保存副本。
+以下接口由课堂端按白名单装配课程云与学习云的对应端点数据后下发。
 
 ### 课程目录
 
@@ -75,8 +72,6 @@ Studio 课程列表与 Lite 课程卡片共用的课程数据源。课程与课�
 
 - 只返回课程云 `Course.online=true` 的课程；展示元数据不设出门槛，缺省由客户端兜底；
 - 课时归属按课程键匹配，只下发属于该课程的课时；没有课程云 `stages` 且无课时的课程 `stages` 为空数组。
-
-以上为课程目录的装配口径。
 
 ### 学年字典
 
@@ -150,7 +145,7 @@ GET /lessons
     },
     "scenes": [
       {
-        "id": "<Criterion.id>",
+        "id": "<Scene.id>",
         "lessonId": "<课程云 Lesson.id>",
         "title": "领任务：四个测评是必做，不是四选一",
         "slug": "…",
@@ -162,7 +157,7 @@ GET /lessons
     ],
     "criteria": [
       {
-        "id": "<Criterion.id>",
+        "id": "<Scene.id>",
         "lessonId": "<课程云 Lesson.id>",
         "title": "完成课时",
         "description": "完成本课时全部场景"
@@ -191,9 +186,7 @@ GET /lessons
 - `content` / `scenes` / `criteria` 为课程云课时内容（`LessonContent / Scene / Criterion`），场景与验收随课程云下发；
 - `steps` 为课堂侧展示步骤（来自课程云 `Lesson.steps`，含 `blocks`），用于 Lite 分步正文与复制块；空时回退为课件提示；
 - `sortOrder` 是课堂课时顺序，直接沿用课程云 `/lessons` 的返回顺序（课程蓝图摊平：章序 → 章内序）；qtclass 不按 `Course.stages` 重排，Lite 按 `sortOrder` 排序，缺省时退回短名排序；
-- 旧字段 `track` / `difficulty` 已退场；众包任务面已下线，不下发 `tasks` / `taskProgress`。
-
-内容接口的字段与装配规则如上。
+- 旧字段 `track` / `difficulty` 已退场。
 
 ### 班级
 
@@ -226,11 +219,7 @@ GET /classes
 
 学员作品面提供列表、单件档案与内容流三个只读接口。
 
-学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 集成后，对 lite / studio / cli 与跨服务调用方提供**统一、稳定的 qtclass 接口与 DTO**；学习云字段或域名演进由集成层吸收。以下接口均无需认证、只读，错误体为 qtclass 扁平 `{"error":"<code>"}`。
-
-> 组织依赖：Lite 学习功能按“班级 → 作业 → 作品”组织。当前 `/portfolios` 只带 `class_id/class_name`，尚无作业归属；学习云与 provider 需先补班级作业清单与作品归属（`assignment`）契约，Lite 不在前端把全站作品自行按作业分组。
-
-以下三个接口的契约如下。
+学员作品的事实源在 qtcloud-learn（其背后是 Gitea `quanttide-class` 作品仓）。qtclass provider 集成后对外提供统一、稳定的只读接口与 DTO；学习云字段或域名演进由集成层吸收，错误体为 qtclass 扁平 `{"error":"<code>"}`。
 
 ### 作品集列表
 
@@ -269,8 +258,6 @@ GET /portfolios?class_id={classId}&learner_slug={slug}&limit={n}
 - 学习云字段与版本差异由集成层吸收，对外字段与错误体以本页为准。
 - 公开投影不含 `note`、`user_id`、`artifact_refs`、`proposal_ref`、`check_detail`、`source_url` 等内部字段。
 
-以上为列表投影规则；按 slug 读单件作品见下。
-
 ### 单件作品档案
 
 ```http
@@ -292,11 +279,9 @@ GET /learners/{learnerSlug}/portfolios/{workSlug}/content/{path...}
 - 统一补 `Content-Disposition: inline` 与 `X-Content-Type-Options: nosniff`；
 - 上游 404 透传为 404；传输/上游 5xx 映射为 `502 {"error":"content unavailable"}` / `{"error":"learn unavailable"}`，不泄漏上游 token 或内网地址。
 
-内容代理的透传与错误映射如上。
-
 ## 身份与报名（需认证）
 
-以下接口需要有效的 qtcloud-auth 访问令牌。qtclass 负责校验令牌并把报名写入转发给学习云；账号资料以身份云返回为准。
+以下接口校验 qtcloud-auth 访问令牌，账号资料以身份云返回为准。
 
 ### 当前登录人
 
@@ -321,10 +306,7 @@ Authorization: Bearer <token>
 }
 ```
 
-- 令牌有效性由鉴权中间件本地 RS256 验签；账号资料仍回查身份云 `/userinfo`，`role` 为平台角色（`admin` 或空）；
-- 认证失败见下方「认证失败口径」。
-
-报名相关接口见下。
+- 令牌有效性由鉴权中间件本地 RS256 验签；账号资料仍回查身份云 `/userinfo`，`role` 为平台角色（`admin` 或空）。
 
 ### 报名一个班
 
@@ -363,8 +345,6 @@ Authorization: Bearer <token>
 | 409 | `class not open for enrollment` | 非招生中，响应附 `status` 为实际状态 |
 | 503 | `content unavailable` | 学习云读不到或写入失败（不伪装成「班不存在」） |
 
-以上为报名接口的错误映射。
-
 ### 我的报名
 
 ```http
@@ -372,13 +352,11 @@ GET /enrollments
 Authorization: Bearer <token>
 ```
 
-当前登录人的全部报名（代理学习云 `GET /enrollments`，按报名先后），判断「已报名」用：
+当前登录人的全部报名（代理学习云 `GET /enrollments`，按报名先后）。
 
 ```json
 { "enrollments": [ { "subject": "user-001", "username": "alice", "classId": "ai-programming-1", "createdAt": "…" } ] }
 ```
-
-管理端报名视图见下，使用同一报名记录结构。
 
 ### 后台报名视图
 
@@ -387,7 +365,7 @@ GET /admin/enrollments?classId=ai-programming-1    # classId 可选
 Authorization: Bearer <token>
 ```
 
-全量报名，需身份云 `role=admin`（普通登录账号 403）。代理学习云 `GET /enrollments`（`classId` 映射为 `class_id`），并借 `GET /learners` 把 `learner_id` 映射回身份云 `sub`（历史无身份账号的学习者回退为 `learner_id`）；同时回各班报名数：
+全量报名。代理学习云 `GET /enrollments`（`classId` 映射为 `class_id`），并借 `GET /learners` 把 `learner_id` 映射回身份云 `sub`（历史无身份账号的学习者回退为 `learner_id`）；同时回各班报名数：
 
 ```json
 {
@@ -396,12 +374,10 @@ Authorization: Bearer <token>
 }
 ```
 
-以下为返回字段与身份映射说明：
+返回字段与身份映射：
 
 - `counts` 为各班报名数（班级 id → 条数），不受 `classId` 过滤影响；
 - 管理员判定：先看令牌 claims 的 `roles`，无时回查身份云 `/userinfo` 取 `role`；本服务不维护管理员名单。
-
-后台报名视图字段如上。
 
 ### 认证失败口径
 
@@ -417,67 +393,41 @@ Authorization: Bearer <token>
 - 令牌撤销（`token_revoked`）本地验签无法识别——访问令牌是无状态 JWT，撤销在过期前不生效；
 - 长期令牌（`qtpat_`）不走本地验签，认证一律 401。
 
-认证失败的统一口径如上。
-
 ## 支付代理（qtcloud-pay）
 
-需登录（`Authorization: Bearer <qtcloud-auth token>`）；provider 用 qtcloud-auth 服务账号（`client_credentials`）换取的短期服务 JWT 以 `Authorization: Bearer` 调用 qtcloud-pay，身份键取自身份云 `sub`（等于 pay `customer_id`）。支付代理未配置时路由回 `503` `{"error":"pay unavailable"}`，不影响既有接口。
-
-### 钱包与订单
+需登录（`Authorization: Bearer <qtcloud-auth token>`）；provider 用 qtcloud-auth 服务账号（`client_credentials`）换取的短期服务 JWT 调用 qtcloud-pay，身份键取自身份云 `sub`（等于 pay `customer_id`）。支付代理未配置时路由回 `503` `{"error":"pay unavailable"}`，不影响既有接口。
 
 | 方法 | 路径 | 行为 |
 |------|------|------|
-| GET | `/wallet` | 查账户与余额；按 `customer_id = sub` 幂等查建账户 |
+| GET | `/wallet` | 查账户与余额；按 `customer_id = sub` 幂等查建账户（调用 pay `POST /customers/{customer_id}/account`） |
 | GET | `/wallet/transactions` | 交易流水，透传 `limit` / `offset` |
 | GET | `/wallet/coupons` | 优惠券列表 |
 | GET | `/wallet/vouchers` | 代金券列表 |
-| POST | `/orders` | 下单并结算，按商品目录取价（细则见下） |
+| POST | `/orders` | 下单并结算，按商品目录取价 |
 | GET | `/orders/{id}` | 订单查询；非本人订单回 404 `order not found` |
-| POST | `/pay` | 透传 qtcloud-pay `POST /pay` |
+| POST | `/pay` | 透传 qtcloud-pay `POST /pay`（body 含 `order_id` / `amount` / `subject` 等） |
 | GET | `/pay/query/{id}` | 映射到 qtcloud-pay `GET /query/{order_id}` |
-
-以上为登录学员本人可用的钱包与订单路由，身份键固定为令牌 `sub`。
-
-### 管理端与课堂消费
-
-| 方法 | 路径 | 行为 |
-|------|------|------|
-| GET | `/learn/quote` | 课堂消费报价（细则见下） |
-| POST | `/learn/consume` | 课堂消费扣费（细则见下） |
-| POST | `/admin/wallet/coupons` | 按 `customer_id` 发优惠券（`role=admin`） |
-| POST | `/admin/wallet/vouchers` | 按 `customer_id` 发代金券（`role=admin`） |
+| GET | `/learn/quote` | 课堂消费报价：`product_id` 或 `course+lesson` 从商品目录取价（`lesson:{course}:{lesson}`） |
+| POST | `/learn/consume` | 课堂消费扣费：服务端按商品取价并注入账户/客户，忽略客户端金额；订单号缺省按 `sub+商品` 派生幂等 |
+| POST | `/admin/wallet/coupons` | 按 `customer_id` 发优惠券（`role=admin`），其余字段透传 pay `/accounts/{id}/coupons` |
+| POST | `/admin/wallet/vouchers` | 按 `customer_id` 发代金券（`role=admin`）；未带 `batch_no` 时取 `Idempotency-Key` |
 | GET | `/admin/wallet` | 管理员按 `customer_id` 查账户与余额 |
 | GET | `/admin/wallet/transactions` | 管理员按 `customer_id` 查交易流水 |
 | GET | `/admin/wallet/coupons` | 管理员按 `customer_id` 查优惠券 |
 | GET | `/admin/wallet/vouchers` | 管理员按 `customer_id` 查代金券 |
 
-细则如下：
+下单规则：
 
-- `GET /wallet`：按 `customer_id = sub` 幂等查建账户，调用 pay `POST /customers/{customer_id}/account`。
-- `POST /orders`：必须带 `product_id`，服务端按商品目录取价并拒绝客户端 `amount`（400 `amount not allowed`）。
-- `POST /orders` 的 `account_id` / `customer_id` 由服务端注入，`scope` 取商品目录。
-- `POST /orders` 的 `order_id` 缺失时取 `Idempotency-Key` 或 `X-Idempotency-Key` 请求头，两者都无回 400。
-- `POST /pay`：透传 qtcloud-pay `POST /pay`（body 含 `order_id` / `amount` / `subject` 等）。
-- `GET /learn/quote`：`product_id` 或 `course+lesson` 从 qtcloud-pay 商品目录取价（`lesson:{course}:{lesson}`）。
-- `POST /learn/consume`：登录学员按课程/课时消费，服务端按商品取价并注入账户/客户，忽略客户端金额；订单号缺省按 `sub+商品` 派生幂等。
-- `POST /admin/wallet/coupons`：其余字段透传 pay `/accounts/{id}/coupons`。
-- `POST /admin/wallet/vouchers`：未带 `batch_no` 时取 `Idempotency-Key`。
+- `POST /orders` 必须带 `product_id`，服务端按商品目录取价并拒绝客户端 `amount`（400 `amount not allowed`）；`account_id` / `customer_id` 由服务端注入，`scope` 取商品目录；
+- `POST /orders` 的 `order_id` 缺失时取 `Idempotency-Key` 或 `X-Idempotency-Key` 请求头，两者都无回 400；
+- 支付渠道异步通知回调（pay F3/T5）尚未接入，当前闭环依赖钱包记额度与余额/券结算；
+- 错误口径：pay 的 400 / 404 / 409 / 422 原样透传；pay 401 / 403 统一回 `502` `{"error":"pay authorization failed"}`；其他上游故障回 `502` `{"error":"pay upstream unavailable"}`；网络不可达或未配置回 `503` `{"error":"pay unavailable"}`。
 
-钱包与消费记录字段如下：
+字段形状：
 
 - 金额与载荷形状按 qtcloud-pay 当前契约透传（订单 `amount` 为结构化 `money.Money`：`{"amount": 整数分, "currency": "CNY"}`；渠道 `/pay` 的 `amount` 为元）。
-- **消费记录契约**（透传 pay，Lite 钱包页按此渲染）：
-  - `GET /wallet`：`{id, customer_id, balance: money.Money}`；
-  - `GET /wallet/transactions`：返回 `{account_id, transactions}`。
-  - 流水含 `id`、`account_id`、`type`、`amount`、`balance_after`、`order_id?`、`note?`、`created_at`。
-  - `type` 取值 `recharge` / `consume` / `refund` / `issue` / `redeem`，Lite 分别展示为充值 / 消费 / 退款 / 发券 / 核销；
-  - `GET /orders/{id}`：返回订单对象。
-  - 订单字段：`id`、`customer_id`、`account_id`、`product_id?`、`scope?`、`amount`。
-  - 状态字段：`status`、`settle_detail?`、`created_at`、`settled_at?`。
-  - `amount` 为 `money.Money`，`status` 为 `created` / `settled`；订单归属不是当前登录人时回 404。
-- 错误口径：pay 的 400 / 404 / 409 / 422 原样透传；pay 401 / 403 统一回 `502` `{"error":"pay authorization failed"}`。
-- 其他上游故障回 `502` `{"error":"pay upstream unavailable"}`；网络不可达或未配置回 `503` `{"error":"pay unavailable"}`。
-- 支付渠道异步通知回调（pay F3/T5）尚未接入，当前闭环依赖钱包记额度与余额/券结算。
+- `GET /wallet` 返回 `{id, customer_id, balance: money.Money}`；`GET /wallet/transactions` 返回 `{account_id, transactions}`，流水含 `id`、`account_id`、`type`、`amount`、`balance_after`、`order_id?`、`note?`、`created_at`；`type` 取 `recharge` / `consume` / `refund` / `issue` / `redeem`，Lite 分别展示为充值 / 消费 / 退款 / 发券 / 核销。
+- `GET /orders/{id}` 返回订单对象：`id`、`customer_id`、`account_id`、`product_id?`、`scope?`、`amount`、`status`、`settle_detail?`、`created_at`、`settled_at?`；`status` 为 `created` / `settled`，订单归属不是当前登录人时回 404。
 
 ## 健康检查
 
@@ -495,4 +445,5 @@ GET /healthz
 
 - **播放器数据**（`GET /courses/{id}/player`、`GET /player-data`）：未提供；
 - **学员专属作品视图（“我的作品”）**：未提供，当前只有公开只读作品集；
-- **课程内容编辑**：未提供，qtclass provider 对课程内容只读，内容写入面归课程云。
+- **课程内容编辑**：未提供，qtclass provider 对课程内容只读，内容写入面归课程云；
+- **作业归属与班级作业清单**：当前 `/portfolios` 只带 `class_id/class_name`，尚无作业归属；需学习云与 provider 先补契约，Lite 不在前端把全站作品按作业分组。

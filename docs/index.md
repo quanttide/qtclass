@@ -8,4 +8,4 @@
 - [用户指南](user-guide/index.md) —— 当前版本的学员操作路径：了解课堂、选课报名、继续学习、查看作品、管理账号
 - [开发者指南](dev-guide/index.md) —— 各端分工与本地验证
 - [API参考](api-references/provider.md) —— Provider 接口契约，以及 Lite 与 Studio 页面参考
-- [课程云与学习云的关联设计](dev-guide/provider.md) —— ID 同源直连，不建关联表
+- [qtclass 与上游云的关联设计](dev-guide/provider.md) —— 定位与全景、上游职责、数据关联、典型链路与硬约束

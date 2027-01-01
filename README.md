@@ -8,7 +8,7 @@
 |:-----|:-----|:---------|
 | 展示站 | <https://class.quanttide.com> | 课堂介绍、标准课招生与校企定制合作 |
 | 学员站（Lite） | <https://lite.class.quanttide.com> | 匿名读课程与课时；登录后报名、看学习进度与学员作品、管理钱包与常见问题 |
-| 管理台（Studio） | <https://studio.class.quanttide.com> | 生产与管理工作台：课程、班级管理与内容预览 |
+| 管理台（Studio） | <https://studio.class.quanttide.com> | 生产与管理工作台：课程、班级查看与内容预览 |
 | 接口 | <https://api.quanttide.com/qtclass> | 课程内容、班级报名、学习进度、学员作品、身份与支付代理，见 [API参考](docs/api-references/provider.md) |
 | 文档站 | <https://docs.class.quanttide.com> | 介绍、用户指南、API 参考、开发者指南 |
 
@@ -17,9 +17,9 @@
 | 端 | 路径 | 技术栈 | 角色 |
 |:---|:-----|:-------|:-----|
 | 展示站 | `src/site` | React + Vite | 招生门面：课堂介绍、标准课招生、校企定制合作、实训基地模式介绍 |
-| Studio | `src/studio` | Flutter | 生产与管理工作台：课程、班级管理与内容预览 |
+| Studio | `src/studio` | Flutter | 生产与管理工作台：课程、班级查看与内容预览 |
 | Lite | `src/lite` | React + Vite | 学员站：匿名读课程与课时，登录后报名、学习进度、学员作品、钱包与常见问题 |
-| Provider | `src/provider` | Go | 数据面，聚合课程云与学习云（含学员作品稳定接口）、身份验签与支付代理；客户端唯一依赖的服务端 |
+| Provider | `src/provider` | Go | 数据面，聚合课程云与学习云（含学员作品稳定接口）、身份验签与支付代理 |
 | CLI | `src/cli` | Rust | 骨架，内置 skills 框架（对齐 qtcloud-cli） |
 
 ## 仓库结构
