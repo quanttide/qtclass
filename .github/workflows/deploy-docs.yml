@@ -49,11 +49,15 @@ jobs:
 
       # 先传带哈希的静态资源，再传页面：避免部署窗口内新页面引用尚未上传的样式，
       # 被 SPA 回退返回 index.html，触发 MyST 的 no-css 兜底对话框。
+      # 页面递归上传会覆盖 _assets 的缓存头，最后再补一次长缓存。
       - name: Upload hashed assets
         run: ossutil cp docs/_build/html/_assets/ oss://${{ env.OSS_BUCKET }}/_assets/ -r -f --meta "Cache-Control:public,max-age=31536000"
 
       - name: Upload pages
-        run: ossutil cp docs/_build/html/ oss://${{ env.OSS_BUCKET }}/ -r -f --exclude "_assets/*" --meta "Cache-Control:public,max-age=300"
+        run: ossutil cp docs/_build/html/ oss://${{ env.OSS_BUCKET }}/ -r -f --meta "Cache-Control:public,max-age=300"
+
+      - name: Upload hashed assets cache headers
+        run: ossutil cp docs/_build/html/_assets/ oss://${{ env.OSS_BUCKET }}/_assets/ -r -f --meta "Cache-Control:public,max-age=31536000"
 
       - name: Upload entry files
         run: |
