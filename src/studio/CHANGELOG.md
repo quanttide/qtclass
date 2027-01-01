@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- 课时预览改读 provider `GET /lessons`（随 `/content` 拆分同步），按实际 /lessons 数组解析；不再请求已下线的 /content。
+
 ## [0.3.2-alpha.3] - 2026-12-31
 
 ### Changed

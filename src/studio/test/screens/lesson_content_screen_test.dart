@@ -6,9 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:qtclass_studio/screens/lesson_content_screen.dart';
 
-const _contentJson = {
-  'version': 3,
-  'lessons': [
+const _contentJson = [
     {
       'id': 'lesson-display-1',
       'sourceLessonId': 'lesson-1',
@@ -61,8 +59,7 @@ const _contentJson = {
         },
       ],
     },
-  ],
-};
+];
 
 void main() {
   Widget app(http.Client client) => MaterialApp(

@@ -5,12 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:qtclass_studio/services/course_content.dart';
 
-const _contentJson = {
-  'version': 3,
-  'courses': [
-    {'id': 'demo-create', 'name': '示例创意', 'slug': 'demo-create'},
-  ],
-  'lessons': [
+const _lessonsJson = [
     {
       'id': 'lesson-display-1',
       'sourceLessonId': 'lesson-1',
@@ -51,12 +46,11 @@ const _contentJson = {
         },
       ],
     },
-  ],
-};
+];
 
 void main() {
   test('parseContent 解析课程云 LessonContent / Scene / Criterion', () {
-    final bundles = CourseContentService.parseContent(_contentJson);
+    final bundles = CourseContentService.parseContent(_lessonsJson);
     expect(bundles, hasLength(1));
     final bundle = bundles.single;
     expect(bundle.id, 'lesson-display-1');
@@ -68,24 +62,24 @@ void main() {
     expect(bundle.criteria, hasLength(2));
   });
 
-  test('版本不认识时拒收', () {
+  test('非数组载荷拒收', () {
     expect(
-      () => CourseContentService.parseContent({'version': 2, 'lessons': []}),
+      () => CourseContentService.parseContent({'lessons': []}),
       throwsA(
         isA<CourseContentException>().having(
           (error) => error.message,
           'message',
-          contains('版本不支持'),
+          contains('载荷格式不对'),
         ),
       ),
     );
   });
 
-  test('fetchLesson 按课程云课时 ID 在 /content 里定位', () async {
+  test('fetchLesson 按课程云课时 ID 在 /lessons 里定位', () async {
     final client = MockClient((request) async {
-      expect(request.url.toString(), 'https://content.test/content');
+      expect(request.url.toString(), 'https://content.test/lessons');
       return http.Response(
-        jsonEncode(_contentJson),
+        jsonEncode(_lessonsJson),
         200,
         headers: {'content-type': 'application/json; charset=utf-8'},
       );
@@ -101,7 +95,7 @@ void main() {
   test('fetchLesson 找不到课时返回 null，HTTP 失败抛错', () async {
     final ok = MockClient(
       (_) async => http.Response(
-        jsonEncode(_contentJson),
+        jsonEncode(_lessonsJson),
         200,
         headers: {'content-type': 'application/json; charset=utf-8'},
       ),
