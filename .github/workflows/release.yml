@@ -264,9 +264,9 @@ jobs:
       - name: Create GitHub Release (tag by release create)
         run: |
           set -euo pipefail
-          TARGET_SHA=$(git rev-parse HEAD)
+          # 不传 target：默认取默认分支（main）当前 HEAD，即刚推上的版本提交
           if [ "$PRERELEASE" = "true" ]; then
-            gh release create "$TAG" "$TARGET_SHA" --title "$TAG" --generate-notes --prerelease
+            gh release create "$TAG" --title "$TAG" --generate-notes --prerelease
           else
-            gh release create "$TAG" "$TARGET_SHA" --title "$TAG" --generate-notes
+            gh release create "$TAG" --title "$TAG" --generate-notes
           fi
