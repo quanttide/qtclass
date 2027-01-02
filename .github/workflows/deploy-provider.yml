@@ -28,6 +28,11 @@ env:
   TF_VAR_oss_lite_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
   TF_VAR_oss_studio_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
   TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
+  TF_PROVIDER_TARGETS: >-
+    -target=alicloud_ram_role.fc
+    -target=alicloud_ram_role_policy_attachment.fc_vpc
+    -target=alicloud_fcv3_function.this
+    -target=alicloud_fcv3_trigger.http
   TF_STATE_BUCKET: quanttide-terraform-state
   TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
   ACR_NAMESPACE: quanttide
@@ -156,7 +161,7 @@ jobs:
 
       - name: Terraform Plan
         working-directory: manifests/terraform
-        run: terraform plan -input=false -no-color -out=tfplan
+        run: terraform plan -input=false -no-color ${{ env.TF_PROVIDER_TARGETS }} -out=tfplan
 
       - name: Terraform Apply
         working-directory: manifests/terraform

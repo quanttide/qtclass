@@ -32,9 +32,65 @@ env:
   TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
 
 jobs:
+  # 基础设施照 deploy-provider.yml：远端状态 + plan + apply，只 -target 本端的 staging 站点资源——
+  # 与 provider 共用一份状态，全量 apply 会牵连其他端与 prod 桶（studio.tf 的 qtclass-studio 未加 count）。
+  terraform:
+    name: Terraform Apply
+    if: startsWith(github.event.release.tag_name, 'lite/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ALICLOUD_ACCESS_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
+      ALICLOUD_SECRET_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
+      ALICLOUD_REGION_ID: cn-hangzhou
+      TF_VAR_region: cn-hangzhou
+      TF_VAR_image: unused-by-lite
+      TF_STATE_BUCKET: quanttide-terraform-state
+      TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
+      TF_LITE_TARGETS: >-
+        -target=alicloud_oss_bucket.staging_lite
+        -target=alicloud_cdn_domain_new.staging_lite
+        -target=alicloud_cdn_domain_config.staging_lite_private_back
+        -target=alicloud_cdn_domain_config.staging_lite_root_rewrite
+        -target=alicloud_cdn_domain_config.staging_lite_https_force
+        -target=alicloud_alidns_record.staging_lite
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: '1.15.8'
+
+      - name: Terraform Init
+        working-directory: manifests/terraform
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ env.TF_STATE_BUCKET }}" \
+            -backend-config="key=${{ env.TF_STATE_KEY }}" \
+            -backend-config="region=${{ env.TF_VAR_region }}" \
+            -backend-config="access_key=${{ env.ALICLOUD_ACCESS_KEY }}" \
+            -backend-config="secret_key=${{ env.ALICLOUD_SECRET_KEY }}"
+
+      - name: Terraform Validate
+        working-directory: manifests/terraform
+        run: terraform validate -no-color
+
+      - name: Terraform Plan
+        working-directory: manifests/terraform
+        run: terraform plan -input=false -no-color ${{ env.TF_LITE_TARGETS }} -out=tfplan
+
+      - name: Terraform Apply
+        working-directory: manifests/terraform
+        run: terraform apply -input=false -no-color tfplan
+
   build-and-deploy:
     name: Build Lite & Deploy to OSS
     if: startsWith(github.event.release.tag_name, 'lite/')
+    needs: terraform
     environment:
       name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
