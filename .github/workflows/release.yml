@@ -1,0 +1,271 @@
+# 唯一发布入口（workflow_dispatch）：scope + stage 由流水线算版本、校验上一阶段凭据、过验证、
+# 落版本文件提交推 main，再由 gh release create 创建 tag 与 GitHub Release。
+#
+# Stage 名与环境对应关系：
+#   alpha  只在仓内（不部署任何云上环境）
+#   beta   本地演练
+#   rc     → staging（tag 含 -rc.，Deploy workflow 按 environment staging 部署）
+#   release → prod（environment prod，需审批）
+#
+# 环境只认自己的 tag（staging 的 tag 模式 */v*-rc.*；prod 的 tag 模式 */v*）；
+# 凭据只挂对应 environment；产物按阶段才存在；阶段由本流水线签发（不得手打 tag）。
+
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 发布范围（scope）
+        required: true
+        type: choice
+        options:
+          - lite
+          - provider
+          - studio
+          - site
+          - docs
+      stage:
+        description: 发布阶段（alpha 只在仓内；beta 本地演练；rc → staging；release → prod）
+        required: true
+        type: choice
+        options:
+          - alpha
+          - beta
+          - rc
+          - release
+      base:
+        description: 可选 base（x.y.z）；缺省取该 scope 已有 tag 的最大 base
+        required: false
+        type: string
+      reason:
+        description: 发布原因（记录在流水线）
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ inputs.scope }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Version & Prior Stage Gate
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+      tag: ${{ steps.next.outputs.tag }}
+      prerelease: ${{ steps.next.outputs.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next version
+        id: next
+        run: |
+          set -euo pipefail
+          ARGS=(--scope "${{ inputs.scope }}" --stage "${{ inputs.stage }}")
+          if [ -n "${{ inputs.base }}" ]; then
+            ARGS+=(--base "${{ inputs.base }}")
+          fi
+          python3 scripts/release/next_version.py "${ARGS[@]}" | tee version.json
+          python3 -c "import json; d=json.load(open('version.json')); print('version=' + d['version']); print('tag=' + d['tag']); print('prerelease=' + ('true' if d['prerelease'] else 'false'))" >> "$GITHUB_OUTPUT"
+
+      - name: Check prior stage release exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SCOPE="${{ inputs.scope }}"
+          STAGE="${{ inputs.stage }}"
+          VERSION="${{ steps.next.outputs.version }}"
+          BASE="${VERSION%%-*}"
+          PREV=""
+          case "$STAGE" in
+            alpha) PREV="" ;;
+            beta) PREV="alpha" ;;
+            rc) PREV="beta" ;;
+            release) PREV="rc" ;;
+          esac
+          echo "scope=${SCOPE} stage=${STAGE} base=${BASE} prev=${PREV:-none} reason=${{ inputs.reason }}" >> "$GITHUB_STEP_SUMMARY"
+          if [ -z "$PREV" ]; then
+            echo "alpha 阶段不要求上一阶段凭据" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          RELEASES=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')
+          if echo "$RELEASES" | grep -Eq "^${SCOPE}/v${BASE}-${PREV}\.[0-9]+$"; then
+            echo "上一阶段凭据存在：${SCOPE}/v${BASE}-${PREV}.*" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "缺少上一阶段 GitHub Release：需要 ${SCOPE}/v${BASE}-${PREV}.<N>（stage=${STAGE}）；未创建任何 tag" | tee -a "$GITHUB_STEP_SUMMARY" >&2
+            exit 1
+          fi
+
+  verify:
+    name: Verify (${{ inputs.scope }})
+    needs: gate
+    runs-on: ubuntu-latest
+    env:
+      GOPRIVATE: github.com/quanttide/*
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node (lite)
+        if: inputs.scope == 'lite'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install (lite)
+        if: inputs.scope == 'lite'
+        working-directory: src/lite
+        run: npm ci
+      - name: Test (lite)
+        if: inputs.scope == 'lite'
+        working-directory: src/lite
+        run: npm test
+      - name: Lint (lite)
+        if: inputs.scope == 'lite'
+        working-directory: src/lite
+        run: npm run lint
+      - name: Build (lite)
+        if: inputs.scope == 'lite'
+        working-directory: src/lite
+        run: npm run build
+
+      - name: Setup Go (provider)
+        if: inputs.scope == 'provider'
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: src/provider/go.mod
+      - name: Build (provider)
+        if: inputs.scope == 'provider'
+        working-directory: src/provider
+        run: go build ./...
+      - name: Test (provider)
+        if: inputs.scope == 'provider'
+        working-directory: src/provider
+        run: go test ./... -count=1
+
+      - name: Setup Flutter (studio)
+        if: inputs.scope == 'studio'
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.44.8'
+      - name: Pub get (studio)
+        if: inputs.scope == 'studio'
+        working-directory: src/studio
+        run: flutter pub get
+      - name: Build Web (studio)
+        if: inputs.scope == 'studio'
+        working-directory: src/studio
+        run: flutter build web --release
+
+      - name: Setup Node (site)
+        if: inputs.scope == 'site'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install (site)
+        if: inputs.scope == 'site'
+        working-directory: src/site
+        run: npm ci
+      - name: Build (site)
+        if: inputs.scope == 'site'
+        working-directory: src/site
+        run: npm run build
+
+      - name: Setup Node (docs)
+        if: inputs.scope == 'docs'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install MyST (docs)
+        if: inputs.scope == 'docs'
+        run: npm install -g mystmd
+      - name: Build (docs)
+        if: inputs.scope == 'docs'
+        working-directory: docs
+        run: myst build --html
+
+  publish:
+    name: Publish Release
+    needs: [gate, verify]
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SCOPE: ${{ inputs.scope }}
+      VERSION: ${{ needs.gate.outputs.version }}
+      TAG: ${{ needs.gate.outputs.tag }}
+      PRERELEASE: ${{ needs.gate.outputs.prerelease }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Bump version files
+        run: |
+          python3 - <<'PY'
+          import os, re
+          from pathlib import Path
+
+          scope = os.environ['SCOPE']
+          version = os.environ['VERSION']
+
+          def bump_json_version(path: str, count: int) -> None:
+              p = Path(path)
+              if not p.exists():
+                  return
+              text = p.read_text(encoding='utf-8')
+              updated, n = re.subn(
+                  r'(?m)^(\s*)"version": "[^"]+"$',
+                  lambda m: f'{m.group(1)}"version": "{version}"',
+                  text,
+                  count=count,
+              )
+              if n:
+                  p.write_text(updated, encoding='utf-8')
+                  print(f'bumped {path} ({n})')
+
+          if scope == 'lite':
+              bump_json_version('src/lite/package.json', 1)
+              bump_json_version('src/lite/package-lock.json', 2)
+          elif scope == 'site':
+              bump_json_version('src/site/package.json', 1)
+          elif scope == 'studio':
+              p = Path('src/studio/pubspec.yaml')
+              if p.exists():
+                  text = p.read_text(encoding='utf-8')
+                  updated, n = re.subn(r'(?m)^version:\s*\S+\s*$', f'version: {version}', text, count=1)
+                  if n:
+                      p.write_text(updated, encoding='utf-8')
+                      print(f'bumped {p}')
+          else:
+              print(f'{scope} 没有版本文件，跳过')
+          PY
+
+      - name: Commit version bump and push main
+        run: |
+          set -euo pipefail
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u
+            git commit -m "chore(release): ${SCOPE} v${VERSION}"
+            git push origin HEAD:main
+          else
+            echo "无需提交版本文件改动"
+          fi
+
+      - name: Create GitHub Release (tag by release create)
+        run: |
+          set -euo pipefail
+          if [ "$PRERELEASE" = "true" ]; then
+            gh release create "$TAG" HEAD --title "$TAG" --generate-notes --prerelease
+          else
+            gh release create "$TAG" HEAD --title "$TAG" --generate-notes
+          fi

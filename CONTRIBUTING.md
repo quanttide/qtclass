@@ -46,6 +46,7 @@
 
 ## 提交与发布
 
+- 发布只走 Actions → Release 工作流（`workflow_dispatch` 选 `scope` + `stage`），不得手打 tag 或手工本地 `git tag`；阶段凭据（alpha → beta → rc → release）由流水线校验后签发，标签只能由 Release 工作流创建。
 - 提交信息用 Conventional Commits：`feat(provider): …`、`fix(lite): …`、`docs: …`。
 - 版本记录在各组件 CHANGELOG（`src/site/`、`src/lite/`、`src/studio/`、`src/provider/`）与 `docs/CHANGELOG.md`，根 `CHANGELOG.md` 只在跨组件变更时记一笔。
 - 发版三处同笔：`package.json`（或 Go 侧对应文件）+ 组件 CHANGELOG 定版 + tag；lite 用 `lite/vX.Y.Z`，provider 用 `provider/vX.Y.Z`。版本号由用户定。
