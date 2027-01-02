@@ -1,6 +1,6 @@
 # qtclass 状态报告
 
-> 更新日期：2026-12-31
+> 更新日期：2027-01-02
 > 仓库：quanttide/qtclass
 > 主 scope 现状见本文件；各 scope 现状见各自 `STATUS.md`；版本规划见 [`ROADMAP.md`](ROADMAP.md) 与 [`TODO.md`](TODO.md)。
 
@@ -8,7 +8,8 @@
 
 - 定位：课堂应用的集成端与稳定门面；provider 聚合课程云、学习云、身份云、支付云能力，lite / studio / cli 与其他调用方使用 qtclass 接口。
 - 当前正式版：provider `v0.6.1`（2026-12-28）、lite `v0.7.3`（2026-12-28）、docs `docs/v0.1.3`（2026-12-31）、studio `v0.3.1`（2026-12-18）、site `v0.2.1`（2026-12-22）；cli 尚无正式版。
-- 当前预发布版：provider `v0.7.0-alpha.2`（2026-12-31，线上）、lite `v0.7.4-alpha.2`（2026-12-31，线上）、studio `v0.3.2-alpha.3`（2026-12-31，线上）、cli `cli/v0.1.0-alpha.1`（2026-12-31，GitHub Release Pre-release）；site、docs 无未收口预发布版。
+- 当前预发布版：provider `v0.7.0-alpha.3`（2027-01-02，staging 线上）、lite `v0.7.4-alpha.3`（2027-01-02，staging 线上）、studio `v0.3.2-alpha.4`（2027-01-02，staging 线上）、site `v0.2.2-alpha.1`（2027-01-02，staging 线上）、docs `v0.2.0-alpha.3`（2027-01-02，staging 线上）、cli `cli/v0.1.0-alpha.1`（2026-12-31，GitHub Release Pre-release）。
+- 预发布环境已建立（quanttidetech.com：`api.quanttidetech.com/qtclass` 网关、`class` / `lite.class` / `studio.class` / `docs.class` 四个站、provider staging FC `qtclass-staging`、独立 state `qtclass/staging.tfstate` 与独立桶 `qtclass-staging-*`）；部署触发已改为 GitHub Release published（pre-release → Environment staging，正式 release → prod）；首次预发布版本 provider `v0.7.0-alpha.3`、lite `v0.7.4-alpha.3`、studio `v0.3.2-alpha.4`、site `v0.2.2-alpha.1`、docs `v0.2.0-alpha.3`，四域与网关回读 200、匿名 `/me` 401。
 - 跨仓网关：`/qtclass/portfolios`、`/qtclass/learners/{learnerSlug}/portfolios/{workSlug}` 已登记并公网回读 200；作品内容由档案地址直取。
 - 学习功能方向：学习以班级为中心组织作业，以作业为中心组织作品；provider 与 lite 的下一版本按此规划，尚未实现；文档站已定版 `docs/v0.1.3`，规划中页面保留标记。
 
@@ -25,6 +26,7 @@
 
 ## 当前未收口
 
+- staging 前端登录走 staging 身份云、课程数据只读正式课程云（课程云无 staging），预发布域名证书为 Let's Encrypt（ZeroSSL 当日 504 换签），四域续期钩子已挂。
 - provider 与 lite 下一版本等待学习云提供班级作业与作业作品归属数据，版本号待用户确定。
 - docs 已定版 `docs/v0.1.3`（2026-12-31），Provider API 参考按五个内容接口与 class 口径重写，规划中页面保留“规划中”标记。
 - studio 当前处于预发布版 `v0.3.2-alpha.2`，下一正式版范围与版本号待用户确定。

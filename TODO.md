@@ -48,6 +48,12 @@
 
 ## 预发布版（按主 scope 执行顺序）
 
+### 0. 预发布环境 staging（已就绪）
+
+- 环境边界：域名 `class.quanttidetech.com` / `lite.class.quanttidetech.com` / `studio.class.quanttidetech.com` / `docs.class.quanttidetech.com`，网关 `api.quanttidetech.com` rc 组（`/qtclass/*` 与课程云只读路由）；state key `qtclass/staging.tfstate`；桶 `qtclass-staging-site` / `qtclass-staging-lite` / `qtclass-staging-studio` / `qtclass-staging-docs`；provider staging FC `qtclass-staging`；GitHub Environment `staging`（无保护规则）。
+- 首次预发布 tag 与 run 结论：provider `provider/v0.7.0-alpha.3`（run `53284519356` success）、lite `lite/v0.7.4-alpha.3`（run `53286874438` success）、site `site/v0.2.2-alpha.1`（run `53286879595` success）、studio `studio/v0.3.2-alpha.4`（run `53286882983` success）、docs `docs/v0.2.0-alpha.3`（run `53285796384` success）。
+- 与正式版的差别：正式版发布现在也走 GitHub Release published（prod environment 尚未创建，首次正式 Release 时创建/按需配置审批）；预发布域名为 staging 独立域与独立资源，不碰 prod。
+
 ### 1. provider（`v0.7.0` 预发布线）
 
 - 上一序列：`v0.6.1-alpha.1..5` → `v0.6.1-beta.1` → 正式版 `v0.6.1`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版。
