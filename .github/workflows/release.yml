@@ -222,8 +222,8 @@ jobs:
                   return
               text = p.read_text(encoding='utf-8')
               updated, n = re.subn(
-                  r'(?m)^(\s*)"version": "[^"]+"$',
-                  lambda m: f'{m.group(1)}"version": "{version}"',
+                  r'(?m)^(\s*)"version": "[^"]+"(,?)$',
+                  lambda m: f'{m.group(1)}"version": "{version}"{m.group(2)}',
                   text,
                   count=count,
               )
@@ -264,8 +264,9 @@ jobs:
       - name: Create GitHub Release (tag by release create)
         run: |
           set -euo pipefail
+          TARGET_SHA=$(git rev-parse HEAD)
           if [ "$PRERELEASE" = "true" ]; then
-            gh release create "$TAG" HEAD --title "$TAG" --generate-notes --prerelease
+            gh release create "$TAG" "$TARGET_SHA" --title "$TAG" --generate-notes --prerelease
           else
-            gh release create "$TAG" HEAD --title "$TAG" --generate-notes
+            gh release create "$TAG" "$TARGET_SHA" --title "$TAG" --generate-notes
           fi
