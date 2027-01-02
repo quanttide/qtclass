@@ -6,6 +6,7 @@
 
 ### 变更
 
+- 预发布部署触发收紧为 rc（tag 含 `-rc.`）；alpha/beta 预发布不再部署云上
 - 新增预发布环境 staging（独立域 quanttidetech.com、独立 state 与桶、Release 触发、四端首次预发布上线）
 - 本轮发版：lite/v0.7.2（修复加载内容时页面框架不渲染：`ContentGate` 收窄到只包内容区，顶栏与底部导航随首屏渲染，骨架 / 失败重试只占内容区；顶栏返回在内容未装载时守卫）
 - 本轮发版：lite/v0.7.1（学员端新增「常见问题」只读页：我的页入口 `/mine/faqs`，直连支持域公开读口 `GET /qtcloud-support/faqs`，只展示问题、答案与适用条件，空列表/失败重试，未登录可见；构建注入 `QTCLOUD_SUPPORT_API_BASE_URL`，缺省生产）
