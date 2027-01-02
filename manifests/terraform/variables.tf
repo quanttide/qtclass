@@ -11,9 +11,45 @@ variable "project" {
 }
 
 variable "environment" {
-  description = "环境：dev / prod"
+  description = "环境：prod / staging"
   type        = string
   default     = "prod"
+}
+
+variable "base_domain" {
+  description = "服务域名根域：prod 默认 quanttide.com，staging 传 quanttidetech.com"
+  type        = string
+  default     = "quanttide.com"
+}
+
+variable "oss_endpoint" {
+  description = "阿里云 OSS Endpoint（静态站点桶回源源站）"
+  type        = string
+  default     = "oss-cn-hangzhou.aliyuncs.com"
+}
+
+variable "oss_site_bucket" {
+  description = "展示站 site 桶名（OSS 全局唯一；prod 默认 qtclass-site，staging 用独立新桶）"
+  type        = string
+  default     = "qtclass-site"
+}
+
+variable "oss_lite_bucket" {
+  description = "学员站 lite 桶名（OSS 全局唯一；prod 默认 qtclass-lite，staging 用独立新桶）"
+  type        = string
+  default     = "qtclass-lite"
+}
+
+variable "oss_studio_bucket" {
+  description = "工作台 studio 桶名（OSS 全局唯一；prod 默认 qtclass-studio，staging 用独立新桶）"
+  type        = string
+  default     = "qtclass-studio"
+}
+
+variable "oss_docs_bucket" {
+  description = "文档站 docs 桶名（OSS 全局唯一；prod 默认 qtclass-docs，staging 用独立新桶）"
+  type        = string
+  default     = "qtclass-docs"
 }
 
 variable "image" {

@@ -1,24 +1,42 @@
-# 发布 lite：推送 lite/* tag 时构建 Vite 静态站，上传 OSS 桶 qtclass-lite 并刷新 CDN。
+# 发布 lite：GitHub Release published 触发（去掉 tag push 触发）。
+#   pre-release（github.event.release.prerelease == true）→ staging（Environment staging）
+#   正式 release → prod（Environment prod，需审批）
+#
+# 链路：
+#   release → Actions（npm ci + vite build + ossutil cp）→ OSS 桶（prod: qtclass-lite；staging: qtclass-staging-lite）
+#   → CDN（prod: lite.class.quanttide.com；staging: lite.class.quanttidetech.com）
+#   → 用户浏览器
 
 name: Deploy Lite
 
 on:
-  push:
-    tags:
-      - 'lite/**'
+  release:
+    types: [published]
 
 concurrency:
   group: deploy-lite
   cancel-in-progress: true
 
 env:
-  OSS_BUCKET: qtclass-lite
+  BASE_DOMAIN: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  DEPLOY_ENV: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  OSS_BUCKET: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
   OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
-  CDN_DOMAIN: lite.class.quanttide.com
+  CDN_DOMAIN: ${{ github.event.release.prerelease == true && 'lite.class.quanttidetech.com' || 'lite.class.quanttide.com' }}
+  TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
+  TF_VAR_environment: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  TF_VAR_base_domain: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  TF_VAR_oss_site_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-site' || 'qtclass-site' }}
+  TF_VAR_oss_lite_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
+  TF_VAR_oss_studio_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
+  TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
 
 jobs:
   build-and-deploy:
     name: Build Lite & Deploy to OSS
+    if: startsWith(github.event.release.tag_name, 'lite/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -38,13 +56,15 @@ jobs:
         run: npm run build
         env:
           # 环境变量不带 VITE_ 前缀（仓库约定），vite.config.ts 的 injectEnv 映射进产物
-          QTCLOUD_AUTH_BASE_URL: ${{ vars.QTCLOUD_AUTH_BASE_URL }}
+          QTCLOUD_AUTH_BASE_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-auth' || vars.QTCLOUD_AUTH_BASE_URL }}
           # 课程内容全部来自 qtclass-provider：课程、班级、示例、课时
-          QTCLASS_API_BASE_URL: ${{ vars.QTCLASS_API_BASE_URL }}
+          QTCLASS_API_BASE_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtclass' || vars.QTCLASS_API_BASE_URL }}
+          # 学习进度与作品来自学习云公开读口
+          QTCLOUD_LEARN_API_BASE_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-learn' || vars.QTCLOUD_LEARN_API_BASE_URL }}
           # 意见反馈默认走生产网关，需要覆盖时设 repo var
-          QTCLOUD_OPERATION_API_BASE_URL: ${{ vars.QTCLOUD_OPERATION_API_BASE_URL }}
+          QTCLOUD_OPERATION_API_BASE_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-operation' || vars.QTCLOUD_OPERATION_API_BASE_URL }}
           # 常见问题读支持域公开读口，未设走默认生产网关
-          QTCLOUD_SUPPORT_API_BASE_URL: ${{ vars.QTCLOUD_SUPPORT_API_BASE_URL }}
+          QTCLOUD_SUPPORT_API_BASE_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-support' || vars.QTCLOUD_SUPPORT_API_BASE_URL }}
 
       - name: Setup ossutil
         uses: manyuanrong/setup-ossutil@v3.0

@@ -6,6 +6,13 @@
 
 - 课时预览改读 provider `GET /lessons`（随 `/content` 拆分同步），按实际 /lessons 数组解析；不再请求已下线的 /content。
 
+## [0.3.2-alpha.4] - 2027-01-02
+
+### Changed
+
+- 新增预发布环境 staging 部署目标：构建注入 `api.quanttidetech.com` 的课堂与身份云基址，发布到 `qtclass-staging-studio` 桶与 `studio.class.quanttidetech.com`。
+- 部署触发改为 GitHub Release published：预发布 release 走 staging，正式 release 走 prod。
+
 ## [0.3.2-alpha.3] - 2026-12-31
 
 ### Changed

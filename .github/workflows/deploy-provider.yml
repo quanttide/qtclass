@@ -1,4 +1,6 @@
-# 部署 provider：推送 tag（provider/*）时先过质量门禁，再构建镜像并部署到阿里云 FC。
+# 部署 provider：GitHub Release published 触发（去掉 tag push 触发）。
+#   pre-release（github.event.release.prerelease == true）→ staging（Environment staging）
+#   正式 release → prod（Environment prod，需审批）
 #
 # 前置条件：
 #   - ACR 仓库 quanttide/qtclass-provider 已由主账号创建（PUBLIC）
@@ -9,24 +11,33 @@
 name: Deploy Provider
 
 on:
-  push:
-    tags:
-      - 'provider/**'
+  release:
+    types: [published]
 
 concurrency:
   group: deploy-qtclass-provider
   cancel-in-progress: false
 
 env:
+  BASE_DOMAIN: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  DEPLOY_ENV: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
   TF_VAR_region: cn-hangzhou
-  TF_VAR_environment: prod
+  TF_VAR_environment: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  TF_VAR_base_domain: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  TF_VAR_oss_site_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-site' || 'qtclass-site' }}
+  TF_VAR_oss_lite_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
+  TF_VAR_oss_studio_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
+  TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
   TF_STATE_BUCKET: quanttide-terraform-state
-  TF_STATE_KEY: qtclass/terraform.tfstate
+  TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
   ACR_NAMESPACE: quanttide
 
 jobs:
   quality-gate:
     name: Vet & Test
+    if: startsWith(github.event.release.tag_name, 'provider/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
     env:
       # 自有 module 走 git 直连：代理与 sumdb 对新版本 tag 有收录延迟，
@@ -50,6 +61,9 @@ jobs:
 
   build-image:
     name: Build & Push Image
+    if: startsWith(github.event.release.tag_name, 'provider/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
     needs: quality-gate
     steps:
@@ -59,8 +73,10 @@ jobs:
       - name: Resolve Image Tag
         id: image
         run: |
-          TAG="${GITHUB_REF_NAME#provider/}"
-          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          TAG="${{ github.event.release.tag_name }}"
+          VERSION="${TAG##*/}"
+          echo "tag=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Deploy version: ${VERSION} (${DEPLOY_ENV})"
 
       - name: Set up Buildx
         uses: docker/setup-buildx-action@v3
@@ -85,13 +101,17 @@ jobs:
 
   deploy:
     name: Terraform Apply
-    runs-on: ubuntu-latest
+    if: startsWith(github.event.release.tag_name, 'provider/')
     needs: build-image
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
       ALICLOUD_ACCESS_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_ID }}
       ALICLOUD_SECRET_KEY: ${{ secrets.ALIYUN_ACCESS_KEY_SECRET }}
       ALICLOUD_REGION_ID: cn-hangzhou
+      TF_VAR_api_base_url: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com' || 'https://api.quanttide.com' }}
       TF_VAR_qtcloud_pay_api_base: ${{ vars.QTCLOUD_PAY_API_BASE }}
       TF_VAR_qtcloud_auth_client_id: ${{ vars.QTCLOUD_AUTH_CLIENT_ID }}
       TF_VAR_qtcloud_auth_client_secret: ${{ secrets.QTCLOUD_AUTH_CLIENT_SECRET }}
@@ -102,8 +122,18 @@ jobs:
 
       - name: Resolve Image Name
         run: |
-          TAG="${GITHUB_REF_NAME#provider/}"
+          TAG="${{ github.event.release.tag_name }}"
+          TAG="${TAG##*/}"
           echo "TF_VAR_image=${{ secrets.ALIYUN_ACR_REGISTRY }}/${ACR_NAMESPACE}/qtclass-provider:${TAG}" >> "$GITHUB_ENV"
+
+      - name: Resolve Learn API Base
+        run: |
+          # staging 传空串走网关 api.quanttidetech.com/qtcloud-learn；空串在 GitHub 条件表达式里为假值，用脚本分流
+          if [ "${{ env.DEPLOY_ENV }}" = "staging" ]; then
+            echo "TF_VAR_learn_api_base_url=" >> "$GITHUB_ENV"
+          else
+            echo "TF_VAR_learn_api_base_url=https://qtcloudarn-prod-eqphqlhpoh.cn-hangzhou.fcapp.run" >> "$GITHUB_ENV"
+          fi
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
@@ -131,3 +161,34 @@ jobs:
       - name: Terraform Apply
         working-directory: manifests/terraform
         run: terraform apply -input=false -no-color tfplan
+
+      - name: Readback
+        run: |
+          if [ "${{ env.DEPLOY_ENV }}" = "staging" ]; then
+            API_URL="https://api.quanttidetech.com/qtclass/healthz"
+            ATTEMPTS=3
+          else
+            API_URL="https://api.quanttide.com/qtclass/healthz"
+            ATTEMPTS=12
+          fi
+          for attempt in $(seq 1 "$ATTEMPTS"); do
+            BODY=$(curl -fsS "$API_URL" || true)
+            if [ "$BODY" = "ok" ]; then
+              echo "readback ok: ${API_URL} -> ${BODY}"
+              exit 0
+            fi
+            sleep 10
+          done
+          if [ "${{ env.DEPLOY_ENV }}" = "staging" ]; then
+            FC_URL=$(terraform -chdir=manifests/terraform output -raw fc_http_url)
+            for attempt in 1 2 3 4 5 6; do
+              BODY=$(curl -fsS "${FC_URL}/healthz" || true)
+              if [ "$BODY" = "ok" ]; then
+                echo "readback ok (direct FC): ${FC_URL}/healthz -> ${BODY}"
+                exit 0
+              fi
+              sleep 10
+            done
+          fi
+          echo "readback failed: ${API_URL} -> ${BODY}"
+          exit 1

@@ -1,10 +1,11 @@
-# 发布 studio：推送 studio/* tag（如 studio/v0.1.0-alpha.3，由 qtcloud-devops release publish 创建）时，
-# 构建 Flutter Web 版，上传到 OSS 发布桶（qtclass-studio，IaC 见 manifests/terraform/studio.tf），
-# 并刷新 CDN 缓存。
+# 发布 studio：GitHub Release published 触发（去掉 tag push 触发）。
+#   pre-release（github.event.release.prerelease == true）→ staging（Environment staging）
+#   正式 release → prod（Environment prod，需审批）
 #
-# 对齐 qtcloud-delib 的 deploy-studio.yml 模式：
-#   studio/* tag → Actions（flutter build web，ossutil cp）→ OSS 桶（qtclass-studio，静态网站托管）
-#   → CDN（studio.class.quanttide.com，独立证书）→ 用户浏览器
+# 链路：
+#   release → Actions（flutter build web，ossutil cp）→ OSS 桶（prod: qtclass-studio；staging: qtclass-staging-studio）
+#   → CDN（prod: studio.class.quanttide.com；staging: studio.class.quanttidetech.com）
+#   → 用户浏览器
 #
 # 触发说明：用 tag 精确匹配 studio/ 前缀，避免其他 tag 误触发。
 #
@@ -16,22 +17,33 @@
 name: Deploy Studio
 
 on:
-  push:
-    tags:
-      - 'studio/**'
+  release:
+    types: [published]
 
 concurrency:
   group: deploy-studio
   cancel-in-progress: true
 
 env:
-  OSS_BUCKET: qtclass-studio
+  BASE_DOMAIN: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  DEPLOY_ENV: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  OSS_BUCKET: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
   OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
-  CDN_DOMAIN: studio.class.quanttide.com
+  CDN_DOMAIN: ${{ github.event.release.prerelease == true && 'studio.class.quanttidetech.com' || 'studio.class.quanttide.com' }}
+  TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
+  TF_VAR_environment: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  TF_VAR_base_domain: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  TF_VAR_oss_site_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-site' || 'qtclass-site' }}
+  TF_VAR_oss_lite_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
+  TF_VAR_oss_studio_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
+  TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
 
 jobs:
   build-and-deploy:
     name: Build Flutter Web & Deploy to OSS
+    if: startsWith(github.event.release.tag_name, 'studio/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -52,7 +64,7 @@ jobs:
 
       - name: Build Web
         working-directory: src/studio
-        run: flutter build web --release --dart-define=QTCLASS_API_BASE_URL=${{ vars.QTCLASS_API_BASE_URL }} --dart-define=QTCLASS_AUTH_API_URL=${{ vars.QTCLASS_AUTH_API_URL }}
+        run: flutter build web --release --dart-define=QTCLASS_API_BASE_URL=${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtclass' || vars.QTCLASS_API_BASE_URL }} --dart-define=QTCLASS_AUTH_API_URL=${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-auth' || vars.QTCLASS_AUTH_API_URL }}
 
       - name: Setup ossutil
         uses: manyuanrong/setup-ossutil@v3.0

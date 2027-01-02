@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.7.0-alpha.3] - 2027-01-02
+
+### Added
+
+- 新增预发布环境 staging 部署目标：独立状态 `qtclass/staging.tfstate`、域名 `quanttidetech.com`、独立桶名 `qtclass-staging-*`，与 prod 状态互不覆盖。
+- 部署触发改为 GitHub Release published：预发布 release 走 staging，正式 release 走 prod。
+
 ## [0.7.0-alpha.2] - 2026-12-31
 
 ### Fixed

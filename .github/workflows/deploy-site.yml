@@ -1,24 +1,42 @@
-# 发布 site：推送 site/* tag 时构建 Vite 静态站，上传 OSS 桶 qtclass-site 并刷新 CDN。
+# 发布 site：GitHub Release published 触发（去掉 tag push 触发）。
+#   pre-release（github.event.release.prerelease == true）→ staging（Environment staging）
+#   正式 release → prod（Environment prod，需审批）
+#
+# 链路：
+#   release → Actions（npm ci + vite build + ossutil cp）→ OSS 桶（prod: qtclass-site；staging: qtclass-staging-site）
+#   → CDN（prod: class.quanttide.com；staging: class.quanttidetech.com）
+#   → 用户浏览器
 
 name: Deploy Site
 
 on:
-  push:
-    tags:
-      - 'site/**'
+  release:
+    types: [published]
 
 concurrency:
   group: deploy-site
   cancel-in-progress: true
 
 env:
-  OSS_BUCKET: qtclass-site
+  BASE_DOMAIN: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  DEPLOY_ENV: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  OSS_BUCKET: ${{ github.event.release.prerelease == true && 'qtclass-staging-site' || 'qtclass-site' }}
   OSS_ENDPOINT: oss-cn-hangzhou.aliyuncs.com
-  CDN_DOMAIN: class.quanttide.com
+  CDN_DOMAIN: ${{ github.event.release.prerelease == true && 'class.quanttidetech.com' || 'class.quanttide.com' }}
+  TF_STATE_KEY: ${{ github.event.release.prerelease == true && 'qtclass/staging.tfstate' || 'qtclass/terraform.tfstate' }}
+  TF_VAR_environment: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
+  TF_VAR_base_domain: ${{ github.event.release.prerelease == true && 'quanttidetech.com' || 'quanttide.com' }}
+  TF_VAR_oss_site_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-site' || 'qtclass-site' }}
+  TF_VAR_oss_lite_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-lite' || 'qtclass-lite' }}
+  TF_VAR_oss_studio_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-studio' || 'qtclass-studio' }}
+  TF_VAR_oss_docs_bucket: ${{ github.event.release.prerelease == true && 'qtclass-staging-docs' || 'qtclass-docs' }}
 
 jobs:
   build-and-deploy:
     name: Build Site & Deploy to OSS
+    if: startsWith(github.event.release.tag_name, 'site/')
+    environment:
+      name: ${{ github.event.release.prerelease == true && 'staging' || 'prod' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -36,7 +54,7 @@ jobs:
       - name: Build
         working-directory: src/site
         env:
-          VITE_QTCLOUD_LEARN_API_URL: https://api.quanttide.com/qtcloud-learn
+          VITE_QTCLOUD_LEARN_API_URL: ${{ github.event.release.prerelease == true && 'https://api.quanttidetech.com/qtcloud-learn' || 'https://api.quanttide.com/qtcloud-learn' }}
         run: npm run build
 
       - name: Setup ossutil

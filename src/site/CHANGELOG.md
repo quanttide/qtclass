@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.2.2-alpha.1] - 2027-01-02
+
+### Changed
+
+- 新增预发布环境 staging 部署目标：构建注入 `api.quanttidetech.com/qtcloud-learn`，发布到 `qtclass-staging-site` 桶与 `class.quanttidetech.com`。
+- 部署触发改为 GitHub Release published：预发布 release 走 staging，正式 release 走 prod。
+
 ## [0.2.1] - 2026-12-22
 
 ### Changed

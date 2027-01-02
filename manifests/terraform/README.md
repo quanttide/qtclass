@@ -2,6 +2,36 @@
 
 对齐 qtcloud-delib 的部署模式（系统级资源由 quanttide-platform 管理），作为 Terraform 基础设施代码的设计依据。
 
+## 环境与状态
+
+| 环境 | `environment` | `base_domain` | 状态 key（桶 `quanttide-terraform-state`） | 独立桶名 |
+| :-- | :-- | :-- | :-- | :-- |
+| prod | `prod` | `quanttide.com` | `qtclass/terraform.tfstate` | `oss_site_bucket=qtclass-site`、`oss_lite_bucket=qtclass-lite`、`oss_studio_bucket=qtclass-studio`、`oss_docs_bucket=qtclass-docs` |
+| staging | `staging` | `quanttidetech.com` | `qtclass/staging.tfstate` | `oss_site_bucket=qtclass-staging-site`、`oss_lite_bucket=qtclass-staging-lite`、`oss_studio_bucket=qtclass-staging-studio`、`oss_docs_bucket=qtclass-staging-docs` |
+
+- 两份状态互不覆盖：prod 与 staging 用不同 `TF_STATE_KEY`；staging 只操作自己的状态文件与独立桶，不碰 prod 资源。
+- 资源命名：FC 函数与 RAM 角色按 `app_name_prefix = <project>-<environment>` 区分（prod 为 `qtclass-prod`，staging 为 `qtclass-staging`）；CDN 域名与 DNS 根域由 `var.base_domain` 派生（`class.${var.base_domain}`、`lite.class.${var.base_domain}`、`studio.class.${var.base_domain}`、`docs.class.${var.base_domain}`）；桶名由 `oss_site_bucket` / `oss_lite_bucket` / `oss_studio_bucket` / `oss_docs_bucket` 传入，staging 使用上表新桶名，不复用 prod 桶。
+- prod 默认值保持不变（`environment=prod`、`base_domain=quanttide.com`、prod 桶名）；不重建已有 prod 资源。
+- staging 初始化示例（只读 plan，不写状态）：
+
+  ```sh
+  terraform init \
+    -backend-config="bucket=quanttide-terraform-state" \
+    -backend-config="key=qtclass/staging.tfstate" \
+    -backend-config="region=cn-hangzhou"
+  terraform plan \
+    -var="environment=staging" -var="base_domain=quanttidetech.com" \
+    -var="oss_site_bucket=qtclass-staging-site" \
+    -var="oss_lite_bucket=qtclass-staging-lite" \
+    -var="oss_studio_bucket=qtclass-staging-studio" \
+    -var="oss_docs_bucket=qtclass-staging-docs" \
+    -var="image=unused-by-plan" \
+    -var="qtcloud_auth_client_id=unused-by-plan" \
+    -var="qtcloud_auth_client_secret=unused-by-plan"
+  ```
+
+- 前端 static 站点的 staging 回读域名为 `class.quanttidetech.com` / `lite.class.quanttidetech.com` / `studio.class.quanttidetech.com` / `docs.class.quanttidetech.com`；后端 provider 的 staging 网关域名为 `api.quanttidetech.com`（网关域名登记不在本目录）。
+
 ## 部署选型
 
 | 维度 | 选型 | 说明 |

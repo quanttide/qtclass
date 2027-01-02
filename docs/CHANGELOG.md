@@ -1,5 +1,12 @@
 ## [Unreleased]
 
+## [0.2.0-alpha.3] - 2027-01-02
+
+### Changed
+
+- 新增预发布环境 staging 部署目标：发布到 `qtclass-staging-docs` 桶与 `docs.class.quanttidetech.com`。
+- 部署触发改为 GitHub Release published：预发布 release 走 staging，正式 release 走 prod。
+
 ## [0.2.0-alpha.2] - 2027-01-01
 
 ### Fixed
