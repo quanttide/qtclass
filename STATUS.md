@@ -12,6 +12,7 @@
 - 预发布环境已建立（quanttidetech.com：`api.quanttidetech.com/qtclass` 网关、`class` / `lite.class` / `studio.class` / `docs.class` 四个站、provider staging FC `qtclass-staging`、独立 state `qtclass/staging.tfstate` 与独立桶 `qtclass-staging-*`）；部署触发已改为 GitHub Release published（pre-release → Environment staging，正式 release → prod）；首次预发布版本 provider `v0.7.0-alpha.3`、lite `v0.7.4-alpha.3`、studio `v0.3.2-alpha.4`、site `v0.2.2-alpha.1`、docs `v0.2.0-alpha.3`，四域与网关回读 200、匿名 `/me` 401。
 - 跨仓网关：`/qtclass/portfolios`、`/qtclass/learners/{learnerSlug}/portfolios/{workSlug}` 已登记并公网回读 200；作品内容由档案地址直取。
 - 学习功能方向：学习以班级为中心组织作业，以作业为中心组织作品；provider 与 lite 的下一版本按此规划，尚未实现；文档站已定版 `docs/v0.1.3`，规划中页面保留标记。
+- 预发布演练（2027-01-02）：注册登录可走（lite 注册并登录成功、API 同路径 200）；报名与交作业不通（staging 课程云 0 课 0 课时、qtclass 与学习云班级均 0 条，lite 无作业入口、学习云 assignments 无班 404 `class_not_found`），缺口与下一迭代计划见 [`TODO.md`](TODO.md)。
 
 ## Scope 现状
 

@@ -79,3 +79,14 @@
 - studio：当前批 `studio/v0.3.2-alpha.3`（班级页只读 + class 口径），与 provider `v0.7.0` 同窗；随后 beta.1 → 正式版 `v0.3.2`（发令）。
 - site：无未收口预发布版。
 - cli：首个预发布 `cli/v0.1.0-alpha.1` 待发（`Cargo.toml` 已是 `0.1.0-alpha.1`，无 tag、无 GitHub Release）；需发令，发布通道待确认。
+
+### 下一迭代：预发布演练缺口（2027-01-02 实测）
+
+- 事实：注册与登录在 staging 可走（lite 我的页 → 登录 → 注册 tab，用新用户名与密码点「注册并登录」，约 10 秒后登录成功，页面显示账号与我的钱包等；API 同路径注册/登录 200）；报名不可达（staging 课程云 `/qtcloud-course/courses` 与 `/lessons` 均 0 条，qtclass `/qtclass/classes` 与 staging 学习云 `/classes` 均 0 条，lite 课程页在空内容下只渲染占位，进不到课程详情页里「报名这个班」的班级行）。
+- 事实：交作业不存在（qtclass lite `src/lite/src` 对 `assignment|作业|submission` 0 命中，学习页只有「我的班（还没报名，去课程页选一期）」与「学员作品（还没有学员作品）」；学习云 `/classes/{id}/assignments` 需班级 id，无班时 404 `class_not_found`）。
+
+- [ ] A. 预发布数据底座：staging 身份云准备管理员（或用 seed 脚本的令牌方式）→ staging 课程云 seed 1 门课（含 1 课时 + 1 个作业）→ staging 学习云建 1 个演练班并导入该测试学籍；写成可重复脚本，不写正式库、不复制正式数据。
+- [ ] B. qtclass provider 接作业：把学习云 assignments / submissions 契约补进 `docs/api-references/provider.md`，实现透传与测试。
+- [ ] C. lite 作业界面：班级页 → 作业页 → 提交表单（列表 / 提交 / 我的提交），空态、未登录、无班三态不白屏；同时在空课程 / 空班级时把占位英文 `Courses` 改中文空态。
+- [ ] D. 复测：staging 用新账号真浏览器走通 注册 → 登录 → 报名 → 交作业；另安排一次正式注册验证码链路实测（staging 开 console 发送器或真号）。
+- 不做：不把正式数据抄进 staging，不在正式环境演练。
