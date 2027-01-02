@@ -90,7 +90,9 @@ describe('PortfolioFrame', () => {
   })
 
   it('image 作品：fetch blob 后用对象 URL 渲染 img，卸载时 revoke', async () => {
-    const fetchMock = vi.fn(async () => new Response(new Blob(['PNG'], { type: 'image/png' }), { status: 200 }))
+    const fetchMock = vi.fn(async () =>
+      new Response('PNG', { status: 200, headers: { 'Content-Type': 'image/png' } }),
+    )
     vi.stubGlobal('fetch', fetchMock)
 
     const work = baseWork({ contentKind: 'image', hostedUrl: 'https://up.example/a.png' })

@@ -1,11 +1,17 @@
 // 量潮身份云本地客户端：登录、短信注册、token 存储、账号信息。
 // 取代 quanttide-auth 工具包，lite 自己持有一份身份对接实现。
+import {
+  WAKING_HINT,
+  WAKING_RETRIES,
+  WAKING_RETRY_DELAY_MS,
+  isWakingStatus,
+  retryOnWaking,
+  type RetryInfo,
+} from '../services/waking'
+
 const TOKEN_STORAGE_KEY = 'quanttide-auth-jwt'
-/** 唤醒重试默认值：与参考实现一致（3 次 × 3 秒） */
-const DEFAULT_RETRIES = 3
-const DEFAULT_RETRY_DELAY_MS = 3000
 /** 冷启动唤醒的终态提示：重试耗尽后直接展示给用户 */
-export const WAKING_HINT = '认证服务正在唤醒（首次访问约 1 分钟），请稍后重试'
+export { WAKING_HINT }
 /** 登录凭证不通过的统一提示：服务端返回的是英文 OAuth 原文，不上界面 */
 export const CREDENTIAL_HINT = '账号或密码错误'
 /** 账号停用的统一提示：服务端给 account_disabled，同样不上英文原文 */
@@ -28,7 +34,7 @@ export class AuthError extends Error {
   }
   /** 网关 502/503/504：共享 RDS Serverless 冷启动在唤醒，等一会儿重试即可恢复 */
   get waking(): boolean {
-    return this.status === 502 || this.status === 503 || this.status === 504
+    return isWakingStatus(this.status)
   }
 }
 
@@ -41,13 +47,6 @@ export interface UserInfo {
   nickname: string
   is_active: boolean
   updated_at: string
-}
-
-export interface RetryInfo {
-  attempt: number
-  retries: number
-  delayMs: number
-  hint: string
 }
 
 export interface LoginOptions {
@@ -68,10 +67,6 @@ function localizeAuthError(message: string): string {
   if (message.includes('invalid or expired verification code')) return '验证码错误或已过期，请重新获取'
   if (message.includes('password must be at least 6')) return '密码至少 6 位'
   return message
-}
-
-function retryHint(attempt: number, retries: number): string {
-  return `认证服务正在唤醒（首次访问约 1 分钟），第 ${attempt}/${retries} 次重试…`
 }
 
 export class AuthClient {
@@ -97,25 +92,12 @@ export class AuthClient {
 
   /** 账号密码登录（POST /oauth/token，grant_type=password）；502/503/504 自动唤醒重试 */
   async login(username: string, password: string, options: LoginOptions = {}): Promise<string> {
-    const retries = options.retries ?? DEFAULT_RETRIES
-    const retryDelayMs = options.retryDelayMs ?? DEFAULT_RETRY_DELAY_MS
-    let lastError: AuthError | null = null
-    for (let attempt = 1; attempt <= retries; attempt++) {
-      try {
-        return await this.loginOnce(username, password)
-      } catch (err) {
-        lastError = err instanceof AuthError ? err : new AuthError(String(err))
-        if (!lastError.waking || attempt === retries) throw lastError
-        options.onRetry?.({
-          attempt: attempt + 1,
-          retries,
-          delayMs: retryDelayMs,
-          hint: retryHint(attempt + 1, retries),
-        })
-        await sleep(retryDelayMs)
-      }
-    }
-    throw lastError
+    return retryOnWaking(() => this.loginOnce(username, password), {
+      retries: options.retries ?? WAKING_RETRIES,
+      retryDelayMs: options.retryDelayMs ?? WAKING_RETRY_DELAY_MS,
+      isWaking: (err) => err instanceof AuthError && err.waking,
+      onRetry: options.onRetry,
+    })
   }
 
   /** 登出（清除本地 token） */
@@ -235,8 +217,4 @@ async function errorBody(resp: Response): Promise<Record<string, unknown>> {
 function errorMessageFrom(body: Record<string, unknown>, status: number): string {
   const pick = (key: string): string | undefined => (typeof body[key] === 'string' ? (body[key] as string) : undefined)
   return pick('error_description') ?? pick('error') ?? pick('message') ?? pick('detail') ?? `HTTP ${status}`
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms))
 }

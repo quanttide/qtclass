@@ -1,7 +1,7 @@
 // 课堂课时：应用侧展示元数据 + 课程云课时内容（LessonContent / Scene / Criterion）与课堂侧块结构。
 // 内容实体归课程云；课堂只保留上架状态、阶段与页眉页脚等展示字段。
 import type { Criterion, CourseKey, LessonContent, LessonId, Scene } from 'quanttide-course'
-import { currentContent } from '../services/content'
+import { currentLessons } from '../services/content'
 
 export type LessonStatus = 'draft' | 'published'
 
@@ -47,8 +47,8 @@ export interface Lesson {
 }
 
 export function allLessons(): Lesson[] {
-  return currentContent()
-    .lessons.slice()
+  return currentLessons()
+    .slice()
     .sort((a, b) => {
       // 顺序事实源是课程云的课程阶段编排，课堂不再按短名猜先后
       const left = a.sortOrder ?? Number.MAX_SAFE_INTEGER

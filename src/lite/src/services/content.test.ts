@@ -1,13 +1,22 @@
-// 内容服务：分接口装载、失败重试、载荷校验——页面能否渲染全看这几条
+// 内容服务：按资源独立装载/缓存、载荷校验、冷启动 502/503/504 唤醒重试。
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import {
   ContentError,
+  currentCourses,
   currentContent,
-  loadContent,
-  reloadContent,
+  getResourceSnapshot,
+  hasResource,
+  loadClasses,
+  loadCourses,
+  loadLessons,
+  loadLevels,
+  reloadResource,
+  resetContentForTest,
   setContentForTest,
-  hasContent,
+  setResourceForTest,
+  subscribeContent,
 } from './content'
+import { WAKING_HINT, wakingRetryHint } from './waking'
 import { testContent } from '../test/content'
 import type { Content } from '../models/content'
 
@@ -34,38 +43,73 @@ function stubFetch(responses: Record<string, Responder>) {
   return mock
 }
 
-describe('内容服务', () => {
+function statusFetch(statuses: number[], body: unknown) {
+  let index = 0
+  return vi.fn().mockImplementation(async () => {
+    const status = statuses[Math.min(index++, statuses.length - 1)]
+    const ok = status >= 200 && status < 300
+    return { ok, status, json: async () => (ok ? body : {}) }
+  })
+}
+
+describe('内容服务（按资源装载）', () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
+    resetContentForTest()
   })
 
   afterEach(() => {
     vi.unstubAllGlobals()
+    vi.useRealTimers()
   })
 
   it('未装载就取内容：直接报错，不返回空数组糊弄页面', () => {
-    expect(hasContent()).toBe(false)
-    expect(() => currentContent()).toThrow(/尚未装载/)
+    expect(hasResource('courses')).toBe(false)
+    expect(() => currentCourses()).toThrow(/尚未装载/)
   })
 
-  it('分五个接口取回并汇总五类数据（含学年字典）', async () => {
-    stubFetch(endpointBodies())
-    const content = await loadContent()
-    expect(content.levels.length).toBe(testContent.levels.length)
-    expect(content.courses.length).toBe(testContent.courses.length)
-    expect(content.lessons.length).toBe(testContent.lessons.length)
-    expect(content.classes.length).toBe(testContent.classes.length)
-    expect(content.examples.length).toBe(testContent.examples.length)
+  it('按资源独立装载：只请求该资源接口，并各自缓存', async () => {
+    const mock = stubFetch(endpointBodies())
+    const levels = await loadLevels()
+    expect(levels).toEqual(testContent.levels)
+    expect(mock).toHaveBeenCalledTimes(1)
+    expect(String(mock.mock.calls[0][0])).toMatch(/\/levels$/)
+    expect(hasResource('courses')).toBe(false)
+    expect(hasResource('lessons')).toBe(false)
+
+    await loadLevels()
+    expect(mock).toHaveBeenCalledTimes(1)
+
+    const courses = await loadCourses()
+    expect(courses).toEqual(testContent.courses)
+    expect(mock).toHaveBeenCalledTimes(2)
+    expect(String(mock.mock.calls[1][0])).toMatch(/\/courses$/)
+  })
+
+  it('并发装载同一资源只发一次请求；不同资源互不合并', async () => {
+    const mock = stubFetch(endpointBodies())
+    await Promise.all([loadCourses(), loadCourses(), loadCourses()])
+    expect(mock).toHaveBeenCalledTimes(1)
+    await Promise.all([loadClasses(), loadLessons()])
+    expect(mock).toHaveBeenCalledTimes(3)
+  })
+
+  it('任何路径都不请求 /content 聚合接口', async () => {
+    const mock = stubFetch(endpointBodies())
+    await Promise.all([loadLevels(), loadCourses(), loadClasses(), loadLessons()])
+    const paths = mock.mock.calls.map(([url]) => String(url))
+    expect(paths.some((path) => path.endsWith('/content'))).toBe(false)
   })
 
   it('courses 接口缺 courses 键：抛 ContentError 并点名', async () => {
     stubFetch({ ...endpointBodies(), '/courses': { body: {} } })
-    await expect(reloadContent()).rejects.toThrow(/缺 courses/)
+    await expect(reloadResource('courses')).rejects.toThrow(/缺 courses/)
+    expect(getResourceSnapshot('courses').error?.message).toMatch(/缺 courses/)
   })
 
   it('lessons 接口不是数组：抛 ContentError 并点名', async () => {
     stubFetch({ ...endpointBodies(), '/lessons': { body: {} } })
-    await expect(reloadContent()).rejects.toThrow(/lessons 应为数组/)
+    await expect(reloadResource('lessons')).rejects.toThrow(/lessons 应为数组/)
   })
 
   it('levels 字典项结构不合法或 key 重复：抛 ContentError', async () => {
@@ -78,9 +122,9 @@ describe('内容服务', () => {
         ],
       },
     })
-    await expect(reloadContent()).rejects.toThrow(/重复 key/)
+    await expect(reloadResource('levels')).rejects.toThrow(/重复 key/)
     stubFetch({ ...endpointBodies(), '/levels': { body: [{ key: '大一' }] } })
-    await expect(reloadContent()).rejects.toThrow(/sortOrder/)
+    await expect(reloadResource('levels')).rejects.toThrow(/sortOrder/)
   })
 
   it('字典外学年不判载荷非法（归尾降级由页面负责）', async () => {
@@ -90,37 +134,91 @@ describe('内容服务', () => {
         body: { courses: [{ ...testContent.courses[0], level: '研三' }] },
       },
     })
-    const content = await reloadContent()
-    expect(content.courses[0].level).toBe('研三')
-  })
-
-  it('网关 504：带状态码抛出，闸门据此提示「正在唤醒」', async () => {
-    stubFetch({ ...endpointBodies(), '/lessons': { status: 504, body: {} } })
-    await expect(reloadContent()).rejects.toMatchObject({ status: 504 })
+    const courses = await reloadResource('courses')
+    expect(courses[0].level).toBe('研三')
   })
 
   it('网络不通：给中文口径，不把浏览器的 Failed to fetch 漏到界面', async () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
-    await expect(reloadContent()).rejects.toMatchObject({ kind: 'network' })
-    await expect(reloadContent()).rejects.toThrow(/连不上内容服务/)
-  })
-
-  it('并发装载只发一次请求', async () => {
-    const mock = stubFetch(endpointBodies())
-    await Promise.all([loadContent(), loadContent(), loadContent()])
-    expect(mock).toHaveBeenCalledTimes(5)
+    await expect(reloadResource('courses')).rejects.toMatchObject({ kind: 'network' })
+    await expect(reloadResource('courses')).rejects.toThrow(/连不上内容服务/)
   })
 
   it('注入夹具后不再走网络', async () => {
     const mock = stubFetch(endpointBodies())
     setContentForTest(testContent)
-    await expect(loadContent()).resolves.toBe(testContent)
+    await expect(loadCourses()).resolves.toEqual(testContent.courses)
     expect(mock).not.toHaveBeenCalled()
+    expect(currentContent()).toEqual(testContent)
+  })
+
+  it('单资源注入只让该资源就绪', () => {
+    setResourceForTest('lessons', testContent.lessons)
+    expect(hasResource('lessons')).toBe(true)
+    expect(hasResource('courses')).toBe(false)
   })
 
   it('内容错误类型带 kind 与 status', () => {
     const err = new ContentError('x', 503, 'http')
     expect(err.kind).toBe('http')
     expect(err.status).toBe(503)
+  })
+})
+
+describe('冷启动唤醒重试', () => {
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    resetContentForTest()
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it.each([502, 503, 504])('遇到 %s 视为冷启动：提示正在唤醒并自动重试成功', async (status) => {
+    const mock = statusFetch([status, 200], { courses: testContent.courses })
+    vi.stubGlobal('fetch', mock)
+
+    const pending = loadCourses()
+    await Promise.resolve()
+    await Promise.resolve()
+    expect(getResourceSnapshot('courses').waking).toBe(true)
+    expect(getResourceSnapshot('courses').attempt).toBe(2)
+    expect(wakingRetryHint(2, 3)).toMatch(/正在唤醒/)
+
+    await vi.advanceTimersByTimeAsync(3000)
+    const courses = await pending
+    expect(courses).toEqual(testContent.courses)
+    expect(mock).toHaveBeenCalledTimes(2)
+    expect(getResourceSnapshot('courses').waking).toBe(false)
+  })
+
+  it('连续失败 3 次才报错；期间发出唤醒状态，重试入口可恢复', async () => {
+    const mock = statusFetch([504, 504, 504], { courses: testContent.courses })
+    vi.stubGlobal('fetch', mock)
+
+    const seen: boolean[] = []
+    const unsubscribe = subscribeContent(() => seen.push(getResourceSnapshot('courses').waking))
+    const pending = reloadResource('courses')
+    const rejection = expect(pending).rejects.toMatchObject({ status: 504 })
+
+    await Promise.resolve()
+    await Promise.resolve()
+    await vi.advanceTimersByTimeAsync(3000)
+    expect(getResourceSnapshot('courses').waking).toBe(true)
+    await vi.advanceTimersByTimeAsync(3000)
+    await rejection
+
+    expect(mock).toHaveBeenCalledTimes(3)
+    expect(seen).toContain(true)
+    expect(getResourceSnapshot('courses').error).toMatchObject({ status: 504 })
+    expect(getResourceSnapshot('courses').waking).toBe(false)
+    expect(WAKING_HINT).toContain('正在唤醒')
+    unsubscribe()
+
+    vi.stubGlobal('fetch', statusFetch([200], { courses: testContent.courses }))
+    await expect(reloadResource('courses')).resolves.toEqual(testContent.courses)
   })
 })

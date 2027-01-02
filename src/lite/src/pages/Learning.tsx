@@ -4,7 +4,7 @@ import { useAuth } from '../auth/state'
 // 每个班自己的进度、自己的待续课时、自己的标记动作，不拿「最近一条报名」代表全部。
 // 报名名单来自 EnrollmentProvider（学习云 /enrollments）；课时进度走 services/progress.ts，
 // 以 SWR 按「登录态 + 报名 id」缓存——换班、退出、换号自然换 key；
-// 班级名与课时清单来自 provider 下发的内容快照（models/class.ts、models/lesson.ts）。
+// 班级名与课时清单来自 provider 的 /classes、/courses、/lessons（按资源按需装载）。
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useSWR from 'swr'
@@ -163,7 +163,7 @@ function ClassPlan({ enrollment }: { enrollment: Enrollment }) {
 }
 
 // 可报名的班：招生中且当前用户还没报名。按班级列（班级记录没有所属课程字段，不按课程过滤）。
-// 在 ContentGate 内渲染，班级快照未装载时不会读 currentContent。
+// 只等 /classes：班级未装载时不会读模型；失败只在「可报名的班」区块提示。
 function RecruitingClasses() {
   const { token } = useAuth()
   const { rows, enroll } = useEnrollments()
@@ -271,19 +271,21 @@ function Learning() {
           </Link>
         </div>
 
-        {/* 我的班：一个班一块，各自的进度与待续课时。内容闸门只套这一段（班级/课时来自 /content 载荷） */}
+        {/* 我的班：一个班一块，各自的进度与待续课时。只在有报名时等班级/课程/课时 */}
         <h2 className="groupHead">我的班</h2>
-        <ContentGate>
-          {enrollments.length === 0 ? (
-            <p className="learningEmpty">{token ? '还没报名' : '登录后可报名下面的班'}</p>
-          ) : (
+        {enrollments.length === 0 ? (
+          <p className="learningEmpty">{token ? '还没报名' : '登录后可报名下面的班'}</p>
+        ) : (
+          <ContentGate resources={['classes', 'courses', 'lessons']}>
             <ul className="learningClassList">
               {enrollments.map((row) => (
                 <ClassPlan key={enrollmentIdOf(row)} enrollment={row} />
               ))}
             </ul>
-          )}
+          </ContentGate>
+        )}
 
+        <ContentGate resources="classes">
           <RecruitingClasses />
         </ContentGate>
       </section>

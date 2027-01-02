@@ -25,6 +25,7 @@ TOOLS_DIR = TESTS_ROOT / "tools"
 AUTH_PORT = int(os.environ.get("E2E_AUTH_PORT", "18090"))
 GW_PORT = int(os.environ.get("E2E_GW_PORT", "18080"))
 PROV_PORT = int(os.environ.get("E2E_PROV_PORT", "18081"))
+PROV_REAL_PORT = int(os.environ.get("E2E_PROV_REAL_PORT", str(PROV_PORT + 1)))
 LITE_PORT = int(os.environ.get("E2E_LITE_PORT", "18096"))
 
 ADMIN_PASSWORD = os.environ.get("E2E_ADMIN_PASSWORD", "admin123")
@@ -32,6 +33,7 @@ ADMIN_PASSWORD = os.environ.get("E2E_ADMIN_PASSWORD", "admin123")
 AUTH_URL = f"http://127.0.0.1:{AUTH_PORT}"
 GW_URL = f"http://127.0.0.1:{GW_PORT}"
 PROV_URL = f"http://127.0.0.1:{PROV_PORT}"
+PROV_INTERNAL_URL = f"http://127.0.0.1:{PROV_REAL_PORT}"
 LITE_URL = f"http://127.0.0.1:{LITE_PORT}"
 
 
@@ -137,6 +139,10 @@ class Stack:
             ["go", "build", "-o", str(self.work / "bin" / "qtclass-provider"), "./cmd/server"],
             QTCLASS_ROOT / "src" / "provider",
         )
+        self._build(
+            ["go", "build", "-o", str(self.work / "bin" / "coldstart"), "./coldstart"],
+            TOOLS_DIR,
+        )
 
     def build_lite(self) -> None:
         """构建 lite。必须把两个基址指到本地栈——否则产物打的是线上接口，
@@ -154,7 +160,8 @@ class Stack:
             ["npm", "run", "build"],
             lite,
             env={
-                "VITE_QTCLASS_API_BASE_URL": PROV_URL,
+                "QTCLASS_API_BASE_URL": PROV_URL,
+                "QTCLOUD_LEARN_API_BASE_URL": f"{GW_URL}/qtcloud-learn",
                 "QTCLOUD_AUTH_BASE_URL": f"{GW_URL}/qtcloud-auth",
             },
         )
@@ -195,6 +202,7 @@ class Stack:
                 "-listen", f"127.0.0.1:{GW_PORT}",
                 "-auth", AUTH_URL,
                 "-learn-fixture", str(QTCLASS_ROOT / "tests" / "fixtures" / "sample-content" / "learn" / "classes.json"),
+                "-learn-store", str(self.store_path),
             ],
         )
         self._wait("gateway", f"{GW_URL}/qtcloud-auth/userinfo")
@@ -202,21 +210,69 @@ class Stack:
         self.start_provider()
 
     def start_provider(self) -> None:
-        require_free_port(PROV_PORT, "qtclass-provider")
+        require_free_port(PROV_REAL_PORT, "qtclass-provider 后端")
+        require_free_port(PROV_PORT, "qtclass-provider 冷启动代理")
         self._spawn(
             "provider",
             [str(self.work / "bin" / "qtclass-provider")],
             env={
                 "QTCLASS_API_BASE_URL": GW_URL,
-                "LISTEN_ADDR": f"127.0.0.1:{PROV_PORT}",
+                "LISTEN_ADDR": f"127.0.0.1:{PROV_REAL_PORT}",
                 "QTCLASS_CONTENT_DIR": str(QTCLASS_ROOT / "tests" / "fixtures" / "sample-content"),
             },
         )
-        self._wait("provider", f"{PROV_URL}/healthz")
+        self._wait("provider", f"{PROV_INTERNAL_URL}/healthz")
+        self._spawn(
+            "provider-proxy",
+            [
+                str(self.work / "bin" / "coldstart"),
+                "-listen", f"127.0.0.1:{PROV_PORT}",
+                "-upstream", PROV_INTERNAL_URL,
+                "-log", str(self.work / "proxy-requests.log"),
+            ],
+        )
+        self._wait("provider-proxy", f"{PROV_URL}/healthz")
 
     def restart_provider(self) -> None:
+        self.stop("provider-proxy")
         self.stop("provider")
         self.start_provider()
+
+    @property
+    def proxy_request_log(self) -> Path:
+        return self.work / "proxy-requests.log"
+
+    def proxy_requests(self) -> list[str]:
+        if not self.proxy_request_log.is_file():
+            return []
+        return self.proxy_request_log.read_text().splitlines()
+
+    def configure_cold_start(
+        self, failures: int = 2, statuses: tuple[int, ...] = (502, 503, 504)
+    ) -> None:
+        session = requests.Session()
+        session.trust_env = False
+        try:
+            resp = session.post(
+                f"{PROV_URL}/__coldstart",
+                params={
+                    "failures": str(failures),
+                    "statuses": ",".join(str(s) for s in statuses),
+                },
+                timeout=10,
+            )
+            resp.raise_for_status()
+        finally:
+            session.close()
+
+    def reset_cold_start(self) -> None:
+        session = requests.Session()
+        session.trust_env = False
+        try:
+            resp = session.post(f"{PROV_URL}/__coldstart/reset", timeout=10)
+            resp.raise_for_status()
+        finally:
+            session.close()
 
     def start_lite(self) -> None:
         """起 lite 静态站。已起则直接返回——多个浏览器场景共用一个站。"""

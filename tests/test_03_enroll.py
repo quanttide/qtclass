@@ -21,7 +21,7 @@ def test_missing_credentials_rejected(
 ) -> None:
     resp = http.post(f"{prov}/enroll", json={"classId": recruiting_class}, timeout=20)
     assert resp.status_code == 401, f"期望 401，实得 {resp.status_code}"
-    assert "authorization required" in resp.text, f"拒绝理由没说清是缺凭据：{resp.text[:200]}"
+    assert "authorization_required" in resp.text, f"拒绝理由没说清是缺凭据：{resp.text[:200]}"
 
 
 def test_fake_token_rejected(

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/state'
 import { Link, useParams } from 'react-router-dom'
+import ContentGate from '../components/ContentGate'
 import LoginDialog from '../components/LoginDialog'
 import { getLesson, publishedLessonsOf, type LessonBlock } from '../models/lesson'
 import { lessonPath, ROUTE_PATHS } from '../routes'
@@ -175,7 +176,7 @@ function ConsumeSection({ course, lesson }: { course: string; lesson: string }) 
   )
 }
 
-function LessonDetail() {
+function LessonBody() {
   const { name } = useParams()
   const lesson = name ? getLesson(name) : undefined
 
@@ -248,6 +249,15 @@ function LessonDetail() {
         <p className="submitHint">课时内容与教程仓同源，改动以教程仓为准。</p>
       </article>
     </main>
+  )
+}
+
+// 课时详情只等 /lessons；其它资源（courses/classes/examples/levels）不参与本页
+function LessonDetail() {
+  return (
+    <ContentGate resources="lessons">
+      <LessonBody />
+    </ContentGate>
   )
 }
 

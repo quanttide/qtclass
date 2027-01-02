@@ -1,7 +1,7 @@
 // 课堂课程卡片：qtclass-provider 课堂展示投影（应用侧模型，不属于课程云事实源）。
-// 课程键与来源 ID 复用课程云 SDK 的类型约定；数据由 GET /content 下发。
+// 课程键与来源 ID 复用课程云 SDK 的类型约定；数据由 GET /courses 下发。
 import type { CourseId, CourseKey } from 'quanttide-course'
-import { currentContent } from '../services/content'
+import { currentCourses } from '../services/content'
 
 export interface Course {
   /** 课堂展示课程自身标识（当前与 slug 同值） */
@@ -23,7 +23,7 @@ export interface Course {
 }
 
 export function allCourses(): Course[] {
-  return currentContent().courses
+  return currentCourses()
 }
 
 export function getCourse(slug: string): Course | undefined {

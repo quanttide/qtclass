@@ -376,13 +376,13 @@ describe('学习页', () => {
     expect(screen.getByRole('button', { name: '重新加载' })).toBeInTheDocument()
   })
 
-  it('学习页内容闸门装载中：我的班区域给占位，学员作品分区照常可见', async () => {
-    // 内容请求永不 resolve：闸门只挡「我的班」，作品段独立渲染
+  it('学习页只等班级区块：班级请求挂起时作品分区照常可见', async () => {
+    // 班级请求永不 resolve：只挡依赖班级的区块，作品段独立渲染
     vi.stubGlobal(
       'fetch',
       vi.fn(async (url: string) => {
         const path = String(url)
-        if (path.endsWith('/levels')) return new Promise(() => {})
+        if (path.endsWith('/classes')) return new Promise(() => {})
         if (path.endsWith('/portfolios')) return { ok: true, status: 200, json: async () => [] }
         if (path.endsWith('/learners')) return { ok: true, status: 200, json: async () => [] }
         return { ok: true, status: 200, json: async () => [] }
@@ -392,6 +392,7 @@ describe('学习页', () => {
     render(<App />)
 
     expect(screen.getByText('正在加载课程内容…')).toBeInTheDocument()
+    expect(screen.getByText('登录后可报名下面的班')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { level: 2, name: '学员作品' })).toBeInTheDocument()
     expect(await screen.findByText('还没有学员作品。')).toBeInTheDocument()
   })

@@ -3,11 +3,38 @@ import { useAuth } from '../auth/state'
 // 登录态来自 AuthProvider（与顶栏身份条共用），本页只管展示与弹窗。
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import ContentGate from '../components/ContentGate'
 import LoginDialog from '../components/LoginDialog'
 import { useEnrollments } from '../components/enrollmentContext'
 import { classById, CLASS_STATUS_LABEL } from '../models/class'
 import { getCourse } from '../models/course'
 import { ROUTE_PATHS } from '../routes'
+
+// 我报的班：只在这一块等 /classes 与 /courses；账号卡、钱包、反馈等不依赖内容
+function EnrolledClassCard({ ids }: { ids: string[] }) {
+  return (
+    <div className="mineCard">
+      <p className="mineHint">我报的班</p>
+      <ul className="mineEnrollList">
+        {ids.map((id) => {
+          const cls = classById(id)
+          return (
+            <li key={id} className="mineEnrollItem">
+              <span className="mineEnrollName">
+                {cls ? `${getCourse(cls.course)?.name ?? cls.course} · ${cls.name}` : id}
+              </span>
+              {cls && (
+                <span className={`classBadge ${cls.status}`}>
+                  {CLASS_STATUS_LABEL[cls.status]}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
 
 function Mine() {
   const { token, info } = useAuth()
@@ -44,26 +71,9 @@ function Mine() {
       )}
 
       {loggedIn && enrolled.length > 0 && (
-        <div className="mineCard">
-          <p className="mineHint">我报的班</p>
-          <ul className="mineEnrollList">
-            {enrolled.map((id) => {
-              const cls = classById(id)
-              return (
-                <li key={id} className="mineEnrollItem">
-                  <span className="mineEnrollName">
-                    {cls ? `${getCourse(cls.course)?.name ?? cls.course} · ${cls.name}` : id}
-                  </span>
-                  {cls && (
-                    <span className={`classBadge ${cls.status}`}>
-                      {CLASS_STATUS_LABEL[cls.status]}
-                    </span>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        </div>
+        <ContentGate resources={['classes', 'courses']} loadingText="正在加载我报的班…">
+          <EnrolledClassCard ids={enrolled} />
+        </ContentGate>
       )}
 
       {loggedIn && (
