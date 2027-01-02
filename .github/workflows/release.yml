@@ -9,6 +9,11 @@
 #
 # 环境只认自己的 tag（staging 的 tag 模式 */v*-rc.*；prod 的 tag 模式 */v*）；
 # 凭据只挂对应 environment；产物按阶段才存在；阶段由本流水线签发（不得手打 tag）。
+#
+# publish job 用发布 App 令牌执行 git push 与 gh release create（tag 由 App 创建，
+# 既走 ruleset bypass，也让 release 事件能触发 Deploy workflow）。
+# 需要仓库 variable QT_RELEASE_APP_ID 与 secret QT_RELEASE_APP_PRIVATE_KEY；
+# 该 GitHub App 需 contents: write 权限并安装在本仓库。
 
 name: Release
 
@@ -196,16 +201,23 @@ jobs:
     needs: [gate, verify]
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
       SCOPE: ${{ inputs.scope }}
       VERSION: ${{ needs.gate.outputs.version }}
       TAG: ${{ needs.gate.outputs.tag }}
       PRERELEASE: ${{ needs.gate.outputs.prerelease }}
     steps:
+      - name: Create release App token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.QT_RELEASE_APP_ID }}
+          private-key: ${{ secrets.QT_RELEASE_APP_PRIVATE_KEY }}
+
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Bump version files
         run: |
@@ -249,6 +261,8 @@ jobs:
           PY
 
       - name: Commit version bump and push main
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
           if [ -n "$(git status --porcelain)" ]; then
@@ -256,15 +270,18 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -u
             git commit -m "chore(release): ${SCOPE} v${VERSION}"
+            git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
             git push origin HEAD:main
           else
             echo "无需提交版本文件改动"
           fi
 
       - name: Create GitHub Release (tag by release create)
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           set -euo pipefail
-          # 不传 target：默认取默认分支（main）当前 HEAD，即刚推上的版本提交
+          # 用发布 App 令牌建 tag/Release（不传 target：默认取默认分支 main 当前 HEAD）
           if [ "$PRERELEASE" = "true" ]; then
             gh release create "$TAG" --title "$TAG" --generate-notes --prerelease
           else
