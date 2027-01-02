@@ -15,7 +15,7 @@ manifests/      – 部署 IaC
 tests/          – 端到端测试
 ```
 
-各端分工与上游归属见 [qtclass 与上游云的关联设计](provider.md)；接口与页面规格见 [Provider API 参考](../api-references/provider.md)。
+各端分工与上游归属见 [qtclass 与上游云的关联设计](provider.md)；建模取向见 [班级在前，课程在后](modeling.md)；接口与页面规格见 [Provider API 参考](../api-references/provider.md)。
 
 ## 本地验证
 
