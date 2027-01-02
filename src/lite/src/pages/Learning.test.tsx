@@ -2,7 +2,8 @@ import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest'
 import { render, screen, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import App from '../App'
-import { installContent } from '../test/content'
+import { installContent, testContent } from '../test/content'
+import { setContentForTest } from '../services/content'
 import { LEARN_API_BASE_URL, resetContentForTest } from '../services/content'
 
 const USERINFO = { sub: 'sub-1', username: 'zhangsan', email: 'zhangsan@example.com', nickname: '张三' }
@@ -63,6 +64,23 @@ function stubApi(handlers: {
         json: async () => ({ enrollmentId: id, lessons: handlers.lessons?.[id] ?? [] }),
       }
     }
+    const enrollMatch = path.match(/\/classes\/([^/]+)\/enrollments$/)
+    if (enrollMatch && init?.method === 'POST') {
+      const classId = decodeURIComponent(enrollMatch[1])
+      return {
+        ok: true,
+        status: 201,
+        json: async () => ({
+          enrollment: {
+            id: `${classId}:lea-new`,
+            classId,
+            subject: 'sub-1',
+            username: 'zhangsan',
+            createdAt: '2027-01-02T00:00:00Z',
+          },
+        }),
+      }
+    }
     if (path.endsWith('/enrollments')) {
       return {
         ok: true,
@@ -98,22 +116,87 @@ afterEach(() => {
 })
 
 describe('学习页', () => {
-  it('未登录：我的班给空态，不请求进度', async () => {
+  it('未登录：我的班给空态，并列出可报名的班，不请求进度', async () => {
     const mock = stubApi({})
     render(<App />)
 
     expect(await screen.findByRole('heading', { level: 2, name: '学习' })).toBeInTheDocument()
-    expect(screen.getByText(/登录后这里列出你报的班/)).toBeInTheDocument()
+    expect(screen.getByText('登录后可报名下面的班')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '可报名的班' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '登录后报名' }).length).toBeGreaterThan(0)
     expect(mock.mock.calls.some(([url]) => String(url).endsWith('/progress'))).toBe(false)
   })
 
-  it('登录但没报名：空态写人话——还没报名，去课程页选一期', async () => {
+  it('登录但没报名：空态写还没报名，下面列可报名的班', async () => {
     login()
     stubApi({ enrollments: [] })
     render(<App />)
 
-    expect(await screen.findByText(/还没报名/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: '课程页' })).toHaveAttribute('href', '/')
+    expect(await screen.findByText('还没报名')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 2, name: '可报名的班' })).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: '报名' }).length).toBeGreaterThan(0)
+  })
+
+  it('可报名的班只列招生中且当前用户未报名的班', async () => {
+    login()
+    stubApi({ enrollments: [CODE], lessons: {} })
+    render(<App />)
+
+    expect(await screen.findByRole('heading', { level: 2, name: '可报名的班' })).toBeInTheDocument()
+    expect(screen.getByText('示例开班日')).toBeInTheDocument()
+    // 已报名的 demo-programming-1（限额字段）不在可报名列表
+    expect(screen.queryByText('免费 3~5 名')).toBeNull()
+    // 进行中的班（示例备注）不出现
+    expect(screen.queryByText('示例备注，仅用于测试。')).toBeNull()
+  })
+
+  it('点报名调学习云报名接口，成功后该班进入我的班', async () => {
+    login()
+    const mock = stubApi({ enrollments: [], lessons: {} })
+    render(<App />)
+
+    const row = (await screen.findByText('免费 3~5 名')).closest('.classRow') as HTMLElement
+    fireEvent.click(within(row).getByRole('button', { name: '报名' }))
+
+    await waitFor(() =>
+      expect(
+        mock.mock.calls.some(
+          ([url, init]) =>
+            String(url).endsWith('/classes/demo-programming-1/enrollments') &&
+            (init as RequestInit)?.method === 'POST',
+        ),
+      ).toBe(true),
+    )
+    expect(await screen.findByText(/已完成 0 个课时/)).toBeInTheDocument()
+    // 已报名后从可报名列表消失
+    await waitFor(() => expect(screen.queryByText('免费 3~5 名')).toBeNull())
+  })
+
+  it('未登录点登录后报名：弹登录窗，不发报名请求', async () => {
+    const mock = stubApi({})
+    render(<App />)
+
+    const button = (await screen.findAllByRole('button', { name: '登录后报名' }))[0]
+    fireEvent.click(button)
+    expect(screen.getByRole('form', { name: '登录量潮账号' })).toBeInTheDocument()
+    expect(
+      mock.mock.calls.some(
+        ([url, init]) => String(url).includes('/enrollments') && (init as RequestInit)?.method === 'POST',
+      ),
+    ).toBe(false)
+  })
+
+  it('没有招生中的班时不显示可报名的班小节', async () => {
+    login()
+    stubApi({ enrollments: [] })
+    setContentForTest({
+      ...testContent,
+      classes: testContent.classes.filter((cls) => cls.status !== 'recruiting'),
+    })
+    render(<App />)
+
+    expect(await screen.findByText('还没报名')).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { level: 2, name: '可报名的班' })).toBeNull()
   })
 
   it('一个班一块：列出未学完的课时，并给已是完成数的说明', async () => {
@@ -122,7 +205,9 @@ describe('学习页', () => {
     render(<App />)
 
     expect(await screen.findByText('示例编程')).toBeInTheDocument()
-    expect(screen.getByText('首期')).toBeInTheDocument()
+    expect(
+      within(document.querySelector('.learningClassPlan') as HTMLElement).getByText('首期'),
+    ).toBeInTheDocument()
     // 已学完的 code-01-first 不在待续清单里（等进度载荷回来）
     await waitFor(() => expect(screen.queryByText('示例编程第一课')).toBeNull())
     expect(screen.getByText('示例编程第二课')).toBeInTheDocument()
@@ -224,7 +309,7 @@ describe('学习页', () => {
     render(<App />)
 
     expect(await screen.findByText('示例编程')).toBeInTheDocument()
-    expect(screen.getAllByText('首期')).toHaveLength(1)
+    expect(document.querySelectorAll('.learningClassPlan')).toHaveLength(1)
     expect(screen.queryByText('示例办公')).toBeNull()
   })
 

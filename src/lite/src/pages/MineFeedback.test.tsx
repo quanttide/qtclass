@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import '@testing-library/jest-dom/vitest'
-import { AuthProvider } from 'react-quanttide-auth'
+import { AuthProvider } from '../auth/context'
 import MineFeedback from './MineFeedback'
 
 beforeEach(() => {

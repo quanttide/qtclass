@@ -34,7 +34,7 @@
 
 ### 已发布
 
-`v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（2026-12-28，跳过 rc，用户发令）；当前无未收口预发布版；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release），Deploy run `52341023247` success、线上回读已完成。
+`v0.7.3-alpha.1..3` → `v0.7.3-beta.1` → 正式版 `v0.7.3`（2026-12-28，跳过 rc，用户发令）；当前未收口预发布版：`lite/v0.7.4-rc.1` 待回读；该批 tag 与 GitHub Release 已齐（正式版非 Pre-release，alpha/beta 为 Pre-release），Deploy run `52341023247` success、线上回读已完成。
 
 ### 下一批 `lite/v0.7.4`
 

@@ -1,7 +1,7 @@
 import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
 import AppBar from './components/AppBar'
 import TabBar from './components/TabBar'
-import { AuthProvider } from 'react-quanttide-auth'
+import { AuthProvider } from './auth/context'
 import { SWRConfig } from 'swr'
 import ContentGate from './components/ContentGate'
 import { EnrollmentProvider } from './components/EnrollmentProvider'

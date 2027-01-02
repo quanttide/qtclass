@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/state'
 import { Link, useParams } from 'react-router-dom'
-import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { getLesson, publishedLessonsOf, type LessonBlock } from '../models/lesson'
 import { lessonPath, ROUTE_PATHS } from '../routes'

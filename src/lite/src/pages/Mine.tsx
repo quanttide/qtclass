@@ -1,8 +1,8 @@
 // 我的：微信式个人页——未登录展示登录卡，点击弹登录窗；已登录展示账号卡，点击进个人信息页。
+import { useAuth } from '../auth/state'
 // 登录态来自 AuthProvider（与顶栏身份条共用），本页只管展示与弹窗。
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { useEnrollments } from '../components/enrollmentContext'
 import { classById, CLASS_STATUS_LABEL } from '../models/class'

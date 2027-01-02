@@ -1,6 +1,6 @@
 import { Link, matchPath, useLocation, useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/state'
 import { ROUTE_PATHS, coursePath, isTabPath } from '../routes'
-import { useAuth } from 'react-quanttide-auth'
 import { allCourses } from '../models/course'
 import { getLesson } from '../models/lesson'
 import { hasContent } from '../services/content'

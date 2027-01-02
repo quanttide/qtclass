@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/state'
 import { Link } from 'react-router-dom'
-import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { ROUTE_PATHS } from '../routes'
 import {

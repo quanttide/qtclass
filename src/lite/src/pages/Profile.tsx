@@ -1,9 +1,9 @@
 // 个人信息页（压入页）：微信「个人信息」式分组行——头像、昵称、用户名、手机号、邮箱；底部退出登录。
+import { useAuth } from '../auth/state'
 // 账号信息来自 AuthProvider（装载时已拉取）；改昵称、改密码在身份云 Lite，这里只读展示。
 import { useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ROUTE_PATHS } from '../routes'
-import { useAuth } from 'react-quanttide-auth'
 
 function Profile() {
   const navigate = useNavigate()

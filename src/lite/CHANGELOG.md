@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.7.4-rc.1] - 2027-01-02
+
+### Changed
+
+- 身份对接收回 lite 自持：移除 `react-quanttide-auth` 与 `quanttide-auth` 依赖，`src/auth` 自实现登录（`/oauth/token`，502/503/504 唤醒重试）、token 存储（键 `quanttide-auth-jwt`）与账号信息。
+- lite 注册改走手机验证码正门：`POST /oauth/sms/send` 发码、`POST /oauth/sms/register` 注册，60 秒倒计时，手机号已注册 409 切登录；不再调用 `/oauth/register`。
+- 报名入口改为按班级列：学习页「我的班」下新增「可报名的班」（招生中且未报名的班，登录后报名），课程详情页移除按课程过滤的班级区块。
+
 ## [0.7.4-alpha.3] - 2027-01-02
 
 ### Changed

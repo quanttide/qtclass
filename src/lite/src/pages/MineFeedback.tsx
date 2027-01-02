@@ -1,7 +1,7 @@
 // 意见反馈（压入页）：写一段原话交给产品运营云。未登录先登录，登录窗与「我的」页共用。
+import { useAuth } from '../auth/state'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { useAuth } from 'react-quanttide-auth'
 import LoginDialog from '../components/LoginDialog'
 import { ROUTE_PATHS } from '../routes'
 import { FEEDBACK_TAGS, FeedbackError, submitFeedback } from '../services/feedback'

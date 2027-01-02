@@ -1,4 +1,5 @@
 // 学习页：报名之后的事都在这。
+import { useAuth } from '../auth/state'
 // 一个学员可能同时报了几个班（AI编程 / AI办公 / AI创意 / AI写作 / 生产实习），所以按班逐条列：
 // 每个班自己的进度、自己的待续课时、自己的标记动作，不拿「最近一条报名」代表全部。
 // 报名名单来自 EnrollmentProvider（学习云 /enrollments）；课时进度走 services/progress.ts，
@@ -7,11 +8,11 @@
 import { useCallback, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useSWR from 'swr'
-import { useAuth } from 'react-quanttide-auth'
 import ContentGate from '../components/ContentGate'
+import LoginDialog from '../components/LoginDialog'
 import { useEnrollments } from '../components/enrollmentContext'
 import PortfolioSection from '../components/portfolio/PortfolioSection'
-import { classById, CLASS_STATUS_LABEL } from '../models/class'
+import { allClasses, classById, CLASS_STATUS_LABEL } from '../models/class'
 import { getCourse } from '../models/course'
 import { publishedLessonsOf } from '../models/lesson'
 import {
@@ -21,7 +22,7 @@ import {
   ProgressError,
   type EnrollmentProgress,
 } from '../services/progress'
-import type { Enrollment } from '../services/enrollments'
+import { EnrollmentError, type Enrollment } from '../services/enrollments'
 import { coursePath, lessonPath, ROUTE_PATHS } from '../routes'
 
 /** 一个班最多先列几个待续课时：AI编程一期有 16 个课时，全铺出来会把页面撑爆 */
@@ -161,9 +162,99 @@ function ClassPlan({ enrollment }: { enrollment: Enrollment }) {
   )
 }
 
+// 可报名的班：招生中且当前用户还没报名。按班级列（班级记录没有所属课程字段，不按课程过滤）。
+// 在 ContentGate 内渲染，班级快照未装载时不会读 currentContent。
+function RecruitingClasses() {
+  const { token } = useAuth()
+  const { rows, enroll } = useEnrollments()
+  const [loginOpen, setLoginOpen] = useState(false)
+  const [enrolling, setEnrolling] = useState<string | null>(null)
+  const [enrollError, setEnrollError] = useState<{ classId: string; message: string } | null>(null)
+
+  const enrolledClassIds = useMemo(() => new Set(rows.map((row) => row.classId)), [rows])
+  const recruiting = useMemo(
+    () => allClasses().filter((cls) => cls.status === 'recruiting' && !enrolledClassIds.has(cls.id)),
+    [enrolledClassIds],
+  )
+
+  const handleEnroll = async (classId: string) => {
+    if (!token) {
+      setLoginOpen(true)
+      return
+    }
+    setEnrolling(classId)
+    setEnrollError(null)
+    try {
+      await enroll(classId)
+    } catch (err) {
+      setEnrollError({
+        classId,
+        message: err instanceof EnrollmentError ? err.message : '报名没成功，请稍后再试',
+      })
+    } finally {
+      setEnrolling(null)
+    }
+  }
+
+  if (recruiting.length === 0) return null
+
+  return (
+    <div className="recruitingClasses">
+      <h2 className="groupHead">可报名的班</h2>
+      {recruiting.map((cls) => (
+        <div key={cls.id} className="classRow">
+          <div className="classTop">
+            <h2>{cls.name}</h2>
+            <span className={`classStatus ${cls.status}`}>{CLASS_STATUS_LABEL[cls.status]}</span>
+          </div>
+          {cls.start && (
+            <p className="classField">
+              <span className="classFieldLabel">开班</span>
+              {cls.start}
+            </p>
+          )}
+          {cls.quota && (
+            <p className="classField">
+              <span className="classFieldLabel">限额</span>
+              {cls.quota}
+            </p>
+          )}
+          {cls.window && (
+            <p className="classField">
+              <span className="classFieldLabel">报名窗口</span>
+              {cls.window}
+            </p>
+          )}
+          {enrollError?.classId === cls.id && <p className="liteError">{enrollError.message}</p>}
+          <button
+            type="button"
+            className="classEnrollButton"
+            disabled={enrolling === cls.id}
+            onClick={() => void handleEnroll(cls.id)}
+          >
+            {enrolling === cls.id ? '报名中…' : token ? '报名' : '登录后报名'}
+          </button>
+          {cls.note && <p className="classMeta">{cls.note}</p>}
+          {cls.sections?.map((section) => (
+            <div key={section.label} className="classSection">
+              <p className="classSectionLabel">{section.label}</p>
+              <ul className="classSectionList">
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      ))}
+      {loginOpen && <LoginDialog onClose={() => setLoginOpen(false)} />}
+    </div>
+  )
+}
+
 function Learning() {
   const { token } = useAuth()
-  // 名单与报名动作同源（EnrollmentProvider）：报名在课程详情写进名单，这里立刻接得住
+  // 名单与报名动作同源（EnrollmentProvider）：报名写进名单，我的班立刻接得住
   const { rows } = useEnrollments()
   const enrollments = useMemo(() => newestFirst(rows), [rows])
 
@@ -184,17 +275,7 @@ function Learning() {
         <h2 className="groupHead">我的班</h2>
         <ContentGate>
           {enrollments.length === 0 ? (
-            <p className="learningEmpty">
-              {token ? (
-                <>
-                  还没报名，去 <Link to={ROUTE_PATHS.classroom}>课程页</Link> 选一期
-                </>
-              ) : (
-                <>
-                  登录后这里列出你报的班，去 <Link to={ROUTE_PATHS.mine}>我的</Link> 登录
-                </>
-              )}
-            </p>
+            <p className="learningEmpty">{token ? '还没报名' : '登录后可报名下面的班'}</p>
           ) : (
             <ul className="learningClassList">
               {enrollments.map((row) => (
@@ -202,6 +283,8 @@ function Learning() {
               ))}
             </ul>
           )}
+
+          <RecruitingClasses />
         </ContentGate>
       </section>
 

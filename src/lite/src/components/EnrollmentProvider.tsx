@@ -1,8 +1,8 @@
 // 报名状态的单一落点：登录后问一次学习云「我报了哪些班」，报名成功即时并入。
+import { useAuth } from '../auth/state'
 // 课程详情、学习页、「我的」页共用同一份名单——报名写进去，页面就得接得住
 // （12-08 实测反馈「点完报名其他页面没看到变化」的正面修复）。
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { useAuth } from 'react-quanttide-auth'
 import { EnrollmentContext, type EnrollmentContextValue } from './enrollmentContext'
 import { EnrollmentError, enrollClass, listEnrollments, type Enrollment } from '../services/enrollments'
 

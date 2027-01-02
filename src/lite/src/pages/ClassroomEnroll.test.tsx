@@ -66,7 +66,7 @@ describe('课程页只放课程信息（班级元素已迁到学习页）', () =
     fireEvent.click(entry)
 
     expect(await screen.findByRole('heading', { level: 2, name: '学习' })).toBeInTheDocument()
-    expect(await screen.findByText(/登录后这里列出你报的班/)).toBeInTheDocument()
+    expect(await screen.findByText('登录后可报名下面的班')).toBeInTheDocument()
   })
 
   it('未登录：不请求报名名单，卡上也没有「已报名」', async () => {

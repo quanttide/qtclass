@@ -4,7 +4,7 @@ import '@testing-library/jest-dom/vitest'
 import App from '../App'
 import { installContent } from '../test/content'
 
-// 课程主页链路：卡片进得来 → 介绍/课时/班级三节都在 → 未开班不出班级节 → 未知名诚实提示
+// 课程主页链路：卡片进得来 → 简介/课时/示例三节 → 课程页不再出现班级区块与报名入口 → 未知名诚实提示
 describe('课程主页', () => {
   beforeEach(installContent)
   afterEach(cleanup)
@@ -58,25 +58,20 @@ describe('课程主页', () => {
     expect(screen.getByText('示例创意 · 第 3 课')).toBeInTheDocument()
   })
 
-  it('招生中班级渲染课时与班级要素，报名走学习云报名入口', () => {
+  it('课程主页只留简介、课时与示例，不含班级区块与报名入口', () => {
     window.history.pushState({}, '', '/courses/demo-code')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '示例编程' })).toBeInTheDocument()
     expect(screen.getByText('课时')).toBeInTheDocument()
-    expect(screen.getByText('班级')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /示例编程第一课/ })).toHaveAttribute(
       'href',
       '/lessons/code-01-first',
     )
-    expect(screen.getByRole('heading', { level: 2, name: '首期' })).toBeInTheDocument()
-    expect(screen.getByText('招生中')).toBeInTheDocument()
-    expect(screen.getByText(/免费 3~5 名/)).toBeInTheDocument()
-    expect(screen.queryByText('开班')).toBeNull()
-    expect(screen.getByText(/每月 1 日起开放/)).toBeInTheDocument()
-    expect(screen.queryByText(/报名条件/)).toBeNull()
-    expect(screen.queryByText(/按第 1 课交成品/)).toBeNull()
+    expect(document.querySelector('.classList')).toBeNull()
+    expect(screen.queryByText('班级')).toBeNull()
+    expect(screen.queryByText('招生中')).toBeNull()
+    expect(screen.queryByRole('button', { name: /报名/ })).toBeNull()
     expect(screen.queryByText('课程介绍')).toBeNull()
-    expect(screen.getByRole('button', { name: /报名/ })).toBeInTheDocument()
   })
 
   it('已下线课程落到未找到', () => {
@@ -85,14 +80,13 @@ describe('课程主页', () => {
     expect(screen.getByText('课程未找到')).toBeInTheDocument()
   })
 
-  it('招生中班级无事实字段时只出状态与入口', () => {
+  it('无示例的课程不出示例节，也不含班级区块', () => {
     window.history.pushState({}, '', '/courses/demo-office')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '示例办公' })).toBeInTheDocument()
-    expect(screen.getByText('招生中')).toBeInTheDocument()
-    expect(screen.getByText('开班')).toBeInTheDocument()
-    expect(screen.getByText('示例开班日')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /报名/ })).toBeInTheDocument()
+    expect(screen.queryByText('班级')).toBeNull()
+    expect(screen.queryByText('开班')).toBeNull()
+    expect(screen.queryByRole('button', { name: /报名/ })).toBeNull()
     expect(screen.queryByText('示例')).toBeNull()
   })
 
@@ -110,21 +104,15 @@ describe('课程主页', () => {
     )
   })
 
-  it('进行中班级渲染学习管理分组：组织与晋升、结课与证明、交作业', () => {
+  it('进行中班级的课程主页只渲染课时，不渲染班级分组', () => {
     window.history.pushState({}, '', '/courses/demo-intern')
     render(<App />)
     expect(screen.getByRole('heading', { level: 1, name: '示例实习' })).toBeInTheDocument()
-    expect(screen.getByText('进行中')).toBeInTheDocument()
-    expect(screen.getByText('示例开班日')).toBeInTheDocument()
-    expect(screen.getByText('组织与晋升')).toBeInTheDocument()
-    expect(screen.getByText(/示例晋升路径/)).toBeInTheDocument()
-    expect(screen.getByText('结课与证明')).toBeInTheDocument()
-    expect(screen.getByText('交作业')).toBeInTheDocument()
-    expect(screen.getByText(/示例作业要求/)).toBeInTheDocument()
+    expect(screen.queryByText('进行中')).toBeNull()
+    expect(screen.queryByText('组织与晋升')).toBeNull()
+    expect(screen.queryByText('交作业')).toBeNull()
     const lessons = screen.getAllByRole('link', { name: /第[一二三四]周/ }).map((n) => n.textContent)
     expect(lessons.map((name) => name?.slice(0, 3))).toEqual(['第一周', '第二周', '第三周', '第四周'])
-    expect(screen.getByText('课程安排')).toBeInTheDocument()
-    expect(screen.getByText(/第 1 周 示例安排/)).toBeInTheDocument()
   })
 
   it('未知课程回课堂', () => {

@@ -6,10 +6,10 @@ import Mine from './Mine'
 import Profile from './Profile'
 import AppBar from '../components/AppBar'
 import { EnrollmentProvider } from '../components/EnrollmentProvider'
-import { AuthProvider } from 'react-quanttide-auth'
+import { AuthProvider } from '../auth/context'
 import { installContent } from '../test/content'
 
-// 登录态走 localStorage（quanttide-auth-jwt）+ react-quanttide-auth 的 AuthProvider；账号/注册走 fetch（oauth、userinfo）
+// 登录态走 localStorage（quanttide-auth-jwt）+ 本地 auth 的 AuthProvider；账号/注册走 fetch（oauth、userinfo）
 beforeEach(() => {
   localStorage.clear()
   vi.restoreAllMocks()
@@ -36,62 +36,105 @@ function stubFetch(tokenResponse: unknown, userResponse: unknown) {
   })
 }
 
-describe('注册入口', () => {
-  it('弹窗可在登录/注册间切换，注册成功直接进登录态', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async (input: RequestInfo | URL) => {
-        const url = String(input)
-        if (url.includes('/oauth/register')) {
-          return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
-        }
-        if (url.includes('/userinfo')) {
-          return new Response(
-            JSON.stringify({
-              sub: 'sub-2',
-              username: 'lisi',
-              email: '',
-              phone: '',
-              nickname: 'lisi',
-            }),
-            { status: 200 },
-          )
-        }
-        throw new Error(`unexpected fetch: ${url}`)
-      }),
-    )
+describe('注册入口（手机号验证码）', () => {
+  it('发码后按钮倒计时禁用；注册成功进登录态', async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      void init
+      const url = String(input)
+      if (url.includes('/oauth/sms/send')) {
+        return new Response(JSON.stringify({ message: 'code sent' }), { status: 200 })
+      }
+      if (url.includes('/oauth/sms/register')) {
+        return new Response(JSON.stringify({ access_token: 'jwt-new' }), { status: 200 })
+      }
+      if (url.includes('/userinfo')) {
+        return new Response(
+          JSON.stringify({
+            sub: 'sub-2',
+            username: '13900001234',
+            email: '',
+            phone: '13900001234',
+            nickname: '139****1234',
+          }),
+          { status: 200 },
+        )
+      }
+      throw new Error(`unexpected fetch: ${url}`)
+    })
+    vi.stubGlobal('fetch', fetchMock)
     wrap(<Mine />)
     fireEvent.click(screen.getByText('登录'))
     fireEvent.click(screen.getByRole('tab', { name: '注册' }))
     expect(screen.getByRole('form', { name: '注册量潮账号' })).toBeInTheDocument()
 
-    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), { target: { value: 'lisi' } })
+    fireEvent.change(screen.getByLabelText('手机号'), { target: { value: '13900001234' } })
+    fireEvent.click(screen.getByRole('button', { name: '获取验证码' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /秒后重新获取/ })).toBeDisabled())
+
+    fireEvent.change(screen.getByLabelText('验证码'), { target: { value: '123456' } })
     fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } })
     fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
 
-    await waitFor(() => expect(screen.getByText('lisi')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('139****1234')).toBeInTheDocument())
     expect(localStorage.getItem('quanttide-auth-jwt')).toBe('jwt-new')
+    const registerCall = fetchMock.mock.calls.find(([u]) => String(u).includes('/oauth/sms/register'))
+    expect(registerCall).toBeTruthy()
+    expect(String(registerCall?.[1]?.body)).toContain('"phone":"13900001234"')
   })
 
-  it('用户名被占用：给中文提示，不退出弹窗', async () => {
+  it('手机号已注册（409）：切回登录 tab 并提示，保留手机号', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(
-        async () =>
-          new Response(
-            JSON.stringify({ error: 'invalid_request', error_description: 'username already registered' }),
-            { status: 409 },
-          ),
-      ),
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('/oauth/sms/send')) {
+          return new Response(JSON.stringify({ message: 'code sent' }), { status: 200 })
+        }
+        return new Response(JSON.stringify({ error: 'phone_taken', error_description: '手机号已注册' }), {
+          status: 409,
+        })
+      }),
     )
     wrap(<Mine />)
     fireEvent.click(screen.getByText('登录'))
     fireEvent.click(screen.getByRole('tab', { name: '注册' }))
-    fireEvent.change(screen.getByLabelText('账号（手机号/邮箱/用户名）'), { target: { value: 'zhangsan' } })
+    fireEvent.change(screen.getByLabelText('手机号'), { target: { value: '13900001234' } })
+    fireEvent.click(screen.getByRole('button', { name: '获取验证码' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /秒后重新获取/ })).toBeDisabled())
+    fireEvent.change(screen.getByLabelText('验证码'), { target: { value: '123456' } })
     fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } })
     fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
 
-    await waitFor(() => expect(screen.getByText('这个用户名已被占用，换一个')).toBeInTheDocument())
+    await waitFor(() => expect(screen.getByText('这个手机号已注册过，请直接登录')).toBeInTheDocument())
+    expect(screen.getByRole('form', { name: '登录量潮账号' })).toBeInTheDocument()
+    expect(screen.getByLabelText('账号（手机号/邮箱/用户名）')).toHaveValue('13900001234')
+  })
+
+  it('验证码错误或过期（400）：给中文提示，不退出弹窗', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input)
+        if (url.includes('/oauth/sms/send')) {
+          return new Response(JSON.stringify({ message: 'code sent' }), { status: 200 })
+        }
+        return new Response(
+          JSON.stringify({ error: 'invalid_grant', error_description: 'invalid or expired verification code' }),
+          { status: 400 },
+        )
+      }),
+    )
+    wrap(<Mine />)
+    fireEvent.click(screen.getByText('登录'))
+    fireEvent.click(screen.getByRole('tab', { name: '注册' }))
+    fireEvent.change(screen.getByLabelText('手机号'), { target: { value: '13900001234' } })
+    fireEvent.click(screen.getByRole('button', { name: '获取验证码' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: /秒后重新获取/ })).toBeDisabled())
+    fireEvent.change(screen.getByLabelText('验证码'), { target: { value: '000000' } })
+    fireEvent.change(screen.getByLabelText('密码'), { target: { value: 'secret123' } })
+    fireEvent.click(screen.getByRole('button', { name: '注册并登录' }))
+
+    await waitFor(() => expect(screen.getByText('验证码错误或已过期，请重新获取')).toBeInTheDocument())
     expect(screen.getByRole('form', { name: '注册量潮账号' })).toBeInTheDocument()
   })
 })
