@@ -15,7 +15,7 @@ on:
     types: [published]
 
 concurrency:
-  group: deploy-qtclass-provider
+  group: deploy-qtclass-provider-${{ github.event.release.tag_name }}
   cancel-in-progress: false
 
 env:

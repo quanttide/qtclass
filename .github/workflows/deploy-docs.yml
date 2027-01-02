@@ -14,7 +14,7 @@ on:
     types: [published]
 
 concurrency:
-  group: deploy-docs
+  group: deploy-docs-${{ github.event.release.tag_name }}
   cancel-in-progress: true
 
 env:
